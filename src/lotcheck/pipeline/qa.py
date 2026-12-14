@@ -28,7 +28,7 @@ MAX_LOTS_WITHOUT_ZONE_PCT = 1.0
 MIN_PARCEL_RETENTION_PCT = 98.0
 
 # Rough EPSG:26856 extent of Portland incl. islands (ftUS); catches swapped axes / wrong SRID.
-EXPECTED_EXTENT_26856 = {"xmin": 4.8e5, "xmax": 5.8e5, "ymin": -2.0e4, "ymax": 4.0e4}
+EXPECTED_EXTENT_26856 = {"xmin": 2.85e6, "xmax": 3.0e6, "ymin": 2.7e5, "ymax": 3.5e5}
 
 
 def _one(conn, sql, *args):
@@ -119,7 +119,7 @@ def run_qa(conn: psycopg.Connection, out_dir: Path = PROCESSED_DIR, load_report:
         warnings.append(f"{lots['null_addresses_residential']} residential lots have no address")
     if not _one(conn, "SELECT count(*) FROM lc.shoreland WHERE kind = 'resource_protection'"):
         warnings.append("no Resource Protection polygons found in the shoreland overlay layer")
-    warnings.append("Shoreland structure setback uses no high-water-line layer (none in data/raw); the engine uses the city land-area boundary as a shoreline proxy.")
+    warnings.append("Shoreland structure setback uses no high-water-line layer (none in data/raw); the engine uses SSURGO water polygons + island coastlines as a shoreline proxy.")
     warnings.append("PWD wastewater service area covers only part of the mainland: it is used as a sewer signal on islands only; mainland lots are assumed sewered.")
 
     report = {

@@ -202,8 +202,11 @@ class Tracker:
     caveats: list[str] = field(default_factory=list)
     caps: list[tuple[float, str]] = field(default_factory=list)
     unknown: bool = False
+    planning: set = field(default_factory=set)  # null rules replaced by a planning default (conf 0.25)
 
-    def use(self, rule_id: str, limiting: bool = False) -> None:
+    def use(self, rule_id: str, limiting: bool = False, planning_default: bool = False) -> None:
+        if planning_default:
+            self.planning.add(rule_id)
         if rule_id not in self.used:
             self.used.append(rule_id)
         if limiting and rule_id not in self.limiting:
@@ -218,11 +221,18 @@ class Tracker:
 
     def citations(self) -> list[dict]:
         order = self.limiting + [r for r in self.used if r not in self.limiting]
-        return [self.book.citation(r) for r in order]
+        out = []
+        for r in order:
+            c = self.book.citation(r)
+            if r in self.planning:
+                c["note"] = "rule value unknown; a planning assumption was used (not a code rule)"
+            out.append(c)
+        return out
 
     def confidence(self, dq: float = 1.0) -> float:
         lim = self.limiting or self.used
-        base = min((self.book.conf(r) for r in lim), default=0.25)
+        base = min((VERIFICATION_CONF["unverified"] if r in self.planning else self.book.conf(r) for r in lim),
+                   default=0.25)
         c = base * dq
         if self.unknown:
             c = min(c, 0.25)
