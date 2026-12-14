@@ -1,0 +1,20 @@
+[
+  {
+    "address": "FIXTURE 1 Example St",
+    "lot_id": "fixture-001",
+    "lon": -70.290302,
+    "lat": 43.674595
+  },
+  {
+    "address": "FIXTURE 2 Sample Ave",
+    "lot_id": "fixture-002",
+    "lon": -70.261908,
+    "lat": 43.685131
+  },
+  {
+    "address": "FIXTURE 3 Placeholder Ln",
+    "lot_id": "fixture-003",
+    "lon": -70.270312,
+    "lat": 43.655554
+  }
+]

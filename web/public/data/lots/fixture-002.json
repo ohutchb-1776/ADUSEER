@@ -1,0 +1,323 @@
+{
+  "lot_id": "fixture-002",
+  "address": "FIXTURE 2 Sample Ave",
+  "lot": {
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -70.262,
+            43.685
+          ],
+          [
+            -70.2617367,
+            43.6850511
+          ],
+          [
+            -70.2618151,
+            43.685263
+          ],
+          [
+            -70.2620784,
+            43.6852119
+          ],
+          [
+            -70.262,
+            43.685
+          ]
+        ]
+      ]
+    },
+    "area_sqft": 5760,
+    "frontage_ft": 72,
+    "is_corner": true
+  },
+  "zone": {
+    "code": "R-5",
+    "name": "FIXTURE Residential zone",
+    "citation": {
+      "rule_id": "city_zone_lookup",
+      "code_section": "FIXTURE citation: section to be filled by rules engine",
+      "source_url": "https://www.portlandmaine.gov/",
+      "verification": "primary_text"
+    }
+  },
+  "overlays": [
+    {
+      "type": "shoreland",
+      "name": "FIXTURE Shoreland zone (250 ft)",
+      "effect": "Extra setbacks from the water and a cap on new impervious surface.",
+      "citation": {
+        "rule_id": "shoreland_setback",
+        "code_section": "FIXTURE citation: section to be filled by rules engine",
+        "source_url": "https://www.portlandmaine.gov/",
+        "verification": "primary_snippet"
+      }
+    }
+  ],
+  "existing_buildings": [
+    {
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -70.2619498,
+              43.6850552
+            ],
+            [
+              -70.2618109,
+              43.6850821
+            ],
+            [
+              -70.261852,
+              43.6851934
+            ],
+            [
+              -70.261991,
+              43.6851664
+            ],
+            [
+              -70.2619498,
+              43.6850552
+            ]
+          ]
+        ]
+      },
+      "footprint_sqft": 1596
+    }
+  ],
+  "answers": {
+    "can_i": {
+      "summary": "Probably, but the shoreland rules may limit where it can go.",
+      "adu_allowed": true,
+      "max_adus": 1,
+      "max_total_units": 2,
+      "confidence": 0.62,
+      "confidence_label": "medium",
+      "citations": [
+        {
+          "rule_id": "city_adu_max_count",
+          "code_section": "FIXTURE citation: section to be filled by rules engine",
+          "source_url": "https://www.portlandmaine.gov/",
+          "verification": "primary_text"
+        },
+        {
+          "rule_id": "shoreland_adu",
+          "code_section": "FIXTURE citation: section to be filled by rules engine",
+          "source_url": "https://www.portlandmaine.gov/",
+          "verification": "secondary"
+        }
+      ],
+      "caveats": [
+        "Shoreland rules can override the zone's ADU rules. Ask the city how they apply here."
+      ]
+    },
+    "where": {
+      "summary": "We could not find a spot that clears every setback. Two street frontages and the shoreland setback leave no buildable area on the lot as drawn.",
+      "buildable_area": null,
+      "buildable_area_sqft": 0,
+      "max_adu_footprint_sqft": null,
+      "setbacks_ft": {
+        "front": 20,
+        "side": 10,
+        "rear": 20
+      },
+      "max_lot_coverage_pct": 35,
+      "max_height_ft": 20,
+      "max_adu_size_sqft": 900,
+      "confidence": 0.4,
+      "confidence_label": "low",
+      "citations": [
+        {
+          "rule_id": "city_zone_setbacks",
+          "code_section": "FIXTURE citation: section to be filled by rules engine",
+          "source_url": "https://www.portlandmaine.gov/",
+          "verification": "primary_text"
+        },
+        {
+          "rule_id": "shoreland_setback",
+          "code_section": "FIXTURE citation: section to be filled by rules engine",
+          "source_url": "https://www.portlandmaine.gov/",
+          "verification": "primary_snippet"
+        }
+      ],
+      "caveats": [
+        "Corner lots have two front setbacks; which side counts as the rear is a judgment the city makes.",
+        "An attached ADU or one inside the existing house may still be possible."
+      ]
+    },
+    "cost": {
+      "summary": "If an ADU is possible, expect about $268,000, possibly more because of shallow ledge.",
+      "low": 204960,
+      "likely": 267680,
+      "high": 361760,
+      "build_type": "site_built",
+      "ledge": {
+        "risk": "high",
+        "depth_to_bedrock_in": 20,
+        "source": "SSURGO"
+      },
+      "access": {
+        "crane_ok": false,
+        "note": "No clear path to the back of the lot; equipment may need to come over the neighbor's side."
+      },
+      "line_items": [
+        {
+          "name": "Foundation and site work",
+          "low": 42560,
+          "likely": 58240,
+          "high": 82880,
+          "assumption_ids": [
+            "foundation_per_sqft",
+            "sitework_base"
+          ]
+        },
+        {
+          "name": "Shell and framing",
+          "low": 69440,
+          "likely": 87360,
+          "high": 107520,
+          "assumption_ids": [
+            "shell_per_sqft"
+          ]
+        },
+        {
+          "name": "Plumbing, electrical, heat pump",
+          "low": 38080,
+          "likely": 47040,
+          "high": 61600,
+          "assumption_ids": [
+            "mep_base"
+          ]
+        },
+        {
+          "name": "Interior finishes",
+          "low": 31360,
+          "likely": 40320,
+          "high": 56000,
+          "assumption_ids": [
+            "finish_level_mid"
+          ]
+        },
+        {
+          "name": "Utility connections",
+          "low": 13440,
+          "likely": 20160,
+          "high": 33600,
+          "assumption_ids": [
+            "sewer_tap",
+            "water_tap"
+          ]
+        },
+        {
+          "name": "Permits, design and survey",
+          "low": 10080,
+          "likely": 14560,
+          "high": 20160,
+          "assumption_ids": [
+            "soft_costs_pct"
+          ]
+        }
+      ],
+      "confidence": 0.45,
+      "confidence_label": "low",
+      "citations": [],
+      "caveats": [
+        "Bedrock this shallow often means blasting or a slab design. A geotechnical check would firm this up."
+      ]
+    },
+    "earnings": {
+      "summary": "Earnings depend on whether an ADU fits at all; figures assume a one-bedroom unit.",
+      "scenarios": [
+        {
+          "id": "long_term",
+          "label": "Long-term rental (12-month lease)",
+          "monthly_income": 1850,
+          "annual_net_cash_flow": -4974,
+          "payback_years": 19.4,
+          "rules_notes": [
+            "FIXTURE: Portland's rent control ordinance may apply to new units; confirm exemption status."
+          ],
+          "citations": [
+            {
+              "rule_id": "rent_control_applicability",
+              "code_section": "FIXTURE citation: section to be filled by rules engine",
+              "source_url": "https://www.portlandmaine.gov/",
+              "verification": "secondary"
+            }
+          ]
+        },
+        {
+          "id": "mid_term",
+          "label": "Mid-term rental (30+ nights, e.g. travel nurses)",
+          "monthly_income": 2750,
+          "annual_net_cash_flow": -588,
+          "payback_years": 14.7,
+          "rules_notes": [
+            "FIXTURE: stays of 30 nights or more are generally outside short-term rental registration; confirm current rules."
+          ],
+          "citations": [
+            {
+              "rule_id": "str_min_nights",
+              "code_section": "FIXTURE citation: section to be filled by rules engine",
+              "source_url": "https://www.portlandmaine.gov/",
+              "verification": "primary_snippet"
+            }
+          ]
+        },
+        {
+          "id": "voucher",
+          "label": "Housing voucher tenant",
+          "monthly_income": 1680,
+          "annual_net_cash_flow": -5835,
+          "payback_years": 21.4,
+          "rules_notes": [
+            "FIXTURE: rent must pass the housing authority's reasonableness test and unit inspection."
+          ],
+          "citations": [
+            {
+              "rule_id": "rent_voucher_payment_standard",
+              "code_section": "FIXTURE citation: section to be filled by rules engine",
+              "source_url": "https://www.portlandmaine.gov/",
+              "verification": "unverified"
+            }
+          ]
+        },
+        {
+          "id": "owner_swap",
+          "label": "Move into the ADU, rent the main house",
+          "monthly_income": 3100,
+          "annual_net_cash_flow": 3582,
+          "payback_years": 11.6,
+          "rules_notes": [
+            "FIXTURE: owner-occupancy rules for ADUs vary by zone; check whether you must live on site."
+          ],
+          "citations": [
+            {
+              "rule_id": "city_adu_owner_occupancy",
+              "code_section": "FIXTURE citation: section to be filled by rules engine",
+              "source_url": "https://www.portlandmaine.gov/",
+              "verification": "conflicting"
+            }
+          ]
+        }
+      ],
+      "confidence": 0.35,
+      "confidence_label": "low",
+      "caveats": [
+        "Only a handful of comparable rentals nearby."
+      ]
+    }
+  },
+  "warnings": [
+    "FIXTURE: Shoreland overlay boundary is approximate."
+  ],
+  "fixture": true,
+  "disclaimer": "Estimate only. Verify with the City of Portland Permitting & Inspections office before building.",
+  "generated_at": "2026-12-14T12:00:00Z",
+  "data_versions": {
+    "fixture": "2026-12-14"
+  }
+}

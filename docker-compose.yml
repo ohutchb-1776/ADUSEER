@@ -1,0 +1,24 @@
+# PostGIS for the Lot Check Portland pipeline.
+#   docker compose up -d        # start
+#   docker compose down -v      # stop and wipe the volume
+# Connection used by the pipeline (override with LOTCHECK_DB_URL):
+#   postgresql://lotcheck:lotcheck@localhost:5433/lotcheck
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: lotcheck-postgis
+    environment:
+      POSTGRES_USER: lotcheck
+      POSTGRES_PASSWORD: lotcheck
+      POSTGRES_DB: lotcheck
+    ports:
+      - "5433:5432"
+    volumes:
+      - lotcheck_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lotcheck -d lotcheck"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+volumes:
+  lotcheck_pgdata:

@@ -1,0 +1,43 @@
+import { randomUUID } from "node:crypto";
+import { NextResponse, type NextRequest } from "next/server";
+import { ReportRequestInputSchema } from "@/lib/report-requests/schema";
+import { getStore } from "@/lib/report-requests/store";
+
+const MAX_BODY_BYTES = 4_000;
+
+/** POST /api/report-requests  { lot_id, address, email, phone?, timeline? } */
+export async function POST(req: NextRequest) {
+  const text = await req.text();
+  if (text.length > MAX_BODY_BYTES) {
+    return NextResponse.json({ error: "Request is too large." }, { status: 413 });
+  }
+  let body: unknown;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    return NextResponse.json({ error: "Send the form as JSON." }, { status: 400 });
+  }
+
+  const parsed = ReportRequestInputSchema.safeParse(body);
+  if (!parsed.success) {
+    const fieldErrors: Record<string, string> = {};
+    for (const issue of parsed.error.issues) {
+      const key = String(issue.path[0] ?? "form");
+      fieldErrors[key] ??= issue.message;
+    }
+    return NextResponse.json({ error: "Some fields need attention.", fieldErrors }, { status: 400 });
+  }
+
+  const { website, ...data } = parsed.data;
+  const id = randomUUID();
+  // Honeypot filled in: answer as if it worked, but keep nothing.
+  if (website) return NextResponse.json({ ok: true, id }, { status: 201 });
+
+  try {
+    await getStore().save({ ...data, id, created_at: new Date().toISOString() });
+  } catch (e) {
+    console.error("report request save failed", e);
+    return NextResponse.json({ error: "Your request was not saved. Try again in a minute." }, { status: 500 });
+  }
+  return NextResponse.json({ ok: true, id }, { status: 201 });
+}

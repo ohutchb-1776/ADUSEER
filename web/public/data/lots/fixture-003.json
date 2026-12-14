@@ -1,0 +1,336 @@
+{
+  "lot_id": "fixture-003",
+  "address": "FIXTURE 3 Placeholder Ln",
+  "lot": {
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -70.2705,
+            43.6555
+          ],
+          [
+            -70.2703608,
+            43.6554154
+          ],
+          [
+            -70.2701157,
+            43.65561
+          ],
+          [
+            -70.2702704,
+            43.6556898
+          ],
+          [
+            -70.2705,
+            43.6555
+          ]
+        ]
+      ]
+    },
+    "area_sqft": 4700,
+    "frontage_ft": 48,
+    "is_corner": false
+  },
+  "zone": {
+    "code": "R-6",
+    "name": "FIXTURE Residential zone",
+    "citation": {
+      "rule_id": "city_zone_lookup",
+      "code_section": "FIXTURE citation: section to be filled by rules engine",
+      "source_url": "https://www.portlandmaine.gov/",
+      "verification": "primary_text"
+    }
+  },
+  "overlays": [
+    {
+      "type": "historic",
+      "name": "FIXTURE Historic district",
+      "effect": "Exterior design of new buildings needs historic preservation review.",
+      "citation": {
+        "rule_id": "historic_review",
+        "code_section": "FIXTURE citation: section to be filled by rules engine",
+        "source_url": "https://www.portlandmaine.gov/",
+        "verification": "primary_snippet"
+      }
+    }
+  ],
+  "existing_buildings": [
+    {
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -70.2704525,
+              43.6555069
+            ],
+            [
+              -70.2703597,
+              43.6554505
+            ],
+            [
+              -70.2702575,
+              43.6555387
+            ],
+            [
+              -70.2703503,
+              43.6555951
+            ],
+            [
+              -70.2704525,
+              43.6555069
+            ]
+          ]
+        ]
+      },
+      "footprint_sqft": 1344
+    }
+  ],
+  "answers": {
+    "can_i": {
+      "summary": "Maybe. Sources disagree on whether this lot is large enough for a detached ADU.",
+      "adu_allowed": null,
+      "max_adus": 1,
+      "max_total_units": 2,
+      "confidence": 0.35,
+      "confidence_label": "low",
+      "citations": [
+        {
+          "rule_id": "city_adu_min_lot",
+          "code_section": "FIXTURE citation: section to be filled by rules engine",
+          "source_url": "https://www.portlandmaine.gov/",
+          "verification": "conflicting"
+        },
+        {
+          "rule_id": "state_ld2003_units",
+          "code_section": "FIXTURE: 30-A M.R.S. § 4364-B",
+          "source_url": "https://www.portlandmaine.gov/",
+          "verification": "statute_extract"
+        }
+      ],
+      "caveats": [
+        "The city's code and a 2025 staff memo give different minimum lot sizes. Ask the Permitting & Inspections office which applies."
+      ]
+    },
+    "where": {
+      "summary": "A small area behind the house clears the setbacks, enough for a compact cottage.",
+      "buildable_area": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -70.2703367,
+              43.6556155
+            ],
+            [
+              -70.2702265,
+              43.6555485
+            ],
+            [
+              -70.2701652,
+              43.6555972
+            ],
+            [
+              -70.2702802,
+              43.6556599
+            ],
+            [
+              -70.2703367,
+              43.6556155
+            ]
+          ]
+        ]
+      },
+      "buildable_area_sqft": 870,
+      "max_adu_footprint_sqft": 600,
+      "setbacks_ft": {
+        "front": 5,
+        "side": 5,
+        "rear": 10
+      },
+      "max_lot_coverage_pct": 60,
+      "max_height_ft": 35,
+      "max_adu_size_sqft": 900,
+      "confidence": 0.55,
+      "confidence_label": "medium",
+      "citations": [
+        {
+          "rule_id": "city_zone_setbacks",
+          "code_section": "FIXTURE citation: section to be filled by rules engine",
+          "source_url": "https://www.portlandmaine.gov/",
+          "verification": "primary_text"
+        }
+      ],
+      "caveats": []
+    },
+    "cost": {
+      "summary": "Tight access and historic review push the likely cost to about $299,000.",
+      "low": 228750,
+      "likely": 298750,
+      "high": 403750,
+      "build_type": "modular",
+      "ledge": {
+        "risk": "unknown",
+        "depth_to_bedrock_in": null,
+        "source": "SSURGO"
+      },
+      "access": {
+        "crane_ok": false,
+        "note": "Houses on both sides are close; a crane would need to set modules from the street."
+      },
+      "line_items": [
+        {
+          "name": "Foundation and site work",
+          "low": 47500,
+          "likely": 65000,
+          "high": 92500,
+          "assumption_ids": [
+            "foundation_per_sqft",
+            "sitework_base"
+          ]
+        },
+        {
+          "name": "Shell and framing",
+          "low": 77500,
+          "likely": 97500,
+          "high": 120000,
+          "assumption_ids": [
+            "shell_per_sqft"
+          ]
+        },
+        {
+          "name": "Plumbing, electrical, heat pump",
+          "low": 42500,
+          "likely": 52500,
+          "high": 68750,
+          "assumption_ids": [
+            "mep_base"
+          ]
+        },
+        {
+          "name": "Interior finishes",
+          "low": 35000,
+          "likely": 45000,
+          "high": 62500,
+          "assumption_ids": [
+            "finish_level_mid"
+          ]
+        },
+        {
+          "name": "Utility connections",
+          "low": 15000,
+          "likely": 22500,
+          "high": 37500,
+          "assumption_ids": [
+            "sewer_tap",
+            "water_tap"
+          ]
+        },
+        {
+          "name": "Permits, design and survey",
+          "low": 11250,
+          "likely": 16250,
+          "high": 22500,
+          "assumption_ids": [
+            "soft_costs_pct"
+          ]
+        }
+      ],
+      "confidence": 0.5,
+      "confidence_label": "medium",
+      "citations": [],
+      "caveats": [
+        "Soil data does not cover this block, so ledge risk is unknown."
+      ]
+    },
+    "earnings": {
+      "summary": "Close to downtown, a one-bedroom could rent for about $1,950 a month.",
+      "scenarios": [
+        {
+          "id": "long_term",
+          "label": "Long-term rental (12-month lease)",
+          "monthly_income": 1950,
+          "annual_net_cash_flow": -6405,
+          "payback_years": 20.6,
+          "rules_notes": [
+            "FIXTURE: Portland's rent control ordinance may apply to new units; confirm exemption status."
+          ],
+          "citations": [
+            {
+              "rule_id": "rent_control_applicability",
+              "code_section": "FIXTURE citation: section to be filled by rules engine",
+              "source_url": "https://www.portlandmaine.gov/",
+              "verification": "secondary"
+            }
+          ]
+        },
+        {
+          "id": "mid_term",
+          "label": "Mid-term rental (30+ nights, e.g. travel nurses)",
+          "monthly_income": 3000,
+          "annual_net_cash_flow": -1113,
+          "payback_years": 15,
+          "rules_notes": [
+            "FIXTURE: stays of 30 nights or more are generally outside short-term rental registration; confirm current rules."
+          ],
+          "citations": [
+            {
+              "rule_id": "str_min_nights",
+              "code_section": "FIXTURE citation: section to be filled by rules engine",
+              "source_url": "https://www.portlandmaine.gov/",
+              "verification": "primary_snippet"
+            }
+          ]
+        },
+        {
+          "id": "voucher",
+          "label": "Housing voucher tenant",
+          "monthly_income": 1680,
+          "annual_net_cash_flow": -8010,
+          "payback_years": 23.9,
+          "rules_notes": [
+            "FIXTURE: rent must pass the housing authority's reasonableness test and unit inspection."
+          ],
+          "citations": [
+            {
+              "rule_id": "rent_voucher_payment_standard",
+              "code_section": "FIXTURE citation: section to be filled by rules engine",
+              "source_url": "https://www.portlandmaine.gov/",
+              "verification": "unverified"
+            }
+          ]
+        },
+        {
+          "id": "owner_swap",
+          "label": "Move into the ADU, rent the main house",
+          "monthly_income": 3300,
+          "annual_net_cash_flow": 2847,
+          "payback_years": 12.2,
+          "rules_notes": [
+            "FIXTURE: owner-occupancy rules for ADUs vary by zone; check whether you must live on site."
+          ],
+          "citations": [
+            {
+              "rule_id": "city_adu_owner_occupancy",
+              "code_section": "FIXTURE citation: section to be filled by rules engine",
+              "source_url": "https://www.portlandmaine.gov/",
+              "verification": "conflicting"
+            }
+          ]
+        }
+      ],
+      "confidence": 0.6,
+      "confidence_label": "medium",
+      "caveats": []
+    }
+  },
+  "warnings": [],
+  "fixture": true,
+  "disclaimer": "Estimate only. Verify with the City of Portland Permitting & Inspections office before building.",
+  "generated_at": "2026-12-14T12:00:00Z",
+  "data_versions": {
+    "fixture": "2026-12-14"
+  }
+}
