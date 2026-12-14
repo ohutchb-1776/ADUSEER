@@ -53,7 +53,11 @@ def export_lots(lot_ids: list[str], out_dir: Path, generated_at: str) -> tuple[l
             if lot is None:
                 problems.append(f"{lid}: not found in lc.lot_facts")
                 continue
-            report = evaluate(lot, ctx, generated_at=generated_at).report
+            try:
+                report = evaluate(lot, ctx, generated_at=generated_at).report
+            except Exception as exc:  # keep going; report the lot as failed
+                problems.append(f"{lid}: engine error {type(exc).__name__}: {exc}")
+                continue
             report["address"] = display_address(report["address"])
             errs = validate_report(report)
             if errs:

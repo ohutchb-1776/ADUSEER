@@ -31,7 +31,7 @@ from lotcheck.costmodel import CostInputs, load_assumptions
 from lotcheck.costmodel import run as run_costmodel
 
 from .facts import LotFacts
-from .geometry import (Constraint, Edge, as_polygonal, classify_edges, clear_path_width, compute_buildable,
+from .geometry import (Constraint, Edge, as_polygonal, intersection, classify_edges, clear_path_width, compute_buildable,
                        front_exclusion, largest_component, limiting_keys)
 from .rules import REPO_ROOT, RuleBook, Tracker, confidence_label
 
@@ -628,7 +628,7 @@ def answer_where(lc: LotContext, ctx: EngineContext, can_i: dict) -> tuple[dict,
             ssb = sv
         if ssb and lot.shoreline is not None and not lot.shoreline.is_empty:
             constraints.append(Constraint("shoreland_setback", f"{float(ssb):g} ft shoreland setback from the water's edge",
-                                          lot.shoreline.buffer(float(ssb)).intersection(lot.geom),
+                                          intersection(lot.shoreline.buffer(float(ssb)), lot.geom),
                                           STEP_RULES["shoreland_setback"]))
             t.caveat(f"Shoreland setback ({float(ssb):g} ft) measured from an approximate water line (soil-survey water "
                      "polygons / island coastline), not a surveyed high-water line or wetland edge.")
@@ -903,7 +903,9 @@ def evaluate(lot: LotFacts, ctx: EngineContext, generated_at: str | None = None)
         "overlays": build_overlays(lc, ctx),
         "existing_buildings": [{"geometry": to_geojson(b.geom), "footprint_sqft": _r(b.footprint_sqft),
                                 "is_principal": i == 0} for i, b in enumerate(lot.buildings)],
-        "answers": {"can_i": can_i, "where": where, "cost": cost, "earnings": earnings},
+        # v1.1 answers (CONTRACT.md scope change) are separate modules still to be written; emitted as null.
+        "answers": {"can_i": can_i, "where": where, "cost": cost, "earnings": earnings,
+                    "best_use": None, "permit_readiness": None},
         "warnings": lc.warnings,
         "disclaimer": DISCLAIMER,
         "generated_at": generated_at or datetime.now(timezone.utc).isoformat(timespec="seconds"),

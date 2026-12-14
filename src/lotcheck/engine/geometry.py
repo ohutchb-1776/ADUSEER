@@ -11,6 +11,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 
+import shapely
+import shapely.errors
 from shapely import affinity
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon
 from shapely.geometry.base import BaseGeometry
@@ -46,6 +48,22 @@ class BuildableResult:
     steps: list[dict]  # [{key, label, removed_sqft, rule_ids}]
     front_exclusion: BaseGeometry | None
     edges: list[Edge]
+
+
+def _robust(op, a: BaseGeometry, b: BaseGeometry) -> BaseGeometry:
+    """Overlay with a fallback for GEOS TopologyExceptions: repair, then snap both inputs to a 0.01 ft grid."""
+    try:
+        return op(a, b)
+    except shapely.errors.GEOSException:
+        return op(shapely.set_precision(shapely.make_valid(a), 0.01), shapely.set_precision(shapely.make_valid(b), 0.01))
+
+
+def difference(a: BaseGeometry, b: BaseGeometry) -> BaseGeometry:
+    return _robust(lambda x, y: x.difference(y), a, b)
+
+
+def intersection(a: BaseGeometry, b: BaseGeometry) -> BaseGeometry:
+    return _robust(lambda x, y: x.intersection(y), a, b)
 
 
 def bearing(line: LineString) -> float:
@@ -127,7 +145,7 @@ def setback_strips(lot: BaseGeometry, edges: list[Edge], kinds: set[str] | None 
              for e in edges if e.setback_ft and e.setback_ft > 0 and (kinds is None or e.kind in kinds)]
     if not parts:
         return EMPTY
-    return unary_union(parts).intersection(lot)
+    return intersection(unary_union(parts), lot)
 
 
 def front_exclusion(lot: BaseGeometry, principal: BaseGeometry | None, front_edges: list[Edge]) -> BaseGeometry:
@@ -152,14 +170,14 @@ def front_exclusion(lot: BaseGeometry, principal: BaseGeometry | None, front_edg
         dist = principal.hausdorff_distance(line) + 5.0
         moved = affinity.translate(principal, nx * dist, ny * dist)
         regions.append(unary_union([principal, moved]).convex_hull)
-    return as_polygonal(unary_union(regions).intersection(lot).difference(principal))
+    return as_polygonal(difference(intersection(unary_union(regions), lot), principal))
 
 
 def min_width_filter(g: BaseGeometry, width_ft: float) -> BaseGeometry:
     if g.is_empty or not width_ft:
         return g
     h = width_ft / 2.0
-    return as_polygonal(g.buffer(-h, join_style="mitre").buffer(h, join_style="mitre").intersection(g))
+    return as_polygonal(intersection(g.buffer(-h, join_style="mitre").buffer(h, join_style="mitre"), g))
 
 
 def drop_small(g: BaseGeometry, min_sqft: float | None) -> BaseGeometry:
@@ -192,7 +210,7 @@ def compute_buildable(lot: BaseGeometry, edges: list[Edge], constraints: list[Co
             continue
         strip = setback_strips(lot, edges, {kind})
         before = E.area
-        E = as_polygonal(E.difference(strip))
+        E = as_polygonal(difference(E, strip))
         steps.append({"key": key, "label": f"{kind.replace('_', ' ')} setback", "removed_sqft": round(before - E.area, 1)})
     fx = None
     for c in constraints:
@@ -201,7 +219,7 @@ def compute_buildable(lot: BaseGeometry, edges: list[Edge], constraints: list[Co
         if c.key == "front_exclusion":
             fx = c.geom
         before = E.area
-        E = as_polygonal(E.difference(c.geom))
+        E = as_polygonal(difference(E, c.geom))
         steps.append({"key": c.key, "label": c.label, "removed_sqft": round(before - E.area, 1), "rule_ids": c.rule_ids})
     if "min_width" not in skip:
         before = E.area
@@ -234,7 +252,7 @@ def clear_path_width(lot: BaseGeometry, obstacles: BaseGeometry, front_line: Bas
     connects the front lot line to the target (buildable area). None if geometry is missing."""
     if target is None or target.is_empty or front_line is None or front_line.is_empty:
         return None
-    free = as_polygonal(lot.difference(obstacles)) if obstacles is not None else lot
+    free = as_polygonal(difference(lot, obstacles)) if obstacles is not None else lot
     best = 0.0
     for w in widths:
         corridor = free.buffer(-w / 2.0).buffer(w / 2.0 + 0.5)
