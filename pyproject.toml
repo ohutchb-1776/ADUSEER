@@ -6,6 +6,10 @@ requires-python = ">=3.12"
 dependencies = [
     "pyyaml>=6.0",
     "pydantic>=2.6",
+    "psycopg[binary]>=3.1",
+    "shapely>=2.0",
+    "pyproj>=3.6",
+    "jsonschema>=4.20",
 ]
 
 [dependency-groups]
