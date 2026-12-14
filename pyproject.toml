@@ -26,3 +26,6 @@ packages = ["src/lotcheck"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "db: needs a running PostGIS loaded by `python -m lotcheck.pipeline load` (skipped otherwise)",
+]
