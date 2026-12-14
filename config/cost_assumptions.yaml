@@ -1,0 +1,683 @@
+# Lot Check Portland: cost + income assumptions for a detached ADU in Portland, Maine.
+#
+# Every number the model uses lives here. Edit freely; `uv run pytest` validates the schema.
+# Fields per assumption:
+#   id            unique snake_case name (referenced by src/lotcheck/costmodel)
+#   value         a number, or {low, likely, high} with low <= likely <= high, or null (unused / unknown)
+#   unit          e.g. usd, usd_per_sqft, usd_per_month, fraction, in, ft, years
+#   source        {title, url}; url is required unless verification is "estimate"
+#   as_of         date the value was observed / set
+#   verification  primary   = read on the official/primary source
+#                 secondary = from a secondary source or a search-engine summary of the primary
+#                             (could not open the primary page here); verify before relying on it
+#                 estimate  = analyst estimate; notes MUST explain the reasoning
+#   notes         caveats, derivation, what to check
+#
+# Ranges are for cost/income *inputs*. The model picks low/likely/high per outcome:
+# the pessimistic cash-flow case uses low income values and high cost values.
+
+meta:
+  version: 1
+  as_of: 2026-12-14
+  currency: USD
+  region: Portland, Maine (Cumberland County)
+  blocked_hosts_during_research:
+    - www.huduser.gov (reachable, but answers automated requests with an AWS WAF challenge, so FMR tables could not be read directly)
+    - porthouse.org (Portland Housing Authority; payment standard PDF)
+    - portlandhousing.org (not reachable)
+    - portlandmaine.gov / content.civicplus.com (city fee schedule; per rules-research notes)
+    - nlihc.org, www.zillow.com, www.rentometer.com, www.furnishedfinder.com, fred.stlouisfed.org
+
+assumptions:
+
+  # ------------------------------------------------------------------ construction: building
+  - id: cost_psf_site_built
+    value: {low: 250, likely: 310, high: 390}
+    unit: usd_per_sqft
+    source:
+      title: "Derived from Press Herald ADU coverage (contractor: ~$400/sq ft all-in new construction) and GPCOG Maine ADU Guide (median detached ADU ~$350k)"
+      url: null
+    as_of: 2026-12-14
+    verification: estimate
+    notes: >-
+      Covers the building only (framing, envelope, finishes, plumbing/electrical rough and finish).
+      Foundation, site utilities, fees, design and contingency are separate line items. Secondary
+      sources (search summaries) quote ~$400/sq ft all-in for new construction and a ~$350k median
+      detached ADU; subtracting the separately itemised costs leaves roughly $250-390/sq ft.
+      Not read from a primary cost database.
+
+  - id: cost_psf_modular
+    value: {low: 200, likely: 255, high: 320}
+    unit: usd_per_sqft
+    source:
+      title: "Derived from vendor-reported Maine prefab ADU totals (650 sq ft 1BR $234k-$270k incl. site work, foundation, utilities)"
+      url: "https://www.zookcabins.com/regulations/adu-regulations-in-maine"
+    as_of: 2026-12-14
+    verification: estimate
+    notes: >-
+      Factory unit price (box + finishes), excluding delivery/set, foundation, utilities and fees.
+      Backed out of a vendor's all-in range ($360-415/sq ft at 650 sq ft) minus ~$70k of site
+      costs. Vendor source has an interest in the outcome; a Maine legislative working group says
+      modular can be far cheaper, another presenter says costs are similar. Treat as a placeholder.
+
+  - id: unit_fixed_cost
+    value: {low: 20000, likely: 30000, high: 40000}
+    unit: usd
+    source:
+      title: "Analyst estimate: size-independent cost of a kitchen, bathroom and mechanical package"
+      url: null
+    as_of: 2026-12-14
+    verification: estimate
+    notes: >-
+      Every dwelling needs a kitchen, a bath, a water heater and a panel regardless of size, which is
+      why small ADUs cost more per sq ft. Added once per unit on top of the per-sq-ft cost.
+
+  - id: modular_delivery_and_set
+    value: {low: 15000, likely: 22000, high: 35000}
+    unit: usd
+    source:
+      title: "Analyst estimate: transport from a New England factory plus a standard crane set"
+      url: null
+    as_of: 2026-12-14
+    verification: estimate
+    notes: Assumes a standard crane can reach the pad from the street or driveway. Get a quote from the modular vendor.
+
+  # ------------------------------------------------------------------ foundation + ledge
+  - id: frost_depth_ft
+    value: {low: 4, likely: 4.5, high: 5}
+    unit: ft
+    source:
+      title: "Common Maine practice: footings 4-5 ft below grade (IRC R403.1.4.1, local frost depth set by the jurisdiction)"
+      url: "https://codes.iccsafe.org/content/IRC2021P1/chapter-4-foundations"
+    as_of: 2026-12-14
+    verification: estimate
+    notes: >-
+      The IRC requires footings below the locally adopted frost line; Maine practice is 4-5 ft.
+      Portland's adopted design frost depth was not read on a city page. Documentation only; the
+      model uses it to explain the ledge tier thresholds.
+
+  - id: foundation_frost_wall_psf
+    value: {low: 35, likely: 45, high: 60}
+    unit: usd_per_sqft_footprint
+    source:
+      title: "Analyst estimate: full frost wall (4-5 ft) with footings, excavation and backfill, per sq ft of footprint"
+      url: null
+    as_of: 2026-12-14
+    verification: estimate
+    notes: Assumes normal soils (ledge handled separately). Includes a basic slab or crawl floor inside the frost wall.
+
+  - id: foundation_slab_psf
+    value: {low: 18, likely: 25, high: 35}
+    unit: usd_per_sqft_footprint
+    source:
+      title: "Analyst estimate: frost-protected shallow foundation (FPSF, IRC R403.3) slab with wing insulation"
+      url: "https://codes.iccsafe.org/content/IRC2021P1/chapter-4-foundations"
+    as_of: 2026-12-14
+    verification: estimate
+    notes: >-
+      The URL is for the code section that allows FPSF slabs; the dollar figure is an estimate. A
+      slab in Maine must be frost-protected (insulated) or carried on frost walls.
+
+  - id: ledge_high_max_depth_in
+    value: 40
+    unit: in
+    source:
+      title: "Analyst threshold applied to SSURGO depth-to-bedrock (USDA NRCS Soil Data Access)"
+      url: "https://sdmdataaccess.nrcs.usda.gov/"
+    as_of: 2026-12-14
+    verification: estimate
+    notes: >-
+      Bedrock shallower than 40 in falls inside even a shallow slab / utility trench excavation
+      (FPSF ~16-24 in + base, utility trenches ~4-5 ft). The URL is the data source; the threshold
+      itself is a judgement.
+
+  - id: ledge_moderate_max_depth_in
+    value: 72
+    unit: in
+    source:
+      title: "Analyst threshold applied to SSURGO depth-to-bedrock (USDA NRCS Soil Data Access)"
+      url: "https://sdmdataaccess.nrcs.usda.gov/"
+    as_of: 2026-12-14
+    verification: estimate
+    notes: >-
+      40-72 in: bedrock is likely within a 4-5 ft frost-wall excavation plus footing. Deeper than
+      72 in: low risk. SSURGO is mapped at 1:24,000 scale; ledge varies over a few feet, so a test
+      pit is the real answer.
+
+  - id: ledge_cost_low
+    value: {low: 0, likely: 0, high: 2000}
+    unit: usd
+    source: {title: "Analyst estimate", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: Bedrock deeper than 6 ft. Small allowance for isolated boulders.
+
+  - id: ledge_cost_moderate
+    value: {low: 3000, likely: 8000, high: 20000}
+    unit: usd
+    source: {title: "Analyst estimate", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: Hydraulic hammering of some ledge for footings and trenches, or a design change (pinned footings).
+
+  - id: ledge_cost_high
+    value: {low: 10000, likely: 25000, high: 60000}
+    unit: usd
+    source: {title: "Analyst estimate", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: >-
+      Blasting (licensed blaster, pre-blast survey of neighbouring foundations, permits) or extended
+      hammering, plus trenching utilities through rock. The high end covers redesign and rock trenches.
+
+  - id: ledge_cost_unknown
+    value: {low: 0, likely: 8000, high: 40000}
+    unit: usd
+    source: {title: "Analyst estimate", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: No SSURGO depth available. A wide range spanning all tiers; a test pit ($500-1,500) resolves it.
+
+  - id: ledge_slab_factor
+    value: 0.5
+    unit: fraction
+    source: {title: "Analyst estimate", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: >-
+      Multiplier on the ledge cost when the foundation is an FPSF slab, which digs far less deep than a
+      frost wall. Utility trenches still hit the rock, so it is not zero.
+
+  # ------------------------------------------------------------------ site + utilities
+  - id: site_prep
+    value: {low: 8000, likely: 15000, high: 25000}
+    unit: usd
+    source: {title: "Analyst estimate", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: Clearing, excavation of normal soils, grading, drainage, walkway and lawn restoration.
+
+  - id: sewer_lateral
+    value: {low: 6000, likely: 10000, high: 18000}
+    unit: usd
+    source:
+      title: "City of Portland P&I ADU handout (an ADU may require a new sewer line); dollar range is an estimate"
+      url: "https://content.civicplus.com/api/assets/fcb2e759-20c5-4180-8874-466da55bfebf"
+    as_of: 2026-12-14
+    verification: estimate
+    notes: >-
+      The handout (seen only via search summary in rules research) says an ADU may trigger a new
+      sewer line. Cost depends on run length to the main or house lateral, depth and street opening.
+
+  - id: water_service
+    value: {low: 4000, likely: 7000, high: 12000}
+    unit: usd
+    source: {title: "Analyst estimate (Portland Water District connection fees not confirmed)", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: Branch off the house service or a new tap. Check Portland Water District fees.
+
+  - id: electric_service_upgrade
+    value: {low: 3000, likely: 6000, high: 12000}
+    unit: usd
+    source: {title: "Analyst estimate", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: Panel/service upgrade to 200 A and a buried feeder or separate CMP meter. Utility-side work not confirmed.
+
+  - id: heat_pump
+    value: {low: 6000, likely: 9000, high: 14000}
+    unit: usd
+    source: {title: "Analyst estimate (before any Efficiency Maine rebate)", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: One or two ductless mini-split heads sized for a small, tight new building. Rebates not subtracted.
+
+  # ------------------------------------------------------------------ fees
+  - id: permit_fee_per_1000
+    value: {low: 10, likely: 15, high: 20}
+    unit: usd_per_1000_of_construction_value
+    source:
+      title: "Portland, ME permit fee calculation 2014 ($10 per $1,000 of work + $30 first $1,000 + $150/unit + $75 CO/unit)"
+      url: "https://parcelsfolder.portlandmaine.gov/Files/053/053%20%20D007/Building%20Permits/Building%20Permits%202014/2014-01299%20Alterations%20-%20Commercial/2.%20Documents/Permit%20Fee%20Calculation%2006.05.14.pdf"
+    as_of: 2014-06-05
+    verification: secondary
+    notes: >-
+      Seen via search summary only (host not opened here). Low = 2014 rate; likely/high allow for
+      increases since. The current schedule is on portlandmaine.gov, which was not reachable.
+
+  - id: permit_fixed_fees
+    value: {low: 255, likely: 400, high: 800}
+    unit: usd
+    source:
+      title: "Portland, ME permit fee calculation 2014 (per-unit $150 + CO $75 + $30 base)"
+      url: "https://parcelsfolder.portlandmaine.gov/Files/053/053%20%20D007/Building%20Permits/Building%20Permits%202014/2014-01299%20Alterations%20-%20Commercial/2.%20Documents/Permit%20Fee%20Calculation%2006.05.14.pdf"
+    as_of: 2014-06-05
+    verification: secondary
+    notes: Low is the 2014 sum; likely/high allow for fee increases and plan review.
+
+  - id: impact_and_connection_fees
+    value: {low: 0, likely: 2500, high: 8000}
+    unit: usd
+    source:
+      title: "City of Portland P&I ADU handout (an ADU may trigger impact fees); amounts are an estimate"
+      url: "https://content.civicplus.com/api/assets/fcb2e759-20c5-4180-8874-466da55bfebf"
+    as_of: 2026-12-14
+    verification: estimate
+    notes: >-
+      The city says impact fees may apply but no amount was found. A $3,000/unit sewer impact fee
+      appeared in an eCode360 result that could not be tied to Portland, ME. Ask Permitting & Inspections.
+
+  - id: sprinkler_system
+    value: {low: 8000, likely: 12000, high: 18000}
+    unit: usd
+    source:
+      title: "City of Portland P&I ADU handout (an ADU may require a sprinkler system); cost is an estimate"
+      url: "https://content.civicplus.com/api/assets/fcb2e759-20c5-4180-8874-466da55bfebf"
+    as_of: 2026-12-14
+    verification: estimate
+    notes: >-
+      Applied in full only when sprinkler_required=true. When unknown (default) it adds only to the
+      high end of the range. Trigger conditions (distance to hydrant, access, unit count) need city confirmation.
+
+  # ------------------------------------------------------------------ soft costs
+  - id: design_fee
+    value: {low: 6000, likely: 12000, high: 20000}
+    unit: usd
+    source: {title: "Analyst estimate", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: Architect/designer drawings for permit. Multiplied by modular_design_factor for modular.
+
+  - id: modular_design_factor
+    value: 0.5
+    unit: fraction
+    source: {title: "Analyst estimate", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: Modular vendors supply stock plans; only site plan and adaptations are needed.
+
+  - id: engineering_fee
+    value: {low: 1500, likely: 3000, high: 6000}
+    unit: usd
+    source: {title: "Analyst estimate", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: Structural/foundation engineering; more on ledge sites.
+
+  - id: survey_fee
+    value: {low: 1500, likely: 2500, high: 4000}
+    unit: usd
+    source: {title: "Analyst estimate", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: Boundary/site survey to show setbacks on the permit site plan.
+
+  # ------------------------------------------------------------------ access / crane
+  - id: modular_min_side_clearance_ft
+    value: 12
+    unit: ft
+    source: {title: "Analyst estimate", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: >-
+      Side-yard width below which a standard crane/truck cannot reach a backyard pad, used when
+      crane_ok is not given. A crane site visit is the real check.
+
+  - id: crane_premium
+    value: {low: 8000, likely: 15000, high: 30000}
+    unit: usd
+    source: {title: "Analyst estimate", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: >-
+      Extra cost of a larger crane that lifts modules over the house, street closure/police detail and
+      permits. When crane access is blocked the model compares this with falling back to site-built
+      and picks the cheaper likely total.
+
+  # ------------------------------------------------------------------ contingency
+  - id: contingency_pct
+    value: {low: 0.10, likely: 0.15, high: 0.20}
+    unit: fraction_of_subtotal
+    source: {title: "Analyst estimate (common practice for small residential projects)", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: Applied to the sum of all other line items.
+
+  # ------------------------------------------------------------------ income: HUD FMR (Portland, ME HUD Metro FMR Area)
+  - id: fmr_fy2027_studio
+    value: 1639
+    unit: usd_per_month
+    source:
+      title: "HUD FY2027 Fair Market Rents, Portland, ME HUD Metro FMR Area (via fedratecalc.com summary)"
+      url: "https://www.huduser.gov/portal/datasets/fmr.html"
+    as_of: 2026-10-01
+    verification: secondary
+    notes: >-
+      huduser.gov returned a bot challenge, so the value comes from a third-party summary of HUD data.
+      Verify on the HUD FMR documentation system. FY2027 FMRs reportedly took effect 2026-10-01.
+
+  - id: fmr_fy2027_1br
+    value: 1864
+    unit: usd_per_month
+    source:
+      title: "HUD FY2027 Fair Market Rents, Portland, ME HUD Metro FMR Area (via fedratecalc.com summary)"
+      url: "https://www.huduser.gov/portal/datasets/fmr.html"
+    as_of: 2026-10-01
+    verification: secondary
+    notes: Same caveat as fmr_fy2027_studio. FY2026 was reportedly $1,658 (+12%); check the jump.
+
+  - id: fmr_fy2027_2br
+    value: 2353
+    unit: usd_per_month
+    source:
+      title: "HUD FY2027 Fair Market Rents, Portland, ME HUD Metro FMR Area (via fedratecalc.com summary)"
+      url: "https://www.huduser.gov/portal/datasets/fmr.html"
+    as_of: 2026-10-01
+    verification: secondary
+    notes: Same caveat as fmr_fy2027_studio. FY2026 was reportedly $2,130.
+
+  - id: fmr_fy2026_1br
+    value: 1658
+    unit: usd_per_month
+    source:
+      title: "HUD FY2026 Fair Market Rents, Portland, ME HUD Metro FMR Area (via HUD-derived dashboards)"
+      url: "https://www.huduser.gov/portal/datasets/fmr/fmr2026/FY2026_FMR_Schedule.pdf"
+    as_of: 2025-10-01
+    verification: secondary
+    notes: Reference only (not used by the model). FY2026 studio FMR not found; left out rather than guessed.
+
+  - id: fmr_fy2026_2br
+    value: 2130
+    unit: usd_per_month
+    source:
+      title: "HUD FY2026 Fair Market Rents, Portland, ME HUD Metro FMR Area (via HUD-derived dashboards)"
+      url: "https://www.huduser.gov/portal/datasets/fmr/fmr2026/FY2026_FMR_Schedule.pdf"
+    as_of: 2025-10-01
+    verification: secondary
+    notes: Reference only (not used by the model).
+
+  # ------------------------------------------------------------------ income: voucher
+  - id: payment_standard_pct_of_fmr
+    value: {low: 0.90, likely: 1.00, high: 1.10}
+    unit: fraction_of_fmr
+    source:
+      title: "24 CFR 982.503 (payment standard basic range 90-110% of FMR)"
+      url: "https://www.ecfr.gov/current/title-24/subtitle-B/chapter-IX/part-982/subpart-K/section-982.503"
+    as_of: 2026-12-14
+    verification: secondary
+    notes: >-
+      The 90-110% basic range is federal rule (seen via search summary). The Portland Housing
+      Authority's actual schedule (effective 2026-01-01, porthouse.org DocumentCenter/View/1408) could
+      not be opened: porthouse.org and portlandhousing.org are blocked. Proxy = FMR x this factor.
+      NEEDS VERIFICATION against the PHA schedule.
+
+  - id: voucher_utility_allowance
+    value: {low: 100, likely: 150, high: 200}
+    unit: usd_per_month
+    source: {title: "Analyst estimate (PHA utility allowance schedule not reachable)", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: >-
+      Tenant pays electric (heat pump) in a separately metered ADU, so the contract rent is the payment
+      standard minus the utility allowance. Higher allowance = lower rent to the owner.
+
+  # ------------------------------------------------------------------ income: market rents (long-term, unfurnished)
+  - id: market_rent_studio
+    value: {low: 1587, likely: 1650, high: 1989}
+    unit: usd_per_month
+    source:
+      title: "Apartments.com Portland, ME rent trends (Mar/Jun 2026: $1,587/$1,619); Rentometer ($1,989); via search summaries"
+      url: "https://www.apartments.com/rent-market-trends/portland-me/"
+    as_of: 2026-06-30
+    verification: secondary
+    notes: Sources disagree; a new detached ADU may beat the average apartment. Check current listings.
+
+  - id: market_rent_1br
+    value: {low: 1853, likely: 1900, high: 2013}
+    unit: usd_per_month
+    source:
+      title: "Apartments.com ($1,853-$1,867), RentCafe ($1,907), Trulia ($2,013), Portland, ME 2026; via search summaries"
+      url: "https://www.apartments.com/rent-market-trends/portland-me/"
+    as_of: 2026-06-30
+    verification: secondary
+    notes: Likely is the midpoint of the cluster of sources.
+
+  - id: market_rent_2br
+    value: {low: 2099, likely: 2300, high: 2658}
+    unit: usd_per_month
+    source:
+      title: "Apartments.com ($2,099-$2,202), Trulia ($2,500), Rentometer ($2,658), Portland, ME 2026; via search summaries"
+      url: "https://www.apartments.com/rent-market-trends/portland-me/"
+    as_of: 2026-06-30
+    verification: secondary
+    notes: Widest spread among sources.
+
+  - id: main_house_rent_3br
+    value: {low: 2302, likely: 2900, high: 3058}
+    unit: usd_per_month
+    source:
+      title: "Apartments.com 3BR ($2,302, Jun 2026), Rentometer 3BR ($3,058, Mar 2026); via search summaries"
+      url: "https://www.apartments.com/rent-market-trends/portland-me/"
+    as_of: 2026-06-30
+    verification: secondary
+    notes: >-
+      Owner-swap scenario. Apartment averages; a whole single-family house usually rents higher.
+      Likely is an analyst pick inside the source range. Pass main_house_rent to override.
+
+  - id: main_house_rent_4br
+    value: {low: 3000, likely: 3500, high: 3952}
+    unit: usd_per_month
+    source:
+      title: "Rentometer Portland, ME 4+BR ($3,952, Mar 2026); via search summary"
+      url: "https://www.rentometer.com/average-rent-in/me/portland-me"
+    as_of: 2026-03-31
+    verification: estimate
+    notes: Only one source (high end); low and likely are analyst estimates. Pass main_house_rent to override.
+
+  # ------------------------------------------------------------------ income: mid-term furnished
+  - id: mid_term_rent_multiplier
+    value: {low: 1.25, likely: 1.45, high: 1.70}
+    unit: multiple_of_long_term_rent
+    source:
+      title: "Analyst estimate; one furnished 1BR downtown listed at $3,200/mo all-in (Apartments.com, 241 Cumberland Ave)"
+      url: null
+    as_of: 2026-12-14
+    verification: estimate
+    notes: >-
+      Furnished 30+ day stays (travel nurses at Maine Medical Center, relocations). Furnished Finder and
+      Airbnb monthly data were blocked. The rent includes utilities and furniture, paid by the owner below.
+
+  - id: mid_term_vacancy
+    value: {low: 0.10, likely: 0.18, high: 0.25}
+    unit: fraction
+    source: {title: "Analyst estimate", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: Gaps between 13-week contracts plus seasonality.
+
+  - id: mid_term_furnishing
+    value: {low: 8000, likely: 12000, high: 18000}
+    unit: usd
+    source: {title: "Analyst estimate", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: One-time furniture, linens, kitchenware. Added to the mid-term scenario's project cost only.
+
+  - id: mid_term_utilities
+    value: {low: 150, likely: 225, high: 325}
+    unit: usd_per_month
+    source: {title: "Analyst estimate", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: Electric (heat pump), internet, water/sewer share, paid by the owner for furnished stays.
+
+  - id: mid_term_mgmt_pct
+    value: {low: 0.0, likely: 0.05, high: 0.15}
+    unit: fraction_of_collected_rent
+    source: {title: "Analyst estimate", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: Platform fees, cleaning turnover, or a manager.
+
+  # ------------------------------------------------------------------ operating costs
+  - id: ltr_vacancy
+    value: {low: 0.03, likely: 0.05, high: 0.08}
+    unit: fraction
+    source: {title: "Analyst estimate (tight Portland rental market)", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: Used for long-term, voucher (plus inspection delays) and owner-swap scenarios.
+
+  - id: ltr_mgmt_pct
+    value: {low: 0.0, likely: 0.0, high: 0.10}
+    unit: fraction_of_collected_rent
+    source: {title: "Analyst estimate", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: Most ADU owners self-manage (likely 0). High = a property manager.
+
+  - id: mill_rate
+    value: 12.57
+    unit: usd_per_1000_assessed
+    source:
+      title: "Press Herald / Spectrum News, Portland FY2027 budget (projected $12.57 per $1,000, up from $11.98 FY2026)"
+      url: "https://www.pressherald.com/2026/06/01/portland-city-council-approves-next-years-364m-budget/"
+    as_of: 2026-06-01
+    verification: secondary
+    notes: Projected FY2027 rate from news reports (via search summaries); confirm the committed rate with the city assessor.
+
+  - id: assessed_value_ratio
+    value: {low: 0.6, likely: 0.8, high: 1.0}
+    unit: fraction_of_construction_cost
+    source: {title: "Analyst estimate", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: >-
+      How much of the build cost the assessor adds to assessed value. Portland revalued in 2025 near
+      market value, so high = 100%.
+
+  - id: insurance_increase
+    value: {low: 400, likely: 700, high: 1200}
+    unit: usd_per_year
+    source: {title: "Analyst estimate", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: Added dwelling coverage and landlord liability. For owner-swap, also covers moving the main house to a landlord policy.
+
+  - id: maintenance_pct
+    value: {low: 0.005, likely: 0.01, high: 0.015}
+    unit: fraction_of_construction_cost_per_year
+    source: {title: "Analyst estimate", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: New construction needs little early on; includes a capital reserve.
+
+  # ------------------------------------------------------------------ financing
+  - id: heloc_rate
+    value: {low: 0.07, likely: 0.08, high: 0.095}
+    unit: annual_rate
+    source: {title: "Analyst estimate (rates not checked live)", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: Modelled as a fully amortising loan over heloc_term_years. Real HELOCs often start interest-only and float.
+
+  - id: heloc_term_years
+    value: 20
+    unit: years
+    source: {title: "Analyst estimate", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: Typical repayment period.
+
+  - id: heloc_financed_fraction
+    value: 1.0
+    unit: fraction_of_project_cost
+    source: {title: "Analyst estimate", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: Assumes enough equity to borrow the whole project; lenders cap combined LTV around 80-90%.
+
+  - id: renovation_loan_rate
+    value: {low: 0.065, likely: 0.075, high: 0.085}
+    unit: annual_rate
+    source: {title: "Analyst estimate (rates not checked live)", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: Renovation/construction-to-perm loans (e.g. cash-out refi, renovation mortgage).
+
+  - id: renovation_loan_term_years
+    value: 30
+    unit: years
+    source: {title: "Analyst estimate", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: Standard mortgage term.
+
+  - id: renovation_loan_financed_fraction
+    value: 0.9
+    unit: fraction_of_project_cost
+    source: {title: "Analyst estimate", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: Owner pays roughly 10% in cash.
+
+  # ------------------------------------------------------------------ 10-year view
+  - id: rent_growth
+    value: {low: 0.02, likely: 0.03, high: 0.04}
+    unit: annual_rate
+    source: {title: "Analyst estimate", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: >-
+      Annual rent growth. Portland rent control may cap increases on covered units; the rules engine
+      decides whether it applies, passed in as rules_notes.
+
+  - id: expense_growth
+    value: 0.03
+    unit: annual_rate
+    source: {title: "Analyst estimate", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: Applied to operating costs (tax, insurance, maintenance, utilities). Debt service is fixed.
+
+  - id: analysis_horizon_years
+    value: 10
+    unit: years
+    source: {title: "Project brief (simple 10-year view)", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: Length of the cash-flow view; a modelling choice, not a market fact.
+
+  # ------------------------------------------------------------------ confidence scoring (model parameters)
+  - id: conf_score_primary
+    value: 0.9
+    unit: score
+    source: {title: "Mirrors CONTRACT.md rules mapping (primary_text 0.9)", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: Confidence weight for an assumption read on a primary source.
+
+  - id: conf_score_secondary
+    value: 0.5
+    unit: score
+    source: {title: "Mirrors CONTRACT.md rules mapping (secondary 0.5)", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: Confidence weight for an assumption from a secondary source.
+
+  - id: conf_score_estimate
+    value: 0.25
+    unit: score
+    source: {title: "Mirrors CONTRACT.md rules mapping (unverified 0.25)", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: Confidence weight for an analyst estimate.
+
+  - id: conf_penalty_unknown_site
+    value: 0.05
+    unit: score
+    source: {title: "Analyst choice", url: null}
+    as_of: 2026-12-14
+    verification: estimate
+    notes: Subtracted from cost confidence for each unknown site input (ledge depth, crane access for modular).

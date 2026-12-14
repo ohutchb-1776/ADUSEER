@@ -8,3 +8,20 @@
 - **Rules research:** spec needs rules (any ids) for: corner-lot front setbacks, ADU-to-building separation, "no ADU between principal structure and front lot line", detached accessory setbacks per zone, shoreland structure setback and per-unit lot area/frontage, flood prohibitions (floodway/VE). Null is fine; engine reports "can't tell yet".
 - **Data sources:** spec needs, if available: street ROW or centerline (front-line detection), assessor unit count + gross floor area + condo flag, sewer/water service (islands), SSURGO depth to bedrock, issued ADU permits with addresses/years (validation + "ADUs on your street").
 - **Pipeline/engine:** acceptance tests expected in `tests/acceptance/`, reading `data/test_addresses.csv` (spec §12, AC-30).
+
+### 2026-12-14 — Cost model workstream
+Blocked or unreadable hosts:
+- `www.huduser.gov`: reachable, but returns HTTP 202 with an AWS WAF challenge to curl and WebFetch. FMR tables could not be read directly.
+- `porthouse.org`: Portland Housing Authority, payment standard PDF `DocumentCenter/View/1408`. Proxy refused it.
+- `portlandhousing.org`: not reachable.
+- `nlihc.org`, `www.zillow.com`, `www.rentometer.com`, `www.furnishedfinder.com`, `fred.stlouisfed.org`, `www.cmpco.com`: proxy refused them.
+- `www.maine.gov`: returned 403.
+
+Notes for other workstreams:
+- **Root package.** Created a minimal root `pyproject.toml` (name `lotcheck`, hatchling, src layout, deps pyyaml and pydantic, dev pytest). `src/lotcheck/` has no `__init__.py`; it works as a namespace package. The pipeline/engine owner may add one, which is harmless.
+- **Engine API.** `from lotcheck.costmodel import CostInputs, run`, then `run(CostInputs(adu_sqft=..., bedrooms=..., depth_to_bedrock_in=<SSURGO in or None>, crane_ok=..., side_yard_clearance_ft=...), rules_notes=[...] or {"mid_term": [...], "all": [...]})`. It returns `{"cost": answers.cost, "earnings": answers.earnings}`.
+- **Rules notes.** STR and rent-control notes should come from the rules engine through `rules_notes`. The model passes them through and does not interpret them.
+- **Citation fields.** Cost citations use `rule_id` = assumption id, and `verification` is one of `primary|secondary|estimate`. These are cost-assumption levels, not the rules vocabulary. Each citation also carries `assumption_id` and `as_of`.
+- **Extra output keys.** Outputs carry keys beyond CONTRACT.md: ranges, `ten_year`, `annual_noi`, `annual_debt_service`, `project_cost`, `notes`. The web app may ignore them.
+- **Ledge input.** Expects SSURGO depth to bedrock in inches (`brockdepmin` is in cm, so convert by ÷ 2.54). Tiers: <40 in high, 40–72 moderate, ≥72 low, null unknown.
+- **Rules research request.** Please confirm the city ADU sprinkler and sewer triggers and the impact-fee amounts. They are currently estimates in `config/cost_assumptions.yaml` (`sprinkler_system`, `impact_and_connection_fees`).
