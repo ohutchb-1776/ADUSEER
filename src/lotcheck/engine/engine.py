@@ -23,7 +23,9 @@ import yaml
 from pyproj import Transformer
 from shapely.geometry import mapping
 from shapely.geometry.base import BaseGeometry
-from shapely.ops import transform, unary_union
+import numpy as np
+import shapely
+from shapely.ops import unary_union
 
 from lotcheck.costmodel import CostInputs, load_assumptions
 from lotcheck.costmodel import run as run_costmodel
@@ -114,7 +116,7 @@ def _data_versions(book: RuleBook) -> dict[str, str]:
 def to_geojson(g: BaseGeometry | None, ndigits: int = 7) -> dict | None:
     if g is None or g.is_empty:
         return None
-    gj = mapping(transform(_to_wgs84.transform, g))
+    gj = mapping(shapely.transform(g, lambda xy: np.column_stack(_to_wgs84.transform(xy[:, 0], xy[:, 1]))))
     return _round_coords(gj, ndigits)
 
 
@@ -386,7 +388,7 @@ def answer_can_i(lc: LotContext, ctx: EngineContext) -> dict:
         if lot.overlay("shoreland") or lot.overlay("resource_protection"):
             t.use("state_adu_shoreland")
             r = book.get("shoreland_per_unit_lot_area_frontage")
-            t.use("shoreland_per_unit_lot_area_frontage", True)
+            t.promote("shoreland_per_unit_lot_area_frontage")
             if r is None or r.value is None:
                 adu_allowed, max_adus, max_total = None, None, None
                 t.unknown = True

@@ -212,6 +212,12 @@ class Tracker:
         if limiting and rule_id not in self.limiting:
             self.limiting.append(rule_id)
 
+    def promote(self, rule_id: str) -> None:
+        """Make rule_id the first limiting rule (it decided the answer)."""
+        self.use(rule_id, True)
+        self.limiting.remove(rule_id)
+        self.limiting.insert(0, rule_id)
+
     def caveat(self, text: str) -> None:
         if text and text not in self.caveats:
             self.caveats.append(text)
