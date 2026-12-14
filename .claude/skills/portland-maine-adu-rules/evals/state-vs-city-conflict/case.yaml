@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: state-vs-city-conflict
+expected_outcome: |
+  Cites §4364-A as statute_extract, notes conflict versions and application date conflict, records both city and state rules and a conflict entry, no guessed values.

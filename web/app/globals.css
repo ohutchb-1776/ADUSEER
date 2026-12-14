@@ -407,19 +407,17 @@ p {
   margin: 0.6rem 0 0;
   max-width: none;
 }
-.plan-overlay-note {
-  position: absolute;
-  left: 0.6rem;
-  bottom: 0.6rem;
-  right: 0.6rem;
-  z-index: 2;
+.plan-status {
   margin: 0;
-  background: rgba(255, 255, 255, 0.94);
-  border-left: 4px solid var(--slate);
-  padding: 0.45rem 0.7rem;
+  max-width: none;
   font-family: var(--sans);
-  font-size: 0.9rem;
-  max-width: 30rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.plan-status:not(:empty) {
+  margin-top: 0.6rem;
+  padding-left: 0.6rem;
+  border-left: 4px solid var(--slate);
 }
 .controls-3d {
   position: absolute;
@@ -836,6 +834,11 @@ details.sources li + li {
   background: var(--paper);
   padding: 1rem;
   border: 1px solid var(--line);
+}
+
+/* Single-column grids must not grow to fit wide content (tables, nowrap figures) on phones. */
+:where(.home-hero, .plan, .answer, .report-cta) {
+  grid-template-columns: minmax(0, 1fr); /* zero specificity: the wider layouts above still win */
 }
 
 /* MapLibre attribution: keep it legible */

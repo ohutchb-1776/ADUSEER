@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: zoning-join-qa
+expected_outcome: |
+  Explains parcel-based zoning layer with ias_parcel_id normalization (double spaces), area-weighted overlay check, split-zone 95% rule, dq factors.

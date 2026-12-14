@@ -1,0 +1,27 @@
+{
+ "center_lonlat": [
+  -70.2505,
+  43.664
+ ],
+ "bbox_wgs84": [
+  -70.2533638580259,
+  43.661332205813196,
+  -70.2438302039968,
+  43.667009999425304
+ ],
+ "crs": "EPSG:4326",
+ "counts": {
+  "parcels_munjoy.geojson": 200,
+  "zoning_parcel_munjoy.geojson": 188,
+  "buildings_munjoy.geojson": 273,
+  "address_points_munjoy.geojson": 328,
+  "historic_districts_munjoy.geojson": 3,
+  "shoreland_overlay_munjoy.geojson": 1,
+  "fema_sfha_munjoy.geojson": 2,
+  "road_centerlines_munjoy.geojson": 49,
+  "impervious_munjoy.geojson": 345,
+  "ssurgo_mupolygon_munjoy.geojson": 6,
+  "parcels_peaks_island.geojson": 50
+ },
+ "note": "Subsets of data/raw layers for tests: 200 parcels nearest the center; buildings/addresses/impervious/centerlines limited to features within 30 ft of those parcels; overlay and SSURGO features intersecting the bbox kept whole."
+}

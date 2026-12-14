@@ -11,6 +11,9 @@ import type { PlanData } from "@/lib/plan";
 const STYLE_URL = process.env.NEXT_PUBLIC_MAP_STYLE_URL || "https://tiles.openfreemap.org/styles/positron";
 const STYLE_TIMEOUT_MS = 8000;
 
+// Copied there by scripts/copy-maplibre-worker.mjs (predev/prebuild).
+maplibregl.setWorkerUrl("/vendor/maplibre-gl-worker.mjs");
+
 /** Plain background used when the basemap cannot load. The lot still draws on top. */
 const PLAIN_STYLE: StyleSpecification = {
   version: 8,
@@ -88,7 +91,12 @@ export default function LotMap({ plan, label }: { plan: PlanData; label: string 
     map.on("style.load", () => {
       styleLoaded = true;
       if (!map.getSource("lot")) addLotLayers(map, plan);
+      map.resize();
+      map.fitBounds([minX, minY, maxX, maxY], { padding: 48, animate: false });
     });
+    // The container can change size after first paint (fonts, layout, rotation).
+    const observer = new ResizeObserver(() => map.resize());
+    observer.observe(container.current);
     map.on("error", (e: unknown) => {
       const sourceId = (e as { sourceId?: string }).sourceId;
       if (!styleLoaded) fallBack();
@@ -100,18 +108,19 @@ export default function LotMap({ plan, label }: { plan: PlanData; label: string 
 
     return () => {
       clearTimeout(timer);
+      observer.disconnect();
       map.remove();
     };
   }, [plan]);
 
   return (
-    <div className="plan-canvas">
-      <div ref={container} role="img" aria-label={label} style={{ position: "absolute", inset: 0 }} />
-      {notice && (
-        <p className="plan-overlay-note" role="status">
-          {notice}
-        </p>
-      )}
-    </div>
+    <>
+      <div className="plan-canvas">
+        <div ref={container} role="img" aria-label={label} style={{ position: "absolute", inset: 0 }} />
+      </div>
+      <p className="plan-status" role="status">
+        {notice ?? ""}
+      </p>
+    </>
   );
 }

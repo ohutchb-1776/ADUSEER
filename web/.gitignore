@@ -46,3 +46,4 @@ next-env.d.ts
 # test + screenshot output
 /test-results/
 /playwright-report/
+/public/vendor/

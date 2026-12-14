@@ -15,6 +15,7 @@ const eslintConfig = defineConfig([
     "test-results/**",
     "playwright-report/**",
     "screenshots/**",
+    "public/vendor/**",
   ]),
 ]);
 

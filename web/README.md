@@ -1,34 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Lot Check Portland: web app
 
-## Getting Started
+Next.js 16 (App Router, TypeScript) + MapLibre GL JS + three.js (react-three-fiber). This is a proof of concept.
 
-First, run the development server:
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev            # http://localhost:3000 (copies the MapLibre worker first)
+npm run build && npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Try "FIXTURE 1 Example St", "FIXTURE 2 Sample Ave" (no buildable area) or "FIXTURE 3 Placeholder Ln" (low confidence).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Checks
 
-## Learn More
+```bash
+npm run lint
+npm test               # vitest: contract validation, search, report-request validation
+npm run build && npm run test:e2e   # Playwright smoke test on port 3100
+npx next start -p 3100 & npm run screenshots   # writes screenshots/
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Data (see /CONTRACT.md)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `public/data/lots/<lot_id>.json` and `public/data/address-index.json` are **fixtures** (`"fixture": true`, addresses start with "FIXTURE"). Regenerate them with `npm run fixtures`. The engine will overwrite them with real files.
+- Files are read from disk on each request, so new engine output shows up without a rebuild. Set `LOT_DATA_DIR` to read them from another folder.
+- `lib/lot-report.ts` holds the contract types and the zod schemas. A file that fails validation shows a "couldn't be read" page with the issues, so the app never crashes on bad engine output.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Configuration
 
-## Deploy on Vercel
+| Env var | Default | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_MAP_STYLE_URL` | `https://tiles.openfreemap.org/styles/positron` | Basemap style. Set to `none` for a plain background. If the style doesn't load within 8 s, the map switches to a plain background and still draws the lot. |
+| `LOT_DATA_DIR` | `public/data` | Where lot reports and the address index live |
+| `REPORT_REQUESTS_FILE` | `data/report-requests.jsonl` | Where "Get the full report" requests are appended (gitignored) |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Layout
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `app/page.tsx`: home page with address search (`components/AddressSearch.tsx`, an ARIA combobox that calls `GET /api/addresses?q=`)
+- `app/lot/[lotId]/page.tsx`: lot page: map or 3D view, four answers, overlays, report request form
+- `lib/plan.ts` + `lib/geometry.ts`: projects the lot to local feet and places an example ADU rectangle inside the buildable area; the map and the 3D view both use this
+- `app/api/report-requests/route.ts`: validates with zod and saves through `lib/report-requests/store.ts`. To use a database instead of the JSONL file, implement `ReportRequestStore` there.
+
+## Known gaps
+
+- Building heights aren't in the contract, so the 3D view assumes 24 ft for existing buildings and caps the ADU at 20 ft or the zone's height limit, whichever is lower.
+- The example ADU placement is a simple fit-the-rectangle search, not a site plan.
+- No rate limiting or email confirmation on report requests.
+- Basemap tiles couldn't be checked here: the sandbox blocks tiles.openfreemap.org, so only the plain-background fallback was verified.

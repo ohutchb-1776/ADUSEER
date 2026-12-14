@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: update-adu-size-rule
+expected_outcome: |
+  Greps the columns.txt extraction for 6.6.2.A, records 2/3 of largest principal unit and aggregate cap with verbatim quote/page, verification primary_text, runs validation and pytest.

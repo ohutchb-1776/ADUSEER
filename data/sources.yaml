@@ -1,0 +1,487 @@
+meta:
+  generated: '2026-12-14'
+  storage_crs_note: Downloaded vector layers are GeoJSON EPSG:4326 (ArcGIS outSR=4326). City native CRS is EPSG:26856 NAD83(HARN)/Maine West (ftUS). See docs/integration-notes.md re contract CRS EPSG:26847
+    (Maine EAST) vs Portland's zone (WEST).
+  test_addresses: data/test_addresses.csv
+  samples: data/samples/ (see samples_manifest.json)
+sources:
+- id: portland_parcels
+  name: Tax parcels with assessor attributes (Energov parcel layer)
+  publisher: City of Portland GIS
+  landing_url: https://portlandme.maps.arcgis.com (City of Portland ArcGIS Online org Z84SVYy1QoXoOXkk; REST directory https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services)
+  endpoint: https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/Energov_Update_TestServer/FeatureServer/1
+  format: GeoJSON
+  crs_epsg: 4326
+  native_crs_epsg: 26856
+  update_frequency: Irregular; service last edited 2025-12-01 (labelled a test copy of Energov data)
+  license: No explicit license on the service; City of Portland public GIS data, provided as-is for reference (verify terms with City GIS before redistribution)
+  fields_needed:
+  - IAS_PARCEL_ID
+  - ST_NUM
+  - ST_NAME
+  - UNIT_NUM
+  - OWN
+  - OWN_ADDR
+  - OWN_CITY
+  - OWN_ST
+  - LAND_USE
+  - SQFT
+  - UNITS
+  - STORIES
+  - YRBLT
+  local_path: data/raw/portland_parcels/parcels.geojson
+  status: downloaded
+  downloaded_at: '2026-12-14T15:24:06+00:00'
+  feature_count: 25500
+  source_last_edit: '2025-12-01'
+  notes: 'Primary parcel geometry. 25,500 rows / 25,274 unique IAS_PARCEL_ID (duplicates = condo/stacked). No homestead flag; YRBLT/STORIES/UNITS present; no building sq ft. parcel_id has internal double
+    space (e.g. ''272  O006001''): keep verbatim.'
+- id: portland_zoning_parcel
+  name: Base zoning by parcel, 2026-08-18 (post-ReCode)
+  publisher: City of Portland Planning/GIS
+  landing_url: https://portlandme.maps.arcgis.com (City of Portland ArcGIS Online org Z84SVYy1QoXoOXkk; REST directory https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services)
+  endpoint: https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/Base_Zoning_2026_08_18/FeatureServer/0
+  format: GeoJSON
+  crs_epsg: 4326
+  native_crs_epsg: 26856
+  update_frequency: Updated with map amendments (service edited 2026-12-14)
+  license: No explicit license on the service; City of Portland public GIS data, provided as-is for reference (verify terms with City GIS before redistribution)
+  fields_needed:
+  - ias_parcel_id
+  - zone_recod
+  - zon_popup
+  - shoreland
+  - cfroz
+  - overlayzoning
+  - st_num
+  - st_name
+  local_path: data/raw/portland_zoning_parcel/base_zoning_2026_08_18.geojson
+  status: downloaded
+  downloaded_at: '2026-12-14T15:24:16+00:00'
+  feature_count: 25792
+  source_last_edit: '2026-08-18'
+  notes: 'Parcel-shaped zoning: zone_recod = assigned zone; zon_popup lists all zones touching split lots. ReCode codes RN-1..RN-6, IR-1/IR-2 (islands), B-*, I-*, contract zones C##. 97.3% of parcel IDs
+    match. Parcel x zone split geometry (55,258 polys) is in the Jan-2025 WFL1 layer 0 (not downloaded).'
+- id: portland_zoning_overlays
+  name: 'Zoning overlays: Shoreland Zone + RP, Coastal Flood Resilience, Institutional'
+  publisher: City of Portland Planning/GIS
+  landing_url: https://portlandme.maps.arcgis.com (City of Portland ArcGIS Online org Z84SVYy1QoXoOXkk; REST directory https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services)
+  endpoint: https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/City_of_Portland_Zoning_Map__Updated_January_21__2025__WFL1/FeatureServer/{14,11,3}
+  format: GeoJSON
+  crs_epsg: 4326
+  native_crs_epsg: 26856
+  update_frequency: With zoning amendments (last edit 2026-04-21)
+  license: No explicit license on the service; City of Portland public GIS data, provided as-is for reference (verify terms with City GIS before redistribution)
+  fields_needed:
+  - zone_ (Shoreland Zone | RP)
+  - zoning
+  local_path: data/raw/portland_zoning_overlays/shoreland_overlay.geojson
+  status: downloaded
+  downloaded_at: '2026-12-14T15:24:39+00:00'
+  feature_count: 3
+  source_last_edit: '2025-11-10'
+  notes: 'Shoreland layer has 3 features (2 ''Shoreland Zone'', 1 ''RP'' = resource protection). 2 of 3 geometries are INVALID: run make_valid before overlay or islands appear fully covered. Also: coastal_flood_resilience_overlay.geojson
+    (1), institutional_overlays.geojson (6).'
+- id: portland_buildings
+  name: Building footprints (city planimetric)
+  publisher: City of Portland GIS
+  landing_url: https://portlandme.maps.arcgis.com (City of Portland ArcGIS Online org Z84SVYy1QoXoOXkk; REST directory https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services)
+  endpoint: https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/Energov_Update_TestServer/FeatureServer/3
+  format: GeoJSON
+  crs_epsg: 4326
+  native_crs_epsg: 26856
+  update_frequency: Irregular (edited 2025-12-01; 2023-11-03 copy also exists)
+  license: No explicit license on the service; City of Portland public GIS data, provided as-is for reference (verify terms with City GIS before redistribution)
+  fields_needed:
+  - CBL
+  - LEAD_CBL
+  - ADDRESS
+  - BLDGSTATUS
+  - Shape__Area
+  local_path: data/raw/portland_buildings/buildings.geojson
+  status: downloaded
+  downloaded_at: '2026-12-14T15:24:04+00:00'
+  feature_count: 30691
+  source_last_edit: '2025-12-01'
+  notes: 30,691 footprints. No height/stories (use parcel STORIES or LiDAR).
+- id: portland_address_points
+  name: Address points
+  publisher: City of Portland GIS
+  landing_url: https://portlandme.maps.arcgis.com (City of Portland ArcGIS Online org Z84SVYy1QoXoOXkk; REST directory https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services)
+  endpoint: https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/Address_Points/FeatureServer/0
+  format: GeoJSON
+  crs_epsg: 4326
+  native_crs_epsg: 26856
+  update_frequency: Continuous (edited 2026-12-14)
+  license: No explicit license on the service; City of Portland public GIS data, provided as-is for reference (verify terms with City GIS before redistribution)
+  fields_needed:
+  - ADDRESS
+  - ST_NUM
+  - ST_NAME
+  - UNIT
+  - ZIP
+  - STATUS
+  - CBL
+  - LEAD_CBL
+  local_path: data/raw/portland_address_points/address_points.geojson
+  status: downloaded
+  downloaded_at: '2026-12-14T15:24:01+00:00'
+  feature_count: 22140
+  source_last_edit: '2022-10-15'
+  notes: 'CBL fields mostly blank: join to parcels spatially (point-in-polygon), not by key. Filter STATUS (e.g. ''ProposedCanceled'').'
+- id: portland_historic
+  name: Historic districts + landmarks
+  publisher: City of Portland Historic Preservation/GIS
+  landing_url: https://portlandme.maps.arcgis.com (City of Portland ArcGIS Online org Z84SVYy1QoXoOXkk; REST directory https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services)
+  endpoint: https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/Historic_Districts_Direct/FeatureServer/0 ; https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/Energov_Update_TestServer/FeatureServer/15
+  format: GeoJSON
+  crs_epsg: 4326
+  native_crs_epsg: 26856
+  update_frequency: Rare (designations)
+  license: No explicit license on the service; City of Portland public GIS data, provided as-is for reference (verify terms with City GIS before redistribution)
+  fields_needed:
+  - Name
+  - DISTRICT
+  - Landmark
+  - Address
+  local_path: data/raw/portland_historic/historic_districts.geojson
+  status: downloaded
+  downloaded_at: '2026-12-14T15:23:55+00:00'
+  feature_count: 13
+  source_last_edit: '2022-10-14'
+  notes: 13 districts (West End, Munjoy Hill, India Street, Stroudwater, Deering St, etc.) + 90 landmark polygons (historic_landmarks.geojson).
+- id: portland_fema_sfha
+  name: FEMA flood zones (SFHA, effective DFIRM incl. LOMR) - city copy
+  publisher: City of Portland GIS (FEMA NFHL derived)
+  landing_url: https://portlandme.maps.arcgis.com (City of Portland ArcGIS Online org Z84SVYy1QoXoOXkk; REST directory https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services)
+  endpoint: https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/Portland_SFHA_revised/FeatureServer/0
+  format: GeoJSON
+  crs_epsg: 4326
+  native_crs_epsg: 3857
+  update_frequency: On FEMA map revision (last edit 2024-02-26)
+  license: 'FEMA NFHL: public domain (US Gov); city copy as-is'
+  fields_needed:
+  - FLD_ZONE
+  - ZONE_SUBTY
+  - SFHA_TF
+  - STATIC_BFE
+  - V_DATUM
+  - DFIRM_ID
+  local_path: data/raw/portland_fema_sfha/portland_sfha_revised.geojson
+  status: downloaded
+  downloaded_at: '2026-12-14T15:25:54+00:00'
+  feature_count: 552
+  source_last_edit: '2024-02-01'
+  notes: Substitute for FEMA NFHL REST (unreachable). 552 polys; 4 invalid geometries (make_valid). Also fema_lomr_2024 (354 polys, LOMR June 21 2024) in portland_fema_lomr/.
+- id: fema_nfhl
+  name: FEMA National Flood Hazard Layer (authoritative)
+  publisher: FEMA
+  landing_url: https://www.fema.gov/flood-maps/national-flood-hazard-layer
+  endpoint: https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28
+  format: Esri JSON/GeoJSON
+  crs_epsg: 4269
+  native_crs_epsg: null
+  update_frequency: Continuous (LOMRs)
+  license: Public domain (US Gov)
+  fields_needed:
+  - FLD_ZONE
+  - ZONE_SUBTY
+  - SFHA_TF
+  - STATIC_BFE
+  local_path: null
+  status: blocked
+  downloaded_at: null
+  feature_count: null
+  source_last_edit: null
+  notes: 'hazards.fema.gov: proxy allowed CONNECT but connection reset on every request (TLS/tunnel reset). City copy used instead.'
+- id: usda_ssurgo
+  name: USDA NRCS SSURGO (ME005 Cumberland Co.) map units + depth to bedrock
+  publisher: USDA NRCS
+  landing_url: https://websoilsurvey.nrcs.usda.gov
+  endpoint: 'https://sdmdataaccess.sc.egov.usda.gov/Tabular/post.rest (SQL: mupolygon, muaggatt, component, corestrictions, chorizon)'
+  format: GeoJSON + JSON tables
+  crs_epsg: 4326
+  native_crs_epsg: null
+  update_frequency: Annual (ME005 saverest 2026-09-15)
+  license: Public domain (US Gov)
+  fields_needed:
+  - mukey
+  - musym
+  - muname
+  - brockdepmin
+  - corestrictions.reskind
+  - resdept_l/r/h
+  - comppct_r
+  - slope_r
+  local_path: data/raw/usda_ssurgo/ssurgo_mupolygon_portland_bbox.geojson
+  status: downloaded
+  downloaded_at: '2026-12-14'
+  feature_count: 3518
+  source_last_edit: null
+  notes: 3,518 polygons / 70 map units in bbox -70.36,43.53,-70.08,43.73. Only 8/70 map units have muaggatt.brockdepmin (0,15,46 cm); corestrictions has 65 'Lithic bedrock' rows -> use component-weighted
+    resdept_r. Urban land units have no data.
+- id: usgs_3dep_dem
+  name: USGS 3DEP 1 m DEM (ME SouthCoastal 2020 lidar)
+  publisher: USGS
+  landing_url: https://apps.nationalmap.gov/downloader/
+  endpoint: https://tnmaccess.nationalmap.gov/api/v1/products ; https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/ME_SouthCoastal_2020_A20/TIFF/USGS_1M_19_x39y484_ME_SouthCoastal_2020_A20.tif
+  format: GeoTIFF
+  crs_epsg: 26919
+  native_crs_epsg: null
+  update_frequency: Per lidar project (published 2021-12-02)
+  license: Public domain (US Gov)
+  fields_needed:
+  - elevation (m NAVD88)
+  local_path: data/raw/usgs_3dep_dem/USGS_1M_19_x39y484_ME_SouthCoastal_2020_A20_peninsula_clip.tif
+  status: downloaded
+  downloaded_at: '2026-12-14'
+  feature_count: null
+  source_last_edit: null
+  notes: Window of one tile covering the peninsula (-70.280,43.645 to -70.238,43.672), 2947x3240 px, 27 MB. Full tile is 436 MB; mainland/islands need more tiles via TNM API.
+- id: pwd_service_areas
+  name: Portland Water District water + wastewater service areas
+  publisher: Portland Water District
+  landing_url: https://www.pwd.org (PWD GIS org O7L67TWzb121qzGk)
+  endpoint: https://services1.arcgis.com/O7L67TWzb121qzGk/arcgis/rest/services/PWD_Water_Service_Area/FeatureServer/0 ; .../PWD_Wastewater_Service_Area/FeatureServer/0
+  format: GeoJSON
+  crs_epsg: 4326
+  native_crs_epsg: 26856
+  update_frequency: Irregular (EXPORT_DT; edited 2026-10)
+  license: 'PWD disclaimer: suitable for preliminary study only'
+  fields_needed:
+  - TOWN
+  - EXPORT_DT
+  local_path: data/raw/pwd_service_areas/pwd_water_service_area.geojson
+  status: downloaded
+  downloaded_at: '2026-12-14T15:24:37+00:00'
+  feature_count: 14
+  source_last_edit: '2026-10-05'
+  notes: 'Town-level service polygons (14 water, 10 wastewater): coarse. Parcel-level proxy: city ''Parcels_with_Access_to_Sewer'' layer (22,801 parcels, not downloaded) at https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/Parcels_with_Access_to_Sewer/FeatureServer/423'
+- id: portland_streets
+  name: Road centerlines (city, geocoding)
+  publisher: City of Portland GIS
+  landing_url: https://portlandme.maps.arcgis.com (City of Portland ArcGIS Online org Z84SVYy1QoXoOXkk; REST directory https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services)
+  endpoint: https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/Energov_Update_TestServer/FeatureServer/14
+  format: GeoJSON
+  crs_epsg: 4326
+  native_crs_epsg: 26856
+  update_frequency: Irregular (2025-12-01)
+  license: No explicit license on the service; City of Portland public GIS data, provided as-is for reference (verify terms with City GIS before redistribution)
+  fields_needed:
+  - LABEL_NAME
+  - ST_NAME
+  - ST_TYPE
+  - L_F_ADD
+  - R_T_ADD
+  local_path: data/raw/portland_streets/road_centerlines.geojson
+  status: downloaded
+  downloaded_at: '2026-12-14T15:24:39+00:00'
+  feature_count: 4015
+  source_last_edit: '2025-12-01'
+  notes: '4,015 segments; no width attribute. NAME field is empty: use LABEL_NAME.'
+- id: portland_impervious
+  name: Impervious surface incl. Road pavement polygons
+  publisher: City of Portland GIS
+  landing_url: https://portlandme.maps.arcgis.com (City of Portland ArcGIS Online org Z84SVYy1QoXoOXkk; REST directory https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services)
+  endpoint: https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/Energov_Update_TestServer/FeatureServer/42
+  format: GeoJSON
+  crs_epsg: 4326
+  native_crs_epsg: 26856
+  update_frequency: Unknown (planimetric capture)
+  license: No explicit license on the service; City of Portland public GIS data, provided as-is for reference (verify terms with City GIS before redistribution)
+  fields_needed:
+  - Layer (Road, Driveway Paved, Sidewalk, Parking Paved, ...)
+  local_path: data/raw/portland_impervious/impervious_surface.geojson
+  status: downloaded
+  downloaded_at: '2026-12-14T15:25:03+00:00'
+  feature_count: 32816
+  source_last_edit: '2025-12-01'
+  notes: 'Street width proxy: 1,535 ''Road'' polygons -> width = area / centerline length per segment. Capture date unknown.'
+- id: portland_permits
+  name: Housing units constructed 2015-2025 + demolitions 2015-2025 (permit-derived)
+  publisher: City of Portland Planning
+  landing_url: https://portlandme.maps.arcgis.com (City of Portland ArcGIS Online org Z84SVYy1QoXoOXkk; REST directory https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services)
+  endpoint: https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/Units_Constructed/FeatureServer/125 ; https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/Demolitions_of_Primary_Structures/FeatureServer/0
+  format: GeoJSON
+  crs_epsg: 4326
+  native_crs_epsg: 3857
+  update_frequency: Annual
+  license: No explicit license on the service; City of Portland public GIS data, provided as-is for reference (verify terms with City GIS before redistribution)
+  fields_needed:
+  - Permit__Application__Number
+  - Permit_Type
+  - Work_Class
+  - CBL
+  - Main_Address
+  - Number_of_Units_Approved
+  - Completion_Year
+  local_path: data/raw/portland_permits/units_constructed_2015_2025.geojson
+  status: downloaded
+  downloaded_at: '2026-12-14T15:24:37+00:00'
+  feature_count: 692
+  source_last_edit: '2026-07-13'
+  notes: 692 unit-producing projects + 255 demolitions. NOT a full permit history (no ADU-specific permit feed). Full permit records are in Energov citizen portal (not an open API).
+- id: portland_assessor_2023
+  name: Assessor parcel list (table, 2023-10-18)
+  publisher: City of Portland Assessor
+  landing_url: https://portlandme.maps.arcgis.com (City of Portland ArcGIS Online org Z84SVYy1QoXoOXkk; REST directory https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services)
+  endpoint: https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/parcel_list_assessor_10182023/FeatureServer/0
+  format: JSON table (GeoJSON, null geometry)
+  crs_epsg: null
+  native_crs_epsg: null
+  update_frequency: Snapshot (2023)
+  license: No explicit license on the service; City of Portland public GIS data, provided as-is for reference (verify terms with City GIS before redistribution)
+  fields_needed:
+  - PARCEL_ID
+  - LAND_USE_CODE
+  - LIVING_UNITS
+  - ZONING
+  - ASSE_LAND
+  - ASSE_BLDG
+  - OWNER
+  - MAILING_ADDRESS
+  local_path: data/raw/portland_assessor_2023/parcel_list_assessor_10182023.geojson
+  status: downloaded
+  downloaded_at: '2026-12-14T15:24:47+00:00'
+  feature_count: 24727
+  source_last_edit: '2023-12-07'
+  notes: '24,727 rows; adds assessed values + mailing address (owner-occupancy proxy: mailing address == site address). No homestead flag.'
+- id: portland_boundary
+  name: City boundary incl. islands (Mainland, Peaks, Cliff, Cushing, ...)
+  publisher: City of Portland GIS
+  landing_url: https://portlandme.maps.arcgis.com (City of Portland ArcGIS Online org Z84SVYy1QoXoOXkk; REST directory https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services)
+  endpoint: https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/Energov_Update_TestServer/FeatureServer/51
+  format: GeoJSON
+  crs_epsg: 4326
+  native_crs_epsg: 26856
+  update_frequency: Rare
+  license: No explicit license on the service; City of Portland public GIS data, provided as-is for reference (verify terms with City GIS before redistribution)
+  fields_needed:
+  - Name
+  local_path: data/raw/portland_boundary/city_boundary.geojson
+  status: downloaded
+  downloaded_at: '2026-12-14T15:24:39+00:00'
+  feature_count: 29
+  source_last_edit: '2025-12-01'
+  notes: 29 polygons; used for island flag.
+- id: portland_coastal_bluffs
+  name: Coastal bluffs stability (Maine Geological Survey, via city)
+  publisher: Maine Geological Survey / City of Portland
+  landing_url: https://portlandme.maps.arcgis.com (City of Portland ArcGIS Online org Z84SVYy1QoXoOXkk; REST directory https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services)
+  endpoint: https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/Coastal_Bluffs/FeatureServer/3
+  format: GeoJSON
+  crs_epsg: 4326
+  native_crs_epsg: 26856
+  update_frequency: Rare
+  license: No explicit license on the service; City of Portland public GIS data, provided as-is for reference (verify terms with City GIS before redistribution)
+  fields_needed:
+  - stability
+  - hazard
+  - landslide
+  local_path: data/raw/portland_coastal_bluffs/coastal_bluffs.geojson
+  status: downloaded
+  downloaded_at: '2026-12-14T15:24:37+00:00'
+  feature_count: 86
+  source_last_edit: '2026-03-11'
+  notes: 86 lines; optional site-risk flag.
+- id: maine_parcels_state
+  name: Maine Parcels Organized Towns (statewide)
+  publisher: Maine GeoLibrary
+  landing_url: https://maine.hub.arcgis.com
+  endpoint: https://services1.arcgis.com/RbMX0mRVOFNTdLzd/ArcGIS/rest/services/Maine_Parcels_Organized_Towns/FeatureServer/10 (where TOWN='Portland')
+  format: Esri FeatureServer
+  crs_epsg: null
+  native_crs_epsg: null
+  update_frequency: Periodic
+  license: Maine GeoLibrary public data
+  fields_needed:
+  - MAP_BK_LOT
+  - PROP_LOC
+  local_path: null
+  status: not_downloaded
+  downloaded_at: null
+  feature_count: null
+  source_last_edit: null
+  notes: 31,388 Portland features; geometry + map-bk-lot only (no assessor attributes). Redundant with city parcels; documented as fallback.
+- id: assessor_homestead
+  name: Homestead exemption / owner occupancy per parcel
+  publisher: City of Portland Assessor
+  landing_url: https://assessors.portlandmaine.gov
+  endpoint: null
+  format: null
+  crs_epsg: null
+  native_crs_epsg: null
+  update_frequency: null
+  license: null
+  fields_needed:
+  - homestead_exemption
+  - owner_occupied
+  local_path: null
+  status: not_found
+  downloaded_at: null
+  feature_count: null
+  source_last_edit: null
+  notes: 'No public GIS/API field. Assessor web app host not tested (not on allowlist). Proxy: compare OWN_ADDR to site address. Request bulk export from Assessor.'
+- id: portland_permit_history
+  name: Full building permit history (Energov / Citizen Self Service)
+  publisher: City of Portland Permitting & Inspections
+  landing_url: https://www.portlandmaine.gov/ (Permitting & Inspections; Energov CSS portal)
+  endpoint: null
+  format: null
+  crs_epsg: null
+  native_crs_epsg: null
+  update_frequency: null
+  license: null
+  fields_needed:
+  - permit_number
+  - type
+  - issue_date
+  - address
+  - description
+  local_path: null
+  status: not_found
+  downloaded_at: null
+  feature_count: null
+  source_last_edit: null
+  notes: No open-data feed found on the city AGOL org beyond units-constructed/demolitions summaries. Need public-records request or CSS portal export.
+- id: osm_geofabrik_maine
+  name: OpenStreetMap Maine extract
+  publisher: Geofabrik / OSM contributors
+  landing_url: https://download.geofabrik.de/north-america/us/maine.html
+  endpoint: https://download.geofabrik.de/north-america/us/maine-latest.osm.pbf
+  format: OSM PBF
+  crs_epsg: 4326
+  native_crs_epsg: null
+  update_frequency: Daily
+  license: ODbL 1.0
+  fields_needed:
+  - highway
+  - width
+  - lanes
+  - building
+  local_path: null
+  status: blocked
+  downloaded_at: null
+  feature_count: null
+  source_last_edit: null
+  notes: 'download.geofabrik.de: connection reset after CONNECT. Low priority (city centerlines + impervious cover the need).'
+- id: overture_buildings_addresses
+  name: Overture Maps buildings + addresses (release 2026-11-18.0)
+  publisher: Overture Maps Foundation
+  landing_url: https://docs.overturemaps.org
+  endpoint: s3://overturemaps-us-west-2/release/2026-11-18.0/theme={buildings,addresses}
+  format: GeoParquet
+  crs_epsg: 4326
+  native_crs_epsg: null
+  update_frequency: Monthly
+  license: ODbL / CDLA-Permissive-2.0 (per theme)
+  fields_needed:
+  - height
+  - num_floors
+  - address
+  local_path: null
+  status: blocked
+  downloaded_at: null
+  feature_count: null
+  source_last_edit: null
+  notes: 'S3 bucket reachable (listing works) but DuckDB httpfs/spatial extension download blocked (extensions.duckdb.org). Low priority: city footprints exist.'
