@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lot Check Portland: can your lot hold a second home?</title>
+<meta name="description" content="A reviewed report for your Portland, Maine address: whether an ADU is allowed, where it fits, ledge risk, Maine build costs and rent scenarios. $79.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fog: #EEF1F2;        /* harbor fog: page background */
+    --paper: #FFFFFF;
+    --granite: #2B3135;    /* text */
+    --slate: #5E6E78;      /* secondary text */
+    --spruce: #1D4B3C;     /* primary action, headings */
+    --buoy: #EDB22A;       /* the ADU footprint: the one bright thing */
+    --line: #C9D1D5;
+    --sans: "Libre Franklin", system-ui, sans-serif;
+    --serif: "Source Serif 4", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--fog);
+    color: var(--granite);
+    font-family: var(--serif);
+    font-size: 1.1875rem;   /* 19px: generous for older readers */
+    line-height: 1.6;
+  }
+  a { color: var(--spruce); }
+  :focus-visible { outline: 3px solid var(--buoy); outline-offset: 3px; }
+
+  .wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.5rem; }
+
+  header.top { padding: 1.5rem 0; }
+  .mark {
+    font-family: var(--sans); font-weight: 800; font-size: 1.05rem;
+    color: var(--spruce); text-decoration: none; letter-spacing: -0.01em;
+  }
+
+  /* Hero: copy on the left, the site plan on the right */
+  .hero {
+    display: grid; grid-template-columns: 1fr; gap: 2.5rem;
+    padding: 1.5rem 0 4rem;
+  }
+  @media (min-width: 900px) {
+    .hero { grid-template-columns: 1.05fr 1fr; align-items: center; gap: 4rem; padding-top: 3rem; }
+  }
+  h1 {
+    font-family: var(--sans); font-weight: 800;
+    font-size: clamp(2.3rem, 5.2vw, 3.6rem); line-height: 1.04;
+    letter-spacing: -0.025em; margin: 0 0 1.25rem; color: var(--granite);
+  }
+  .lede { font-size: 1.25rem; max-width: 34rem; margin: 0 0 2rem; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; align-items: center; }
+  .btn {
+    font-family: var(--sans); font-weight: 700; font-size: 1.05rem;
+    display: inline-block; padding: 0.95rem 1.5rem; border-radius: 6px;
+    background: var(--spruce); color: #fff; text-decoration: none; border: 0; cursor: pointer;
+  }
+  .btn:hover { background: #163b2f; }
+  .btn.quiet { background: transparent; color: var(--spruce); padding-left: 0; padding-right: 0; text-decoration: underline; text-underline-offset: 4px; }
+  .fine { font-size: 0.95rem; color: var(--slate); margin-top: 1rem; }
+
+  /* The site plan */
+  figure.plan { margin: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 1.25rem; }
+  figure.plan svg { width: 100%; height: auto; display: block; }
+  figure.plan figcaption { font-family: var(--sans); font-size: 0.85rem; color: var(--slate); margin-top: 0.75rem; }
+  .plan text { font-family: "Libre Franklin", system-ui, sans-serif; }
+  @media (prefers-reduced-motion: no-preference) {
+    .adu { animation: settle 900ms 300ms cubic-bezier(.2,.7,.2,1) both; }
+    @keyframes settle { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+  }
+
+  /* Report contents */
+  section.block { padding: 4rem 0; border-top: 1px solid var(--line); }
+  h2 {
+    font-family: var(--sans); font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.1rem);
+    letter-spacing: -0.015em; line-height: 1.15; margin: 0 0 1.5rem; max-width: 36rem;
+  }
+  .answers { display: grid; grid-template-columns: 1fr; gap: 0; max-width: 52rem; }
+  .answer { display: grid; grid-template-columns: 1fr; gap: 0.25rem 2rem; padding: 1.25rem 0; border-bottom: 1px solid var(--line); }
+  @media (min-width: 720px) { .answer { grid-template-columns: 15rem 1fr; } }
+  .answer h3 { font-family: var(--sans); font-weight: 700; font-size: 1.15rem; margin: 0; color: var(--spruce); }
+  .answer p { margin: 0; }
+
+  .who { display: grid; grid-template-columns: 1fr; gap: 2rem; max-width: 60rem; }
+  @media (min-width: 820px) { .who { grid-template-columns: repeat(3, 1fr); } }
+  .who h3 { font-family: var(--sans); font-weight: 700; font-size: 1.1rem; margin: 0 0 0.5rem; }
+  .who p { margin: 0; }
+
+  /* Order + waitlist */
+  .order { display: grid; grid-template-columns: 1fr; gap: 3rem; }
+  @media (min-width: 900px) { .order { grid-template-columns: 1fr 1fr; } }
+  .price { font-family: var(--sans); font-weight: 800; font-size: 3rem; line-height: 1; margin: 0 0 0.5rem; color: var(--spruce); }
+  .order ul { padding-left: 1.2rem; margin: 1rem 0 1.5rem; }
+  .order li { margin-bottom: 0.4rem; }
+  form { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 1.75rem; }
+  label { display: block; font-family: var(--sans); font-weight: 600; font-size: 0.98rem; margin: 0 0 0.35rem; }
+  .field { margin-bottom: 1.15rem; }
+  input[type=text], input[type=email], select {
+    width: 100%; font: inherit; font-size: 1.05rem; padding: 0.7rem 0.8rem;
+    border: 1px solid #9AA7AE; border-radius: 4px; background: #fff; color: var(--granite);
+  }
+  fieldset { border: 0; padding: 0; margin: 0 0 1.25rem; }
+  legend { font-family: var(--sans); font-weight: 600; font-size: 0.98rem; margin-bottom: 0.4rem; }
+  .check { display: flex; gap: 0.6rem; align-items: baseline; font-family: var(--serif); font-weight: 400; margin-bottom: 0.35rem; }
+  .check input { width: 1.1rem; height: 1.1rem; }
+  .status { font-family: var(--sans); margin: 1rem 0 0; color: var(--spruce); font-weight: 600; }
+  .status[hidden] { display: none; }
+
+  footer { padding: 3rem 0 4rem; border-top: 1px solid var(--line); font-size: 0.95rem; color: var(--slate); }
+  footer p { max-width: 46rem; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap"><a class="mark" href="#">Lot Check Portland</a></div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <h1>Find out if your Portland lot can hold a second home.</h1>
+      <p class="lede">Maine's housing laws now allow a small second home, an accessory dwelling unit (ADU), on most residential lots. Our report tells you whether yours qualifies, where it would go, what it would really cost to build here, and what it could earn.</p>
+      <div class="cta-row">
+        <a class="btn" href="#order">Order my report, $79</a>
+        <a class="btn quiet" href="#waitlist">Join the waitlist instead</a>
+      </div>
+      <p class="fine">A person reviews every report. Full refund if we can't answer for your lot.</p>
+    </div>
+
+    <figure class="plan" aria-labelledby="plan-cap">
+      <svg viewBox="0 0 520 420" role="img" aria-label="Example site plan: a house near the street, a dashed line marking setbacks, and a yellow ADU footprint in the back yard with notes on size, ledge and access.">
+        <!-- street -->
+        <rect x="0" y="372" width="520" height="48" fill="#DDE3E6"/>
+        <text x="20" y="402" font-size="13" fill="#5E6E78">Street</text>
+        <!-- lot -->
+        <rect x="70" y="40" width="380" height="320" fill="#F6F8F8" stroke="#2B3135" stroke-width="2"/>
+        <!-- setback line -->
+        <rect x="88" y="58" width="344" height="284" fill="none" stroke="#5E6E78" stroke-width="1.5" stroke-dasharray="6 5"/>
+        <text x="96" y="76" font-size="12" fill="#5E6E78">Setback line</text>
+        <!-- house -->
+        <rect x="150" y="232" width="200" height="104" fill="#C9D1D5" stroke="#2B3135" stroke-width="1.5"/>
+        <text x="250" y="290" font-size="15" font-weight="700" fill="#2B3135" text-anchor="middle">Existing house</text>
+        <!-- driveway -->
+        <rect x="370" y="232" width="44" height="128" fill="#E4E8EA"/>
+        <!-- ADU -->
+        <g class="adu">
+          <rect x="250" y="92" width="150" height="96" fill="#EDB22A" stroke="#2B3135" stroke-width="1.5"/>
+          <text x="325" y="136" font-size="15" font-weight="800" fill="#2B3135" text-anchor="middle">ADU</text>
+          <text x="325" y="156" font-size="12" fill="#2B3135" text-anchor="middle">24 × 30 ft · 1 bed</text>
+        </g>
+        <!-- notes -->
+        <line x1="250" y1="140" x2="160" y2="140" stroke="#2B3135" stroke-width="1"/>
+        <circle cx="160" cy="140" r="3" fill="#2B3135"/>
+        <text x="104" y="118" font-size="12" font-weight="700" fill="#1D4B3C">Ledge risk: moderate</text>
+        <text x="104" y="133" font-size="12" fill="#2B3135">Bedrock ~4–6 ft</text>
+        <line x1="392" y1="230" x2="392" y2="196" stroke="#2B3135" stroke-width="1"/>
+        <text x="460" y="214" font-size="12" font-weight="700" fill="#1D4B3C" text-anchor="end">Truck access: OK</text>
+      </svg>
+      <figcaption id="plan-cap">Example from a sample report. Your report shows your own lot.</figcaption>
+    </figure>
+  </div>
+
+  <section class="block" aria-labelledby="what">
+    <div class="wrap">
+      <h2 id="what">Four answers, for your address</h2>
+      <div class="answers">
+        <div class="answer">
+          <h3>Can I build?</h3>
+          <p>How many units your lot allows, with the section of the city and state code behind each answer, so you or your builder can check it.</p>
+        </div>
+        <div class="answer">
+          <h3>Where would it go?</h3>
+          <p>The area on your lot where an ADU fits after setbacks, plus flags for shoreland, flood and historic-district reviews.</p>
+        </div>
+        <div class="answer">
+          <h3>What would it cost here?</h3>
+          <p>A low, likely and high range for building in Maine, including frost-depth foundations, ledge risk, utility hookups and whether a crane or delivery truck can reach your yard.</p>
+        </div>
+        <div class="answer">
+          <h3>What could it earn?</h3>
+          <p>Long-term rent, furnished stays for traveling professionals, and the option of living in the ADU yourself while renting the main house, with the Portland rental rules that apply to each.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="who-h">
+    <div class="wrap">
+      <h2 id="who-h">Who it's for</h2>
+      <div class="who">
+        <div>
+          <h3>Staying in Portland as you get older</h3>
+          <p>Move into a smaller, single-floor home on your own lot, and let family or a tenant take the main house.</p>
+        </div>
+        <div>
+          <h3>Covering the mortgage and taxes</h3>
+          <p>See whether rental income from a second unit would pay for itself, and how long it would take.</p>
+        </div>
+        <div>
+          <h3>Making room for family</h3>
+          <p>Give an adult child, a parent or a caregiver a place of their own, steps from your door.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="order" aria-labelledby="order-h">
+    <div class="wrap order">
+      <div>
+        <h2 id="order-h">Order your report</h2>
+        <p class="price">$79</p>
+        <ul>
+          <li>Delivered by email within 5 business days</li>
+          <li>Reviewed by a person before it reaches you</li>
+          <li>Printable, so you can go over it with family or your bank</li>
+          <li>Full refund if we can't answer for your lot</li>
+        </ul>
+        <!-- Replace href with your Stripe Payment Link (or similar) before launch. -->
+        <a class="btn" id="pay-link" href="#" data-placeholder="true">Pay $79 and order</a>
+        <p class="status" id="pay-status" role="status" hidden>Payments open soon. Join the waitlist and you'll be first to get a report.</p>
+      </div>
+
+      <form id="waitlist" novalidate aria-labelledby="wl-h">
+        <h2 id="wl-h" style="font-size:1.5rem;margin-bottom:1rem">Not ready? Join the waitlist.</h2>
+        <div class="field">
+          <label for="wl-email">Email</label>
+          <input id="wl-email" name="email" type="email" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="wl-address">Property address in Portland (optional)</label>
+          <input id="wl-address" name="address" type="text" autocomplete="street-address">
+        </div>
+        <fieldset>
+          <legend>What are you thinking about? (optional)</legend>
+          <label class="check"><input type="checkbox" name="goal" value="downsize"> Living in the ADU myself</label>
+          <label class="check"><input type="checkbox" name="goal" value="income"> Rental income</label>
+          <label class="check"><input type="checkbox" name="goal" value="family"> A home for family</label>
+          <label class="check"><input type="checkbox" name="goal" value="unsure"> Just curious</label>
+        </fieldset>
+        <div class="field">
+          <label for="wl-when">When might you start?</label>
+          <select id="wl-when" name="timeline">
+            <option value="">Choose one</option>
+            <option>Within 12 months</option>
+            <option>In 1–3 years</option>
+            <option>Not sure yet</option>
+          </select>
+        </div>
+        <button class="btn" type="submit">Join the waitlist</button>
+        <p class="status" id="wl-status" role="status" hidden></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Lot Check Portland reports are estimates based on public records and the published city and state codes. They are not a permit, a legal opinion or a survey. The City of Portland's Permitting &amp; Inspections office makes the final decision on what you can build.</p>
+    <p>We use your address only to prepare your report, and your email only to contact you about it.</p>
+  </div>
+</footer>
+
+<script>
+  // Waitlist: set FORM_ENDPOINT to a form service (Formspree, Tally, Google Apps Script, etc.)
+  // before launch. Until then, submissions are only confirmed on screen.
+  const FORM_ENDPOINT = "";
+
+  const form = document.getElementById("waitlist");
+  const status = document.getElementById("wl-status");
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = form.email.value.trim();
+    if (!email || !form.email.checkValidity()) {
+      status.hidden = false;
+      status.textContent = "Enter an email address, like name@example.com.";
+      form.email.focus();
+      return;
+    }
+    const data = new FormData(form);
+    if (FORM_ENDPOINT) {
+      try {
+        const res = await fetch(FORM_ENDPOINT, { method: "POST", body: data, headers: { Accept: "application/json" } });
+        if (!res.ok) throw new Error();
+      } catch {
+        status.hidden = false;
+        status.textContent = "That didn't go through. Check your connection and select Join the waitlist again.";
+        return;
+      }
+    }
+    status.hidden = false;
+    status.textContent = "You're on the waitlist. We'll email you when reports for your area open.";
+    form.reset();
+  });
+
+  const pay = document.getElementById("pay-link");
+  pay.addEventListener("click", (e) => {
+    if (pay.dataset.placeholder === "true") {
+      e.preventDefault();
+      document.getElementById("pay-status").hidden = false;
+    }
+  });
+</script>
+</body>
+</html>
