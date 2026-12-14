@@ -1,5 +1,5 @@
 -- Stage 3: per-lot facts (one row per lot in lc.lot_facts, plus lc.lot_zones, lc.lot_buildings,
--- lc.lot_edges). All areas sq ft, distances ft (EPSG:26847).
+-- lc.lot_edges). All areas sq ft, distances ft (EPSG:26856).
 
 -- ------------------------------------------------------------------ zones (largest-overlap rule)
 DROP TABLE IF EXISTS lc.lot_zones CASCADE;
@@ -27,7 +27,7 @@ CREATE INDEX ON lc.lot_buildings (lot_id);
 DROP TABLE IF EXISTS lc.lot_edges CASCADE;
 CREATE TABLE lc.lot_edges AS
 WITH segs AS (
-  SELECT p.lot_id, d.path AS path, d.geom::geometry(LineString, 26847) AS geom
+  SELECT p.lot_id, d.path AS path, d.geom::geometry(LineString, 26856) AS geom
   FROM lc.parcels p
   CROSS JOIN LATERAL ST_DumpSegments(ST_Boundary(p.geom)) d
 )
@@ -50,9 +50,23 @@ CREATE INDEX ON lc.lot_edges (lot_id);
 -- Street frontage summary per lot: streets with >= 15 ft of front line count toward corner detection.
 DROP TABLE IF EXISTS lc.lot_frontage CASCADE;
 CREATE TABLE lc.lot_frontage AS
-SELECT lot_id, street_name, sum(length_ft) AS frontage_ft
+-- bearing_deg = direction (0-180) of the longest front segment on that street.
+SELECT lot_id, street_name, sum(length_ft) AS frontage_ft,
+       (array_agg(mod(degrees(ST_Azimuth(ST_StartPoint(geom), ST_EndPoint(geom)))::numeric, 180) ORDER BY length_ft DESC))[1] AS bearing_deg
 FROM lc.lot_edges WHERE is_front GROUP BY lot_id, street_name;
 CREATE INDEX ON lc.lot_frontage (lot_id);
+
+-- Corner vs through lot: two streets with >= 15 ft frontage each whose front lines meet at an
+-- angle (45-135 deg) -> corner; roughly parallel (< 45 deg) -> through lot (front + rear streets).
+DROP TABLE IF EXISTS lc.lot_street_pairs CASCADE;
+CREATE TABLE lc.lot_street_pairs AS
+SELECT a.lot_id,
+       bool_or(least(abs(a.bearing_deg - b.bearing_deg), 180 - abs(a.bearing_deg - b.bearing_deg)) >= 45) AS has_corner_pair,
+       bool_or(least(abs(a.bearing_deg - b.bearing_deg), 180 - abs(a.bearing_deg - b.bearing_deg)) < 45) AS has_parallel_pair
+FROM lc.lot_frontage a JOIN lc.lot_frontage b ON a.lot_id = b.lot_id AND a.street_name < b.street_name
+WHERE a.frontage_ft >= 15 AND b.frontage_ft >= 15
+GROUP BY a.lot_id;
+CREATE UNIQUE INDEX ON lc.lot_street_pairs (lot_id);
 
 -- ------------------------------------------------------------------ overlays (share of lot)
 DROP TABLE IF EXISTS lc.lot_overlays CASCADE;
@@ -113,7 +127,8 @@ WITH z AS (
 ), fr AS (
   SELECT lot_id, sum(frontage_ft) AS frontage_ft,
          count(*) FILTER (WHERE frontage_ft >= 15) AS n_front_streets,
-         jsonb_agg(jsonb_build_object('street', street_name, 'frontage_ft', round(frontage_ft::numeric, 1))
+         jsonb_agg(jsonb_build_object('street', street_name, 'frontage_ft', round(frontage_ft::numeric, 1),
+                                      'bearing_deg', round(bearing_deg, 1))
                    ORDER BY frontage_ft DESC) AS front_streets
   FROM lc.lot_frontage GROUP BY lot_id
 ), ov AS (
@@ -141,11 +156,15 @@ WITH z AS (
 SELECT
   p.lot_id, p.parcel_id, a.address, a.address_source,
   p.land_use, a2.land_use_code AS assessor_land_use, coalesce(a2.living_units, p.units) AS living_units,
+  -- Owner-occupancy PROXY (no owner-occupancy field exists): owner mailing address equals the site address.
+  CASE WHEN a2.mailing_address IS NULL OR a.address IS NULL THEN NULL
+       ELSE (a2.mailing_address = upper(a.address) AND coalesce(a2.mailing_city, 'PORTLAND') = 'PORTLAND') END AS owner_occupied_proxy,
   p.stories, p.year_built, p.n_parts, p.n_source_rows,
   ST_Area(p.geom) AS area_sqft, p.assessor_sqft,
   z.zone_code, z.zone_share, z.zones, (z.zone_share < 0.95) AS split_zoned,
   coalesce(b.n_buildings, 0) AS n_buildings, coalesce(b.building_sqft, 0) AS building_sqft, b.largest_building_sqft,
-  coalesce(fr.frontage_ft, 0) AS frontage_ft, coalesce(fr.n_front_streets, 0) >= 2 AS is_corner,
+  coalesce(fr.frontage_ft, 0) AS frontage_ft, coalesce(sp.has_corner_pair, false) AS is_corner,
+  coalesce(sp.has_parallel_pair AND NOT sp.has_corner_pair, false) AS is_through,
   coalesce(fr.front_streets, '[]'::jsonb) AS front_streets,
   coalesce(ov.overlays, '[]'::jsonb) AS overlays,
   soil.depth_to_bedrock_in, coalesce(soil.soils, '[]'::jsonb) AS soils,
@@ -158,7 +177,7 @@ SELECT
 FROM lc.parcels p
 LEFT JOIN lc.lot_address a USING (lot_id)
 LEFT JOIN lc.assessor a2 ON a2.parcel_id = p.parcel_id
-LEFT JOIN z USING (lot_id) LEFT JOIN b USING (lot_id) LEFT JOIN fr USING (lot_id)
+LEFT JOIN z USING (lot_id) LEFT JOIN b USING (lot_id) LEFT JOIN fr USING (lot_id) LEFT JOIN lc.lot_street_pairs sp USING (lot_id)
 LEFT JOIN ov USING (lot_id) LEFT JOIN soil USING (lot_id) LEFT JOIN imp USING (lot_id) LEFT JOIN land USING (lot_id);
 ALTER TABLE lc.lot_facts ADD PRIMARY KEY (lot_id);
 CREATE INDEX ON lc.lot_facts (zone_code);

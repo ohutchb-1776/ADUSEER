@@ -2,7 +2,7 @@
 
 Everything that names an input file lives here so the founder can repoint a layer without
 touching SQL. All raw GeoJSON is EPSG:4326 (ArcGIS REST exports, see each *.meta.json);
-the pipeline stores analysis tables in EPSG:26847 (NAD83 / Maine East, US survey feet).
+the pipeline stores analysis tables in EPSG:26856 (NAD83(HARN) / Maine West, US survey feet).
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ RAW_DIR = REPO_ROOT / "data" / "raw"
 PROCESSED_DIR = REPO_ROOT / "data" / "processed"
 SQL_DIR = Path(__file__).resolve().parent / "sql"
 
-ANALYSIS_SRID = 26847  # NAD83 / Maine East (ftUS) per CONTRACT.md
+ANALYSIS_SRID = 26856  # NAD83(HARN) / Maine West (ftUS) per CONTRACT.md
 SOURCE_SRID = 4326
 
 DEFAULT_DB_URL = "postgresql://lotcheck:lotcheck@localhost:5433/lotcheck"

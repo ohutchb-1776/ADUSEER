@@ -1,23 +1,23 @@
--- Stage 2: clean, repair and reproject raw layers into schema `lc` (EPSG:26847, US survey feet).
--- Pattern per layer: ST_MakeValid in source CRS -> ST_CollectionExtract(type) -> ST_Transform(26847)
+-- Stage 2: clean, repair and reproject raw layers into schema `lc` (EPSG:26856, US survey feet).
+-- Pattern per layer: ST_MakeValid in source CRS -> ST_CollectionExtract(type) -> ST_Transform(26856)
 -- -> ST_Multi; drop empty results. Every table gets a GiST index and ANALYZE.
 -- Re-runnable: every table is dropped and rebuilt.
 
 CREATE SCHEMA IF NOT EXISTS lc;
 
-CREATE OR REPLACE FUNCTION lc.clean_poly(g geometry) RETURNS geometry(MultiPolygon, 26847)
+CREATE OR REPLACE FUNCTION lc.clean_poly(g geometry) RETURNS geometry(MultiPolygon, 26856)
 LANGUAGE sql IMMUTABLE AS $$
   SELECT CASE WHEN g IS NULL OR ST_IsEmpty(g) THEN NULL ELSE
     (SELECT CASE WHEN ST_IsEmpty(x) THEN NULL ELSE ST_Multi(x) END
      FROM (SELECT ST_CollectionExtract(ST_MakeValid(
-                 ST_Transform(ST_CollectionExtract(ST_MakeValid(g), 3), 26847)), 3) AS x) s)
-  END::geometry(MultiPolygon, 26847)
+                 ST_Transform(ST_CollectionExtract(ST_MakeValid(g), 3), 26856)), 3) AS x) s)
+  END::geometry(MultiPolygon, 26856)
 $$;
 
-CREATE OR REPLACE FUNCTION lc.clean_line(g geometry) RETURNS geometry(MultiLineString, 26847)
+CREATE OR REPLACE FUNCTION lc.clean_line(g geometry) RETURNS geometry(MultiLineString, 26856)
 LANGUAGE sql IMMUTABLE AS $$
   SELECT CASE WHEN g IS NULL OR ST_IsEmpty(g) THEN NULL
-    ELSE ST_Multi(ST_CollectionExtract(ST_Transform(ST_MakeValid(g), 26847), 2)) END::geometry(MultiLineString, 26847)
+    ELSE ST_Multi(ST_CollectionExtract(ST_Transform(ST_MakeValid(g), 26856), 2)) END::geometry(MultiLineString, 26856)
 $$;
 
 CREATE OR REPLACE FUNCTION lc.to_num(t text) RETURNS numeric LANGUAGE sql IMMUTABLE AS $$
@@ -40,7 +40,9 @@ SELECT DISTINCT ON (props->>'PARCEL_ID')
   lc.nullif_blank(props->>'CLASS')                      AS class,
   lc.nullif_blank(props->>'STREET_NO')                  AS street_no,
   lc.nullif_blank(props->>'LOCATION')                   AS location,
-  lc.to_num(props->>'ASSE_BLDG')    AS assessed_bldg
+  lc.to_num(props->>'ASSE_BLDG')    AS assessed_bldg,
+  upper(lc.nullif_blank(props->>'MAILING_ADDRESS')) AS mailing_address,
+  upper(lc.nullif_blank(props->>'CITY'))            AS mailing_city
 FROM raw.assessor ORDER BY props->>'PARCEL_ID', fid;
 CREATE UNIQUE INDEX ON lc.assessor (parcel_id);
 
@@ -69,7 +71,7 @@ SELECT
   lc.to_num(props->>'YRBLT')::int        AS year_built,
   n_src::int                                  AS n_source_rows,
   ST_NumGeometries(geom)                      AS n_parts,
-  geom::geometry(MultiPolygon, 26847)         AS geom
+  geom::geometry(MultiPolygon, 26856)         AS geom
 FROM ranked WHERE rn = 1;
 ALTER TABLE lc.parcels ADD PRIMARY KEY (parcel_id);
 CREATE UNIQUE INDEX ON lc.parcels (lot_id);
@@ -87,7 +89,7 @@ CREATE INDEX zoning_geom_gix ON lc.zoning USING gist (geom);
 -- Right-of-way polygon from the zoning layer (one huge polygon: subdivide for index use).
 DROP TABLE IF EXISTS lc.row_parts CASCADE;
 CREATE TABLE lc.row_parts AS
-SELECT z.fid, part.geom::geometry(Polygon, 26847) AS geom
+SELECT z.fid, part.geom::geometry(Polygon, 26856) AS geom
 FROM lc.zoning z CROSS JOIN LATERAL ST_Subdivide(z.geom, 128) AS part(geom)
 WHERE z.zone_code = 'ROW';
 CREATE INDEX row_parts_geom_gix ON lc.row_parts USING gist (geom);
@@ -105,10 +107,10 @@ CREATE INDEX buildings_geom_gix ON lc.buildings USING gist (geom);
 DROP TABLE IF EXISTS lc.flood CASCADE;
 CREATE TABLE lc.flood AS
 SELECT 'sfha_revised'::text AS source, btrim(props->>'FLD_ZONE') AS fld_zone, (props->>'SFHA_TF') = 'T' AS sfha,
-       part.geom::geometry(Polygon, 26847) AS geom
+       part.geom::geometry(Polygon, 26856) AS geom
 FROM raw.flood_sfha CROSS JOIN LATERAL ST_Subdivide(lc.clean_poly(geom), 256) AS part(geom)
 UNION ALL
-SELECT 'lomr_2024', btrim(props->>'FLD_ZONE'), (props->>'SFHA_TF') = 'T', part.geom::geometry(Polygon, 26847)
+SELECT 'lomr_2024', btrim(props->>'FLD_ZONE'), (props->>'SFHA_TF') = 'T', part.geom::geometry(Polygon, 26856)
 FROM raw.flood_lomr CROSS JOIN LATERAL ST_Subdivide(lc.clean_poly(geom), 256) AS part(geom);
 CREATE INDEX flood_geom_gix ON lc.flood USING gist (geom);
 
@@ -116,13 +118,13 @@ CREATE INDEX flood_geom_gix ON lc.flood USING gist (geom);
 DROP TABLE IF EXISTS lc.shoreland CASCADE;
 CREATE TABLE lc.shoreland AS
 SELECT CASE WHEN btrim(props->>'zone_') = 'RP' THEN 'resource_protection' ELSE 'shoreland' END AS kind,
-       btrim(props->>'zone_') AS name, part.geom::geometry(Polygon, 26847) AS geom
+       btrim(props->>'zone_') AS name, part.geom::geometry(Polygon, 26856) AS geom
 FROM raw.shoreland CROSS JOIN LATERAL ST_Subdivide(lc.clean_poly(geom), 256) AS part(geom);
 CREATE INDEX shoreland_geom_gix ON lc.shoreland USING gist (geom);
 
 DROP TABLE IF EXISTS lc.cfroz CASCADE;
 CREATE TABLE lc.cfroz AS
-SELECT part.geom::geometry(Polygon, 26847) AS geom
+SELECT part.geom::geometry(Polygon, 26856) AS geom
 FROM raw.cfroz CROSS JOIN LATERAL ST_Subdivide(lc.clean_poly(geom), 256) AS part(geom);
 CREATE INDEX cfroz_geom_gix ON lc.cfroz USING gist (geom);
 
@@ -148,12 +150,12 @@ CREATE INDEX land_areas_geom_gix ON lc.land_areas USING gist (geom);
 -- Public sewer / water (Portland Water District service areas, Portland polygons only).
 DROP TABLE IF EXISTS lc.sewer_area CASCADE;
 CREATE TABLE lc.sewer_area AS
-SELECT part.geom::geometry(Polygon, 26847) AS geom FROM raw.sewer_area
+SELECT part.geom::geometry(Polygon, 26856) AS geom FROM raw.sewer_area
 CROSS JOIN LATERAL ST_Subdivide(lc.clean_poly(geom), 256) AS part(geom) WHERE props->>'TOWN' = 'Portland';
 CREATE INDEX sewer_area_geom_gix ON lc.sewer_area USING gist (geom);
 DROP TABLE IF EXISTS lc.water_area CASCADE;
 CREATE TABLE lc.water_area AS
-SELECT part.geom::geometry(Polygon, 26847) AS geom FROM raw.water_area
+SELECT part.geom::geometry(Polygon, 26856) AS geom FROM raw.water_area
 CROSS JOIN LATERAL ST_Subdivide(lc.clean_poly(geom), 256) AS part(geom) WHERE props->>'TOWN' = 'Portland';
 CREATE INDEX water_area_geom_gix ON lc.water_area USING gist (geom);
 
@@ -163,7 +165,7 @@ CREATE TABLE lc.address_points AS
 SELECT fid, lc.nullif_blank(props->>'ADDRESS') AS address, lc.nullif_blank(props->>'ST_NUM') AS st_num,
        lc.nullif_blank(props->>'ST_NAME') AS st_name, lc.nullif_blank(props->>'UNIT') AS unit,
        lc.nullif_blank(props->>'STATUS') AS status,
-       ST_Transform(ST_PointOnSurface(geom), 26847)::geometry(Point, 26847) AS geom
+       ST_Transform(ST_PointOnSurface(geom), 26856)::geometry(Point, 26856) AS geom
 FROM raw.address_points WHERE geom IS NOT NULL;
 CREATE INDEX address_points_geom_gix ON lc.address_points USING gist (geom);
 

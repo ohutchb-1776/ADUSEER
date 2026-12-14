@@ -27,8 +27,8 @@ GEOM_TABLES = ["parcels", "zoning", "row_parts", "buildings", "flood", "shorelan
 MAX_LOTS_WITHOUT_ZONE_PCT = 1.0
 MIN_PARCEL_RETENTION_PCT = 98.0
 
-# Rough EPSG:26847 extent of Portland incl. islands (ftUS); catches swapped axes / wrong SRID.
-EXPECTED_EXTENT_26847 = {"xmin": 4.8e5, "xmax": 5.8e5, "ymin": -2.0e4, "ymax": 4.0e4}
+# Rough EPSG:26856 extent of Portland incl. islands (ftUS); catches swapped axes / wrong SRID.
+EXPECTED_EXTENT_26856 = {"xmin": 4.8e5, "xmax": 5.8e5, "ymin": -2.0e4, "ymax": 4.0e4}
 
 
 def _one(conn, sql, *args):
@@ -72,9 +72,9 @@ def run_qa(conn: psycopg.Connection, out_dir: Path = PROCESSED_DIR, load_report:
 
     ext = conn.execute("SELECT ST_XMin(e), ST_XMax(e), ST_YMin(e), ST_YMax(e) FROM (SELECT ST_Extent(geom) e FROM lc.parcels) s").fetchone()
     extent = dict(zip(["xmin", "xmax", "ymin", "ymax"], [float(v) for v in ext]))
-    E = EXPECTED_EXTENT_26847
+    E = EXPECTED_EXTENT_26856
     if not (E["xmin"] <= extent["xmin"] and extent["xmax"] <= E["xmax"] and E["ymin"] <= extent["ymin"] and extent["ymax"] <= E["ymax"]):
-        critical.append(f"parcel extent {extent} outside expected EPSG:26847 Portland extent {E}")
+        critical.append(f"parcel extent {extent} outside expected EPSG:26856 Portland extent {E}")
 
     raw_parcels = layers["parcels"]["raw_rows"]
     n_lots = _one(conn, "SELECT count(*) FROM lc.parcels")
@@ -131,7 +131,7 @@ def run_qa(conn: psycopg.Connection, out_dir: Path = PROCESSED_DIR, load_report:
         "load": load_report or [],
         "layers": layers,
         "crs_and_validity": crs,
-        "parcel_extent_26847": extent,
+        "parcel_extent_26856": extent,
         "lots": lots,
         "zone_counts": zone_codes,
     }
