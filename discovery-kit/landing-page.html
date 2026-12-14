@@ -31,7 +31,8 @@
     line-height: 1.6;
   }
   a { color: var(--spruce); }
-  :focus-visible { outline: 3px solid var(--buoy); outline-offset: 3px; }
+  /* Spruce ring with a buoy-yellow inner band: visible on fog, white and spruce buttons (3:1+). */
+  :focus-visible { outline: 3px solid var(--spruce); outline-offset: 3px; box-shadow: 0 0 0 3px var(--buoy); }
 
   .wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.5rem; }
 
@@ -44,7 +45,7 @@
   /* Hero: copy on the left, the site plan on the right */
   .hero {
     display: grid; grid-template-columns: 1fr; gap: 2.5rem;
-    padding: 1.5rem 0 4rem;
+    padding-top: 1.5rem; padding-bottom: 4rem; /* keep .wrap's side padding */
   }
   @media (min-width: 900px) {
     .hero { grid-template-columns: 1.05fr 1fr; align-items: center; gap: 4rem; padding-top: 3rem; }
@@ -103,7 +104,7 @@
   .field { margin-bottom: 1.15rem; }
   input[type=text], input[type=email], select {
     width: 100%; font: inherit; font-size: 1.05rem; padding: 0.7rem 0.8rem;
-    border: 1px solid #9AA7AE; border-radius: 4px; background: #fff; color: var(--granite);
+    border: 1px solid #76858D; border-radius: 4px; /* 3.8:1 on white */ background: #fff; color: var(--granite);
   }
   fieldset { border: 0; padding: 0; margin: 0 0 1.25rem; }
   legend { font-family: var(--sans); font-weight: 600; font-size: 0.98rem; margin-bottom: 0.4rem; }
@@ -138,7 +139,7 @@
       <svg viewBox="0 0 520 420" role="img" aria-label="Example site plan: a house near the street, a dashed line marking setbacks, and a yellow ADU footprint in the back yard with notes on size, ledge and access.">
         <!-- street -->
         <rect x="0" y="372" width="520" height="48" fill="#DDE3E6"/>
-        <text x="20" y="402" font-size="13" fill="#5E6E78">Street</text>
+        <text x="20" y="402" font-size="13" fill="#4A5860">Street</text>
         <!-- lot -->
         <rect x="70" y="40" width="380" height="320" fill="#F6F8F8" stroke="#2B3135" stroke-width="2"/>
         <!-- setback line -->
@@ -161,7 +162,7 @@
         <text x="104" y="118" font-size="12" font-weight="700" fill="#1D4B3C">Ledge risk: moderate</text>
         <text x="104" y="133" font-size="12" fill="#2B3135">Bedrock ~4–6 ft</text>
         <line x1="392" y1="230" x2="392" y2="196" stroke="#2B3135" stroke-width="1"/>
-        <text x="460" y="214" font-size="12" font-weight="700" fill="#1D4B3C" text-anchor="end">Truck access: OK</text>
+        <text x="384" y="214" font-size="12" font-weight="700" fill="#1D4B3C" text-anchor="end">Truck access: OK</text>
       </svg>
       <figcaption id="plan-cap">Example from a sample report. Your report shows your own lot.</figcaption>
     </figure>
