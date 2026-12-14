@@ -42,3 +42,20 @@ Notes for other workstreams:
 - For the engine: the validator (`web/lib/lot-report.ts`) accepts `null` for unknown numbers, a bare Polygon/MultiPolygon or a Feature for geometries, and a blank `confidence_label` (derived from `confidence`). `can_i.adu_allowed` may be `null` (shown as "Unclear"). Extra keys are allowed.
 - Contract requests (not blocking): (1) building heights on `existing_buildings` (the 3D view assumes 24 ft for now); (2) an optional top-level `fixture` boolean, which the web app already reads to show a "sample data" banner.
 - Report requests are appended to `web/data/report-requests.jsonl` (gitignored). The store is an interface in `web/lib/report-requests/store.ts`, so it can be swapped for a database.
+
+### 2026-12-14 — Data sources workstream
+Blocked / unreachable hosts (exact host → what it would unlock):
+- `gis.portlandmaine.gov` — proxy 403. City on-prem ArcGIS Server (planningCadastre/Tax_Parcels etc.). Not required: AGOL mirrors at services1.arcgis.com/Z84SVYy1QoXoOXkk used instead.
+- `hazards.fema.gov` — CONNECT allowed but every request gets "connection reset by peer". Authoritative FEMA NFHL REST. Workaround: city copy of SFHA + 2024 LOMR.
+- `services.arcgis.com` — proxy 403. Esri Living Atlas (USA Flood Hazard Areas). Optional.
+- `download.geofabrik.de` — connection reset after CONNECT. OSM Maine PBF (street width tags). Optional.
+- `extensions.duckdb.org` — proxy 403. DuckDB httpfs/spatial extensions, needed to query Overture GeoParquet on S3 with DuckDB. Optional.
+- Not tested (would close gaps): `assessors.portlandmaine.gov` (homestead/owner-occupancy, building area), the Energov Citizen Self Service host for permit history (host unknown), `msc.fema.gov` (NFHL county download).
+
+## CRS mismatch (for Spec / Pipeline owners)
+CONTRACT.md specifies EPSG:26847 = NAD83 / Maine **East** (ftUS). Portland is in Cumberland County, which falls in the Maine **West** zone (FIPS 1802). All City of Portland and PWD layers are natively **EPSG:26856 = NAD83(HARN) / Maine West (ftUS)**. The nearest NAD83 equivalent is EPSG:26848. Using Maine East for Portland would distort distances and areas more than necessary, and it would not match the city's survey-foot figures; for example, assessor SQFT agrees with EPSG:26856 geometry area to a median ratio of 1.000003. Recommendation: change the analysis CRS to EPSG:26856, or EPSG:26848. Raw downloads are EPSG:4326 GeoJSON, so the pipeline reprojects either way.
+
+## Other data notes for the pipeline
+- The parcel key is `IAS_PARCEL_ID`, which contains an internal double space (`272  O006001`). Keep it verbatim. In the zoning layer it is `ias_parcel_id`. Address point CBL fields are mostly blank, so join addresses to parcels spatially.
+- Run make_valid on the shoreland overlay (2 invalid geometries) and the SFHA layer (4 invalid) before any overlay.
+- Road centerline `NAME` is empty. Use `LABEL_NAME`.

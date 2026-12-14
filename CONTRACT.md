@@ -28,7 +28,7 @@ Python: single uv project at repo root (`pyproject.toml`, package `lotcheck` und
 Do not edit files owned by another workstream; if you need a change there, note it in `docs/integration-notes.md` (append-only).
 
 ## Coordinate systems
-- Analysis/storage CRS: **EPSG:26847, NAD83 / Maine East (ftUS)**, units US survey feet. All areas in sq ft, distances in ft.
+- Analysis/storage CRS: **EPSG:26856, NAD83(HARN) / Maine West (ftUS) — native CRS of City of Portland and PWD layers. (Corrected from 26847 Maine East, which was wrong: Cumberland County is in the Maine West zone.)**, units US survey feet. All areas in sq ft, distances in ft.
 - Web output CRS: EPSG:4326 (lon/lat) GeoJSON.
 
 ## Rules YAML schema (`rules/portland-maine-adu-rules.yaml`)

@@ -64,7 +64,7 @@ Every answer has a **confidence level** and **code citations**. Every report say
 ## 3. Architecture overview (consistent with CONTRACT.md)
 
 ```
- data/raw/<source_id>/  ──►  PostGIS (docker-compose, EPSG:26847, US ft)
+ data/raw/<source_id>/  ──►  PostGIS (docker-compose, EPSG:26856, US ft)
    parcels, zoning, overlays          │  src/lotcheck/pipeline/
    (shoreland, RP, historic,          │  load + clean + spatial joins per lot
    flood, islands), buildings,        ▼
@@ -85,7 +85,7 @@ Every answer has a **confidence level** and **code citations**. Every report say
  validation/  ◄── permit records ─────┘  accuracy report vs. issued ADU permits
 ```
 
-- **Storage/analysis CRS:** EPSG:26847 (NAD83 / Maine East, ftUS). All areas in sq ft, distances in ft. **Web output:** EPSG:4326 GeoJSON.
+- **Storage/analysis CRS:** EPSG:26856 (NAD83(HARN) / Maine West, ftUS). All areas in sq ft, distances in ft. **Web output:** EPSG:4326 GeoJSON.
 - **Rules engine:** pure Python, deterministic. Inputs = lot facts + YAML rules. Output = the CONTRACT lot report JSON. Every number in `answers` is traceable to a `rule_id` or an `assumption_id`.
 - **Cost model:** every line item references named assumptions in `config/cost_assumptions.yaml`, each with `id`, `value`, `unit`, `source`, `source_date`, `quality`. The founder can edit values without code changes.
 - **Validation:** `validation/` compares engine output for lots with issued ADU permits (from city permit records) to what was actually permitted and built. See §13.2.
@@ -185,7 +185,7 @@ If a limiting rule is `null` or a required input is missing, the field is `null`
 | FR-B6 | `max_adu_footprint_sqft` = min(area of largest buildable component after the min-width filter; remaining lot-coverage allowance = `max_lot_coverage_pct` × lot area − existing footprints; `max_adu_size_sqft` for a one-story unit). Each term is shown so the user sees which one limits. |
 
 ### 6.2 Buildable-area algorithm (normative)
-All geometry in EPSG:26847, feet. Rule ids below are examples of the YAML domains; the actual ids come from `rules/portland-maine-adu-rules.yaml`.
+All geometry in EPSG:26856, feet. Rule ids below are examples of the YAML domains; the actual ids come from `rules/portland-maine-adu-rules.yaml`.
 
 1. **Lot polygon `L`.** Clean the parcel (make valid, drop slivers < 1 sq ft, dissolve multipart if parts touch). If the parcel stays multipart with separated parts, use the part containing the principal building and warn.
 2. **Classify lot lines.** Split the boundary of `L` into segments. A segment is a **front lot line** if it abuts a public or private street right-of-way (within 3 ft of the ROW polygon, or, if no ROW layer, within (half the mapped street width + 3 ft) of a street centerline). A lot is a **corner lot** (`is_corner`) if its front lot lines touch two or more differently named streets, or one street on two non-collinear sides meeting at < 135°. The **rear lot line** is the segment(s) farthest from and most nearly parallel (within 45°) to the primary front (the front line facing the address street). All other segments are **side lot lines**. On corner lots, the non-primary street lines are fronts if the YAML corner-lot rule says so (`city_zone_corner_front_setback` or equivalent); if that rule is null, apply the **front** setback on all street lines (conservative), add caveat "corner-lot rule not verified", and treat that rule as limiting.
