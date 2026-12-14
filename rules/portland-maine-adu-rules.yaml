@@ -1,0 +1,1649 @@
+# Lot Check Portland: machine-readable ADU and residential density rules for Portland, MAINE.
+# Schema: see CONTRACT.md. Values are copied from primary text where verification == primary_text.
+# Unknown values are null. Nothing here concerns Portland, Oregon.
+meta:
+  jurisdiction: "City of Portland, Cumberland County, Maine, USA"
+  as_of: 2026-12-14
+  prepared_by: "Rules research workstream"
+  schema_version: 1
+  units: {area: sqft, length: ft}
+  local_code_version: >-
+    City of Portland Land Use Code (City Code Ch. 14), compilation "effective 8/24/2026"
+    (ReCode Phase II, Order 70-24/25 adopted 11/4/2024, effective 12/4/2024, as amended through
+    Order 31-26/27 of 8/24/2026, including the 3/16/2026 cleanup Order 145-25/26).
+  state_law_version: >-
+    30-A M.R.S. ch. 187 as published by the Revisor (data extracted 10/05/2026), cross-checked against
+    chaptered P.L. 2021 c.672, P.L. 2023 c.192, P.L. 2025 c.374, c.385 and c.733.
+  important_dates:
+    portland_state_c385_application: 2026-07-01   # P.L. 2025 c.385 sec.23 as amended by c.733 sec.25 (council-adopted ordinances)
+    state_c733_general_application: 2027-07-01    # P.L. 2025 c.733 sec.26
+    state_c374_parking_application: 2027-07-01    # P.L. 2025 c.374 sec.2 as enacted by c.733 sec.24
+  verification_levels:
+    primary_text: "Read in the full official text saved under docs/research/primary/"
+    statute_extract: "Statute seen only as an extract"
+    primary_snippet: "Official city/state document read in full, but it is guidance (FAQ/handout), not the law itself; or an official page seen only via search snippet"
+    secondary: "News, advocacy or third-party summary"
+    unverified: "No source confirmed it"
+    conflicting: "Sources disagree; see conflicts"
+  local_copies_dir: docs/research/primary/
+  disclaimer: "Estimate only. Verify with the City of Portland Permitting & Inspections office before building."
+
+sources:
+  - id: portland_ch14
+    title: "City of Portland Land Use Code (Chapter 14), effective 8/24/2026"
+    url: "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b"
+    local_copy: docs/research/primary/portland/portland_land_use_code_eff_2026-08-24.pdf
+    publisher: City of Portland
+    retrieved: 2026-12-14
+    type: primary_code
+  - id: portland_pi_dim_table
+    title: "Permitting & Inspections, Basic Dimensional Requirement Table for residential zones (informational; mod. 2025-01-13)"
+    url: "https://content.civicplus.com/api/assets/5d5883ff-85f2-4671-8994-8a04fb5e48d6"
+    local_copy: docs/research/primary/portland/pi_basic_dimensional_table_2025-01-13_5d5883ff.pdf
+    publisher: City of Portland
+    retrieved: 2026-12-14
+    type: official_guidance
+  - id: portland_pi_zoning_faq
+    title: "Permitting & Inspections, Zoning FAQ (1-10-25)"
+    url: "https://content.civicplus.com/api/assets/fcb2e759-20c5-4180-8874-466da55bfebf"
+    local_copy: docs/research/primary/portland/pi_zoning_faq_2025-01-10_fcb2e759.pdf
+    publisher: City of Portland
+    retrieved: 2026-12-14
+    type: official_guidance
+  - id: portland_ch6_str_order
+    title: "Order 28-24/25 amending City Code Ch. 6, Art. VI, Secs. 6-150 to 6-155 (short-term rentals); passed 8/19/2024; amendments effective 9/1/2025"
+    url: "https://content.civicplus.com/api/assets/44eec6f9-a803-46e7-8ddb-c45cc8dafc2e"
+    local_copy: docs/research/primary/portland/ch6_art_VI_STR_order_28-24-25_44eec6f9.pdf
+    publisher: City of Portland
+    retrieved: 2026-12-14
+    type: primary_code_amendment
+    notes: "Redline formatting (strike/underline) is lost in text extraction; a few words appear doubled (e.g. 'nNo', 'hertheir')."
+  - id: portland_rent_control_faq
+    title: "Permitting & Inspections, Rent Control Ordinance FAQ, version 2025.10.24"
+    url: "https://content.civicplus.com/api/assets/014c1dbc-bccc-47b6-b323-490ffd8e2b5e"
+    local_copy: docs/research/primary/portland/rent_control_faq_2025-11-07_014c1dbc.pdf
+    publisher: City of Portland
+    retrieved: 2026-12-14
+    type: official_guidance
+  - id: portland_str_form_2022
+    title: "Short Term Rental Unit Registration Application (Oct 2022; superseded fee/limit content)"
+    url: "https://content.civicplus.com/api/assets/3d2a4cc5-d317-4445-9f36-e04c25bbd389"
+    local_copy: docs/research/primary/portland/str_form_3d2a4cc5.pdf
+    publisher: City of Portland
+    retrieved: 2026-12-14
+    type: official_guidance_superseded
+  - id: me_30a_4364
+    title: "30-A M.R.S. sec. 4364, Affordable housing density"
+    url: "https://legislature.maine.gov/statutes/30-A/title30-Asec4364.html"
+    local_copy: docs/research/primary/state/title30-Asec4364.html
+    publisher: Maine Revisor of Statutes
+    retrieved: 2026-12-14
+    type: statute
+  - id: me_30a_4364a
+    title: "30-A M.R.S. sec. 4364-A, Residential areas; generally (Revisor shows CONFLICT versions c.655 / c.733)"
+    url: "https://legislature.maine.gov/statutes/30-A/title30-Asec4364-A-2.html"
+    local_copy: docs/research/primary/state/title30-Asec4364-A-2.html
+    publisher: Maine Revisor of Statutes
+    retrieved: 2026-12-14
+    type: statute
+  - id: me_30a_4364b
+    title: "30-A M.R.S. sec. 4364-B, Accessory dwelling units"
+    url: "https://legislature.maine.gov/statutes/30-A/title30-Asec4364-B.html"
+    local_copy: docs/research/primary/state/title30-Asec4364-B.html
+    publisher: Maine Revisor of Statutes
+    retrieved: 2026-12-14
+    type: statute
+  - id: me_30a_4364c
+    title: "30-A M.R.S. sec. 4364-C, Municipal role in statewide housing production goals (incl. STR authority)"
+    url: "https://legislature.maine.gov/statutes/30-A/title30-Asec4364-C.html"
+    local_copy: docs/research/primary/state/title30-Asec4364-C.html
+    publisher: Maine Revisor of Statutes
+    retrieved: 2026-12-14
+    type: statute
+  - id: me_30a_4364e
+    title: "30-A M.R.S. sec. 4364-E, Residential units in areas zoned for commercial use"
+    url: "https://legislature.maine.gov/statutes/30-A/title30-Asec4364-E.html"
+    local_copy: docs/research/primary/state/title30-Asec4364-E.html
+    publisher: Maine Revisor of Statutes
+    retrieved: 2026-12-14
+    type: statute
+  - id: me_30a_4364f
+    title: "30-A M.R.S. sec. 4364-F, Minimum parking space requirements; limitations (LD 427)"
+    url: "https://legislature.maine.gov/statutes/30-A/title30-Asec4364-F.html"
+    local_copy: docs/research/primary/state/title30-Asec4364-F.html
+    publisher: Maine Revisor of Statutes
+    retrieved: 2026-12-14
+    type: statute
+  - id: me_pl2021_c672
+    title: "P.L. 2021 c.672 (LD 2003), chaptered"
+    url: "https://legislature.maine.gov/legis/bills/getPDF.asp?paper=HP1489&item=9&snum=130"
+    local_copy: docs/research/primary/state/PL2021_c672_LD2003_chaptered.pdf
+    publisher: Maine Legislature
+    retrieved: 2026-12-14
+    type: session_law
+  - id: me_pl2023_c192
+    title: "P.L. 2023 c.192 (LD 1706, emergency), chaptered"
+    url: "https://legislature.maine.gov/legis/bills/getPDF.asp?paper=HP1095&item=5&snum=131"
+    local_copy: docs/research/primary/state/PL2023_c192_LD1706_chaptered.pdf
+    publisher: Maine Legislature
+    retrieved: 2026-12-14
+    type: session_law
+  - id: me_pl2025_c374
+    title: "P.L. 2025 c.374 (LD 427), An Act to Regulate Municipal Parking Space Minimums, chaptered"
+    url: "https://legislature.maine.gov/legis/bills/getPDF.asp?paper=HP0281&item=6&snum=132"
+    local_copy: docs/research/primary/state/PL2025_c374_LD427_chaptered.pdf
+    publisher: Maine Legislature
+    retrieved: 2026-12-14
+    type: session_law
+  - id: me_pl2025_c385
+    title: "P.L. 2025 c.385 (LD 1829), chaptered; signed 6/20/2025"
+    url: "https://legislature.maine.gov/legis/bills/getPDF.asp?paper=HP1224&item=3&snum=132"
+    local_copy: docs/research/primary/state/PL2025_c385_LD1829_chaptered.pdf
+    publisher: Maine Legislature
+    retrieved: 2026-12-14
+    type: session_law
+  - id: me_pl2025_c733
+    title: "P.L. 2025 c.733 (LD 2173), An Act to Update the Laws Regarding Housing Developments and ADUs, chaptered; signed 4/16/2026"
+    url: "https://legislature.maine.gov/legis/bills/getPDF.asp?paper=HP1461&item=5&snum=132"
+    local_copy: docs/research/primary/state/PL2025_c733_LD2173_chaptered.pdf
+    publisher: Maine Legislature
+    retrieved: 2026-12-14
+    type: session_law
+  - id: me_38_439a
+    title: "38 M.R.S. sec. 439-A, Additional municipal powers; limitations (shoreland)"
+    url: "https://legislature.maine.gov/statutes/38/title38sec439-A.html"
+    local_copy: docs/research/primary/state/title38sec439-A.html
+    publisher: Maine Revisor of Statutes
+    retrieved: 2026-12-14
+    type: statute
+  - id: dep_ch1000
+    title: "06-096 C.M.R. ch. 1000, DEP Guidelines for Municipal Shoreland Zoning Ordinances (NOT retrieved; www.maine.gov returned HTTP 403)"
+    url: "https://www.maine.gov/dep/land/slz/"
+    local_copy: null
+    publisher: Maine DEP
+    retrieved: null
+    type: rule
+  - id: notes_2026_snippets
+    title: "Earlier snippet-based research notes (secondary/search-extract sources listed inside)"
+    url: "docs/research/notes/Portland Maine ADU rules/"
+    local_copy: "docs/research/notes/Portland Maine ADU rules/"
+    publisher: Lot Check research
+    retrieved: 2026
+    type: secondary_compilation
+
+rules:
+  # ------------------------------------------------------------------ STATE
+  - id: state_min_units_per_lot
+    domain: state
+    description: "Minimum dwelling units (attached or detached, inclusive of ADUs) a municipality must allow per lot where residential uses are allowed"
+    value: {base: 3, growth_area_or_public_water_and_sewer: 4}
+    unit: count
+    applies_to: {zones: all_residential_allowed, areas: [mainland, islands]}
+    code_section: "30-A M.R.S. sec. 4364-A(1)"
+    source_ids: [me_30a_4364a, me_pl2025_c385, me_pl2025_c733]
+    effective_date: 2026-07-01
+    supersedes: "LD 2003 version (P.L. 2021 c.672 / P.L. 2023 c.192): up to 2 units per lot, or 4 in growth areas"
+    verification: primary_text
+    notes: >-
+      c.385 sec.7 version applies to Portland from 7/1/2026 (water AND sewer trigger: 'public, special district or
+      other centrally managed water system and ... comparable sewer system'). From 7/1/2027 the c.733 sec.12 version
+      applies (made 'permitted uses'; trigger becomes growth area OR public water source + public sewer system).
+      Portland's own code is more permissive (4 units + up to 2 ADUs mainland; 3 + ADUs islands), so the state floor
+      rarely binds in Portland. Sec. 4364-A(1-B)(B) lets a municipality exempt coastal barrier, special flood hazard
+      area and coastal sand dune lots by ordinance (c.733, from 7/1/2027).
+  - id: state_lot_size_density_caps
+    domain: state
+    description: "Caps on municipal minimum lot size and lot area per dwelling unit"
+    value:
+      in_force_2026-07-01_to_2027-06-30_c385:
+        growth_area_with_water_and_sewer: {max_min_lot_sqft: 5000, max_lot_area_per_unit_first_4_sqft: 1250, max_lot_area_per_unit_after_4_sqft: 5000}
+        outside_growth_area_with_water_and_sewer: {max_min_lot_sqft: 5000, max_lot_area_first_2_units_in_one_structure_sqft: 5000}
+        growth_area_without_sewer: "no stricter than 12 M.R.S. ch. 423-A (minimum lot size law)"
+      from_2027-07-01_c733:
+        growth_area_with_public_water_and_sewer: {max_min_lot_sqft: 5000, max_lot_area_per_unit_first_4_sqft: 1250}
+        outside_growth_area_with_public_water_and_sewer: {max_min_lot_sqft: 10000, max_lot_area_first_unit_sqft: 10000, max_lot_area_first_2_units_in_one_structure_sqft: 20000}
+        growth_area_without_public_sewer: {max_min_lot_sqft: 20000, density: "no stricter than 12 M.R.S. ch. 423-A"}
+    unit: sqft
+    applies_to: {zones: all_residential_allowed, areas: [mainland, islands]}
+    code_section: "30-A M.R.S. sec. 4364-A(2-A)"
+    source_ids: [me_30a_4364a, me_pl2025_c385, me_pl2025_c733]
+    effective_date: 2026-07-01
+    supersedes: null
+    verification: primary_text
+    notes: >-
+      Revisor page shows only the c.733 text (with 'AFF' application note). The c.385 text was read in the chaptered law.
+      Whether any Portland land is a 'designated growth area' in a comprehensive plan is unresolved (open question 3).
+      See conflict conf_min_lot_size_rn1_rn2.
+  - id: state_dimensional_parity
+    domain: state
+    description: "Dimensional requirements for the multiple units allowed by sec. 4364-A may not exceed those for single-family dwellings (height, lot area, frontage, lot depth, setbacks)"
+    value: true
+    unit: boolean
+    applies_to: {zones: all_residential_allowed}
+    code_section: "30-A M.R.S. sec. 4364-A(3)"
+    source_ids: [me_30a_4364a, me_pl2025_c385]
+    effective_date: 2026-07-01
+    supersedes: null
+    verification: primary_text
+    notes: "Portland RN-1..RN-4 apply the same lot area to 1-, 2-, 3- and 4-family dwellings (Table 7-A), consistent with this."
+  - id: state_no_planning_board_adu
+    domain: state
+    description: "Planning board approval may not be required for ADUs or solely because a project creates 4 or fewer units in one structure"
+    value: true
+    unit: boolean
+    applies_to: {zones: all_residential_allowed}
+    code_section: "30-A M.R.S. sec. 4364-A(5-A); sec. 4364-B(8)(A) (repealed by c.733 sec.19)"
+    source_ids: [me_30a_4364a, me_pl2025_c385, me_pl2025_c733]
+    effective_date: 2026-07-01
+    supersedes: null
+    verification: primary_text
+    notes: >-
+      c.385 version (Portland from 7/1/2026) bars planning board approval 'solely because the project will establish 4 or fewer
+      dwelling units within a single structure'; c.733 adds 'for accessary dwelling units' (from 7/1/2027). Portland already
+      permits ADUs with a building permit (P&I FAQ). Portland Table 13-A: new construction 1,000-10,000 SF for 1-4 family is a
+      MINOR site plan reviewed by the Planning Authority (staff), not the Planning Board.
+  - id: state_adu_required
+    domain: state
+    description: "Municipality must allow at least one ADU on a lot whose principal structure is a single-family dwelling or a 2- or 3-unit residential structure, anywhere residential uses are allowed"
+    value: 1
+    unit: count_min
+    applies_to: {zones: all_residential_allowed}
+    code_section: "30-A M.R.S. sec. 4364-B(1), (3)(A)"
+    source_ids: [me_30a_4364b, me_pl2025_c385, me_pl2025_c733]
+    effective_date: 2026-07-01
+    supersedes: "LD 2003 version: lots with a single-family dwelling only"
+    verification: primary_text
+    notes: >-
+      c.385 version (7/1/2026) says 'single-family dwelling unit or multi-unit residential structure'; c.733 narrows to
+      '2-unit or 3-unit' from 7/1/2027. Portland allows up to 2 ADUs on any lot with a legal residential use (city_adu_max_count).
+  - id: state_adu_forms
+    domain: state
+    description: "ADU may be within an existing dwelling unit, attached to/sharing a wall with the dwelling or multi-unit structure, or a new detached structure"
+    value: [interior, attached, detached]
+    unit: list
+    applies_to: {zones: all_residential_allowed}
+    code_section: "30-A M.R.S. sec. 4364-B(2)"
+    source_ids: [me_30a_4364b]
+    effective_date: 2024-01-01
+    supersedes: null
+    verification: primary_text
+    notes: ""
+  - id: state_adu_nonconforming_lot
+    domain: state
+    description: "ADU must be allowed on a nonconforming lot if it does not further increase the nonconformity"
+    value: true
+    unit: boolean
+    applies_to: {zones: all_residential_allowed}
+    code_section: "30-A M.R.S. sec. 4364-B(3)(C)"
+    source_ids: [me_30a_4364b]
+    effective_date: 2024-01-01
+    supersedes: null
+    verification: primary_text
+    notes: "Portland sec. 6.6.2(A)(1)-(2) is equivalent."
+  - id: state_adu_density_exempt
+    domain: state
+    description: "One ADU per lot is exempt from density requirements/calculations"
+    value: 1
+    unit: count
+    applies_to: {zones: all_residential_allowed}
+    code_section: "30-A M.R.S. sec. 4364-B(4)(A)"
+    source_ids: [me_30a_4364b]
+    effective_date: 2024-01-01
+    supersedes: null
+    verification: primary_text
+    notes: "Portland goes further: ADUs are exempt from max lot coverage and min lot area per dwelling unit (sec. 6.6.2(A)(6))."
+  - id: state_adu_attached_setbacks
+    domain: state
+    description: "Setbacks/dimensional requirements for an ADU within or attached to a single-family dwelling must be the same as for the single-family dwelling (existing accessory buildings keep their own setbacks); municipality may be more permissive"
+    value: same_as_single_family
+    unit: rule
+    applies_to: {zones: all_residential_allowed}
+    code_section: "30-A M.R.S. sec. 4364-B(4)(B)"
+    source_ids: [me_30a_4364b, me_pl2023_c192]
+    effective_date: 2024-01-01
+    supersedes: null
+    verification: primary_text
+    notes: "Statute is silent on new detached ADU setbacks; Portland uses small-accessory-structure setbacks (city_adu_detached_setbacks)."
+  - id: state_adu_parking
+    domain: state
+    description: "ADU may not be subject to parking requirements beyond those of the single-family dwelling"
+    value: 0
+    unit: additional_spaces
+    applies_to: {zones: all_residential_allowed}
+    code_section: "30-A M.R.S. sec. 4364-B(4)(C)"
+    source_ids: [me_30a_4364b]
+    effective_date: 2024-01-01
+    supersedes: null
+    verification: primary_text
+    notes: "Portland requires no off-street parking for any use (city_parking_minimum)."
+  - id: state_adu_unpermitted_legalization
+    domain: state
+    description: "An ADU built without municipal approval must be allowed if it otherwise meets municipal and state ADU requirements"
+    value: true
+    unit: boolean
+    applies_to: {zones: all_residential_allowed}
+    code_section: "30-A M.R.S. sec. 4364-B(4)(D)"
+    source_ids: [me_30a_4364b, me_pl2023_c192]
+    effective_date: 2024-01-01
+    supersedes: null
+    verification: primary_text
+    notes: ""
+  - id: state_adu_no_owner_occupancy
+    domain: state
+    description: "Municipality must allow construction/occupancy of an ADU even if the lot owner does not live on the lot"
+    value: owner_occupancy_not_required
+    unit: rule
+    applies_to: {zones: all_residential_allowed}
+    code_section: "30-A M.R.S. sec. 4364-B(4)(E)"
+    source_ids: [me_30a_4364b, me_pl2025_c385]
+    effective_date: 2026-07-01
+    supersedes: null
+    verification: primary_text
+    notes: "Enacted by c.385 sec.17 (LD 1829), not LD 2173. Portland's current sec. 6.6.2(A) contains no owner-occupancy requirement."
+  - id: state_adu_min_size
+    domain: state
+    description: "ADU minimum size (unless the Technical Building Codes and Standards Board adopts a different minimum)"
+    value: 190
+    unit: sqft
+    applies_to: {zones: all_residential_allowed}
+    code_section: "30-A M.R.S. sec. 4364-B(6)"
+    source_ids: [me_30a_4364b, me_pl2021_c672]
+    effective_date: 2024-01-01
+    supersedes: null
+    verification: primary_text
+    notes: "A secondary claim of a 160 sq ft board standard was NOT confirmed (open question 9). Municipality may set a maximum size (Portland: 2/3 rule)."
+  - id: state_adu_water_wastewater
+    domain: state
+    description: "Before a certificate of occupancy, owner must provide written verification of adequate water and wastewater (sewer capacity + connection payment, or septic designed by licensed site evaluator, or potable well test)"
+    value: required
+    unit: rule
+    applies_to: {zones: all_residential_allowed}
+    code_section: "30-A M.R.S. sec. 4364-B(7); sec. 4364-A(4)"
+    source_ids: [me_30a_4364b, me_30a_4364a]
+    effective_date: 2024-01-01
+    supersedes: null
+    verification: primary_text
+    notes: "Matters most on the islands (septic/wells)."
+  - id: state_adu_shoreland
+    domain: state
+    description: "ADUs must meet DEP and municipal shoreland rules, but a municipality may not categorically prohibit ADUs in the shoreland zone"
+    value: no_categorical_ban
+    unit: rule
+    applies_to: {overlays: [shoreland]}
+    code_section: "30-A M.R.S. sec. 4364-B(5)"
+    source_ids: [me_30a_4364b, me_pl2023_c192]
+    effective_date: 2024-01-01
+    supersedes: null
+    verification: primary_text
+    notes: ""
+  - id: state_adu_flood_exemption_option
+    domain: state
+    description: "Municipality MAY exempt lots in coastal barriers, special flood hazard areas or coastal sand dunes from the ADU and multi-unit mandates by ordinance"
+    value: municipal_option
+    unit: rule
+    applies_to: {overlays: [flood]}
+    code_section: "30-A M.R.S. sec. 4364-B(8)(D); sec. 4364-A(1-B)(B); sec. 4364(9)(B)"
+    source_ids: [me_30a_4364b, me_30a_4364a, me_pl2025_c733]
+    effective_date: 2027-07-01
+    supersedes: null
+    verification: primary_text
+    notes: "No such exemption was found in Portland's Land Use Code (8/24/2026). Open question 8."
+  - id: state_adu_rate_of_growth
+    domain: state
+    description: "ADU permits do not count toward a rate-of-growth ordinance"
+    value: true
+    unit: boolean
+    applies_to: {zones: all}
+    code_section: "30-A M.R.S. sec. 4364-B(9)"
+    source_ids: [me_30a_4364b]
+    effective_date: 2024-01-01
+    supersedes: null
+    verification: primary_text
+    notes: "Portland has no rate-of-growth ordinance in Ch. 14 (none found)."
+  - id: state_adu_sprinklers
+    domain: state
+    description: "Fire sprinklers not required for an ADU unless it is within or attached to a structure containing (or that will contain) more than 2 dwelling units including ADUs, or in a mixed-use/nonresidential building, or otherwise required by NFPA occupancy rules"
+    value: {required_if_structure_units_gt: 2}
+    unit: dwelling_units
+    applies_to: {zones: all}
+    code_section: "25 M.R.S. sec. 2463-B"
+    source_ids: [me_pl2025_c385, me_pl2025_c733]
+    effective_date: 2025-09-24
+    supersedes: null
+    verification: primary_text
+    notes: >-
+      Enacted by c.385 sec.1 (excluded from c.385's delayed application clause, so effective with the act; 9/24/2025 is the
+      date c.733 uses as c.385's effective date). c.733 sec.1 rewording ('contains, or will contain upon completion') takes
+      effect on c.733's application schedule (effective date of this wording not certain). Portland's Jan 2025 FAQ still says
+      an ADU 'may require ... a fire sprinkler system' - predates this law.
+  - id: state_affordable_density_bonus
+    domain: state
+    description: "Affordable housing development where multifamily is allowed: at least 2.5x base density; parking max 2 spaces per 3 units; must be in growth area or on public water + sewer"
+    value: {density_multiplier_min: 2.5, max_parking_spaces_per_unit: 0.667}
+    unit: mixed
+    applies_to: {zones: [RN-1, RN-2, RN-3, RN-4, RN-5, RN-6, I-B, B-1, B-2, B-2b, B-3, B-4, B-5, B-6, TOD-1, TOD-2]}
+    code_section: "30-A M.R.S. sec. 4364(2)"
+    source_ids: [me_30a_4364, me_pl2025_c733]
+    effective_date: 2024-01-01
+    supersedes: null
+    verification: primary_text
+    notes: >-
+      Revisor prints CONFLICT versions (c.655 Pt.A sec.43 and c.733 sec.5); both keep 2.5x and 2 per 3 units. Affordable =
+      51%+ of units affordable at 80% AMI (rental) / 120% AMI (owned); 30-year recorded covenant (sec. 4364(1), (3)).
+      Rarely relevant to a homeowner ADU project. Zones listed are those where multifamily is permitted/conditional (check per lot).
+  - id: state_affordable_height_bonus
+    domain: state
+    description: "Affordable housing development may exceed municipal height limit by 14 ft (c.733: 'no less than one story or 14 feet'), up to 55 ft total, if approved by State Fire Marshal, in growth area or on public water + sewer; not where shoreland rules prohibit"
+    value: {extra_height_ft: 14, max_total_height_ft: 55}
+    unit: ft
+    applies_to: {zones: all_residential_allowed}
+    code_section: "30-A M.R.S. sec. 4364(2-A)"
+    source_ids: [me_30a_4364, me_pl2025_c385, me_pl2025_c733]
+    effective_date: 2026-07-01
+    supersedes: null
+    verification: primary_text
+    notes: ""
+  - id: state_parking_max_minimum_growth_area
+    domain: state
+    description: "In a designated growth area, a municipality may not require more than 1 off-street parking space per dwelling unit; must allow off-site parking agreements within 0.25 mi (LD 427)"
+    value: 1
+    unit: spaces_per_unit_max_minimum
+    applies_to: {zones: all_residential_allowed, areas: [designated_growth_area]}
+    code_section: "30-A M.R.S. sec. 4364-F (enacted as sec. 4364-D by P.L. 2025 c.374)"
+    source_ids: [me_30a_4364f, me_pl2025_c374, me_pl2025_c733]
+    effective_date: 2027-07-01
+    supersedes: null
+    verification: primary_text
+    notes: "c.733 sec.24 enacted c.374 sec.2: applies to municipalities beginning 7/1/2027. Moot in Portland: Ch.14 sec. 18.1.2 requires no parking."
+  - id: state_residential_in_commercial_zones
+    domain: state
+    description: "Municipality must allow residential units within buildings in commercial zones (not industrial zones); may require ground-floor commercial"
+    value: true
+    unit: boolean
+    applies_to: {zones: [B-1, B-2, B-2b, B-3, B-4, B-5, B-6]}
+    code_section: "30-A M.R.S. sec. 4364-E"
+    source_ids: [me_30a_4364e]
+    effective_date: 2027-07-01
+    supersedes: null
+    verification: primary_text
+    notes: "Portland B zones already permit 2-4 family, multi-family and live/work (Table 6-C)."
+  - id: state_implementation_date_ld2003
+    domain: state
+    description: "Implementation date of the LD 2003 sections for municipalities whose officers enact ordinances without voter approval (Portland)"
+    value: 2024-01-01
+    unit: date
+    applies_to: {zones: all}
+    code_section: "30-A M.R.S. sec. 4364(1-A)(A)"
+    source_ids: [me_30a_4364, me_pl2023_c192]
+    effective_date: 2023-06-16
+    supersedes: "Original LD 2003 date"
+    verification: primary_text
+    notes: "Later amendments carry their own application dates (c.385: 7/1/2026 for Portland; c.733 and c.374: 7/1/2027)."
+  - id: state_str_regulation_allowed
+    domain: state
+    description: "Municipalities may regulate short-term rental units to achieve housing production goals"
+    value: true
+    unit: boolean
+    applies_to: {zones: all}
+    code_section: "30-A M.R.S. sec. 4364-C(2)"
+    source_ids: [me_30a_4364c, me_pl2021_c672]
+    effective_date: 2022-08-08
+    supersedes: null
+    verification: primary_text
+    notes: "effective_date = 90 days after 2022 adjournment (general effective date of P.L. 2021 c.672), not re-checked."
+
+  # ------------------------------------------------------------------ CITY ADU (Ch. 14 sec. 6.6.2(A))
+  - id: city_adu_allowed_lots
+    domain: city_adu
+    description: "ADUs permitted on all lawfully conforming and nonconforming lots with legal residential uses"
+    value: true
+    unit: boolean
+    applies_to: {zones: any_zone_with_legal_residential_use, areas: [mainland, islands]}
+    code_section: "Portland City Code Ch. 14, Sec. 6.6.2(A)(1)"
+    source_ids: [portland_ch14]
+    effective_date: 2024-12-04
+    supersedes: "Pre-2020 conditional-use accessory unit rule (former Sec. 14-88: 30% of GFA, 400 sf min, owner occupancy)"
+    verification: primary_text
+    notes: "ADUs are an accessory use (Sec. 6.6). Not permitted within a cottage court development (Sec. 7.4.2(D)(3))."
+  - id: city_adu_forms
+    domain: city_adu
+    description: "ADUs allowed as new detached accessory structures, building additions, or within existing lawfully conforming or nonconforming structures; may not increase nonconformity of any structure"
+    value: [detached_new, addition, within_existing_structure]
+    unit: list
+    applies_to: {zones: any_zone_with_legal_residential_use}
+    code_section: "Ch. 14, Sec. 6.6.2(A)(2); privacy consideration for converted nonconforming structures Sec. 6.6.2(A)(4)"
+    source_ids: [portland_ch14]
+    effective_date: 2024-12-04
+    supersedes: null
+    verification: primary_text
+    notes: ""
+  - id: city_adu_max_count
+    domain: city_adu
+    description: "Maximum ADUs per qualifying property"
+    value: 2
+    unit: count
+    applies_to: {zones: any_zone_with_legal_residential_use, areas: [mainland, islands]}
+    code_section: "Ch. 14, Sec. 6.6.2(A)(3)"
+    source_ids: [portland_ch14, portland_pi_zoning_faq]
+    effective_date: 2024-12-04
+    supersedes: "1 ADU (pre-Dec 2020)"
+    verification: primary_text
+    notes: "ADUs do not count toward the 4 (mainland) / 3 (island) unit cap in Sec. 6.2.3(B)."
+  - id: city_adu_max_size
+    domain: city_adu
+    description: "Each ADU limited to 2/3 of the gross floor area of the largest principal unit on the lot"
+    value: {ratio_of_largest_principal_unit_gfa: 0.6667}
+    unit: ratio
+    applies_to: {zones: any_zone_with_legal_residential_use}
+    code_section: "Ch. 14, Sec. 6.6.2(A)(5)"
+    source_ids: [portland_ch14]
+    effective_date: 2024-12-04
+    supersedes: null
+    verification: primary_text
+    notes: "No flat square-foot cap. Engine needs principal-unit GFA (assessor data); if unknown, report 'can't tell'."
+  - id: city_adu_detached_aggregate_max
+    domain: city_adu
+    description: "Aggregate floor area of detached ADUs on a lot may not exceed the gross floor area of the principal structure"
+    value: {max_ratio_of_principal_structure_gfa: 1.0}
+    unit: ratio
+    applies_to: {zones: any_zone_with_legal_residential_use}
+    code_section: "Ch. 14, Sec. 6.6.2(A)(5)"
+    source_ids: [portland_ch14]
+    effective_date: 2024-12-04
+    supersedes: null
+    verification: primary_text
+    notes: ""
+  - id: city_adu_coverage_density_exempt
+    domain: city_adu
+    description: "ADUs exempt from maximum lot coverage and minimum lot area per dwelling unit requirements"
+    value: {exempt_from: [max_lot_coverage, min_lot_area_per_dwelling_unit]}
+    unit: rule
+    applies_to: {zones: any_zone_with_legal_residential_use}
+    code_section: "Ch. 14, Sec. 6.6.2(A)(6)"
+    source_ids: [portland_ch14]
+    effective_date: 2024-12-04
+    supersedes: null
+    verification: primary_text
+    notes: >-
+      Engine: do NOT subtract the ADU footprint from remaining lot coverage. Landscaped open space ratio and shoreland
+      non-vegetated limits are NOT listed as exempt and still apply.
+  - id: city_adu_detached_max_height
+    domain: city_adu
+    description: "Detached ADU maximum height"
+    value: {default_ft: 18, above_garage_ft: 25}
+    unit: ft
+    applies_to: {zones: any_zone_with_legal_residential_use}
+    code_section: "Ch. 14, Sec. 6.6.2(A)(7)"
+    source_ids: [portland_ch14]
+    effective_date: 2024-12-04
+    supersedes: null
+    verification: primary_text
+    notes: "Height measured from average grade (pre-development grade on the islands) to mid-point of pitched roof etc. (Sec. 7.2). Attached/interior ADUs follow principal-structure height."
+  - id: city_adu_detached_setbacks
+    domain: city_adu
+    description: "In residential zones, detached ADUs of any size use the side and rear setbacks for detached accessory structures under 250 sf (see city_zone_side_setback_accessory_small_ft / city_zone_rear_setback_accessory_small_ft)"
+    value: use_small_accessory_structure_side_and_rear_setbacks
+    unit: rule
+    applies_to: {zones: [RN-1, RN-2, RN-3, RN-4, RN-5, RN-6, IR-1, IR-2]}
+    code_section: "Ch. 14, Sec. 6.6.2(A)(8)"
+    source_ids: [portland_ch14]
+    effective_date: 2024-12-04
+    supersedes: null
+    verification: primary_text
+    notes: >-
+      'Residential zones' is not defined as a list; we assume RN and IR zones (I-B is 'Island Business'). Front and corner-side
+      setbacks are not modified by this clause; detached ADUs may not be in front of the principal structure anyway.
+  - id: city_adu_no_front_placement
+    domain: city_adu
+    description: "Detached ADUs not permitted between a principal structure and a front lot line"
+    value: true
+    unit: boolean
+    applies_to: {zones: any_zone_with_legal_residential_use}
+    code_section: "Ch. 14, Sec. 6.6.2(A)(9)"
+    source_ids: [portland_ch14]
+    effective_date: 2024-12-04
+    supersedes: null
+    verification: primary_text
+    notes: "Corner lots: the front lot line is the SHORTER street lot line (Sec. 7.2 'Lot line, front'); through lots have two front lot lines. Exact geometry of 'between' is an open question (#6)."
+  - id: city_adu_owner_occupancy
+    domain: city_adu
+    description: "Owner occupancy requirement for ADUs"
+    value: none
+    unit: rule
+    applies_to: {zones: all}
+    code_section: "Ch. 14, Sec. 6.6.2(A) (no such requirement in text); 30-A M.R.S. sec. 4364-B(4)(E)"
+    source_ids: [portland_ch14, me_30a_4364b]
+    effective_date: 2024-12-04
+    supersedes: "Older owner-occupancy rule (pre-ReCode)"
+    verification: primary_text
+    notes: ""
+  - id: city_adu_separation_from_principal
+    domain: city_adu
+    description: "Minimum separation between a detached ADU and the principal building"
+    value: null
+    unit: ft
+    applies_to: {zones: all}
+    code_section: null
+    source_ids: [portland_ch14]
+    effective_date: null
+    supersedes: null
+    verification: unverified
+    notes: >-
+      No zoning separation distance found in Ch. 14 (only townhouse separation 15/30 ft in Sec. 6.4.13 and pools 10 ft).
+      Building/fire code (fire separation distance) likely governs; engine should use planning default. Open question 7.
+  - id: city_adu_street_access
+    domain: city_adu
+    description: "Adding a dwelling unit requires frontage on an accepted street meeting minimum width (20 ft two-way / 10 ft one-way; 16 ft on islands) or street improvement, except: one ADU within an existing single-family dwelling on an unaccepted street is exempt"
+    value: {mainland_min_paved_width_two_way_ft: 20, mainland_min_paved_width_one_way_ft: 10, island_min_width_ft: 16, exception: one_interior_adu_in_existing_single_family}
+    unit: ft
+    applies_to: {zones: all}
+    code_section: "Ch. 14, Sec. 6.4.1(A), (C)(2)"
+    source_ids: [portland_ch14]
+    effective_date: 2024-12-04
+    supersedes: null
+    verification: primary_text
+    notes: "Engine needs accepted-street status (Public Works data). Island width may be reduced/waived by Fire Chief + Public Works."
+  - id: city_adu_permit
+    domain: city_adu
+    description: "Creating an ADU requires a building permit; may require new sewer line; subject to city impact fees"
+    value: building_permit
+    unit: rule
+    applies_to: {zones: all}
+    code_section: "P&I Zoning FAQ (1-10-25); Ch. 14 Art. 15 (impact fees)"
+    source_ids: [portland_pi_zoning_faq, portland_ch14]
+    effective_date: 2025-01-10
+    supersedes: null
+    verification: primary_snippet
+    notes: "FAQ also says sprinklers may be required; see state_adu_sprinklers (state law since 9/24/2025)."
+  - id: city_impact_fees_residential
+    domain: city_adu
+    description: "Parks/recreation and transportation impact fees per new dwelling unit (2018 base; auto-adjusted each Jan 1 by ENR construction cost index) plus wastewater fee by meter size"
+    value:
+      single_or_two_family_per_unit: {parks: 1126, transportation: 2159}
+      three_four_multi_family_per_unit: {parks: 752, transportation: 1023}
+      wastewater_by_meter: {"5/8in": 1886, "3/4in": 2829, "1in": 4715}
+    unit: usd_2018_base
+    applies_to: {zones: all}
+    code_section: "Ch. 14, Sec. 15.4; Tables 15-A, 15-B"
+    source_ids: [portland_ch14]
+    effective_date: 2024-12-04
+    supersedes: null
+    verification: primary_text
+    notes: "Which fee category an ADU falls in, and the current (2026) inflation-adjusted amounts, are not stated. Open question 12. For cost model only."
+
+  # ------------------------------------------------------------------ CITY UNITS / PARKING
+  - id: city_zone_max_units_per_lot
+    domain: city_zone
+    description: "Lots with a single-, two-, three- or four-family dwelling may contain more than one principal use only if total dwelling units on the lot do not exceed 4 (mainland) or 3 (islands), NOT including ADUs"
+    value: {RN-1: 4, RN-2: 4, RN-3: 4, RN-4: 4, B-1: 4, B-2: 4, B-2b: 4, B-3: 4, B-4: 4, B-5: 4, B-6: 4, IR-1: 3, IR-2: 3, I-B: 3}
+    unit: dwelling_units_excluding_adus
+    applies_to: {zones: [RN-1, RN-2, RN-3, RN-4, B-1, B-2, B-2b, B-3, B-4, B-5, B-6, IR-1, IR-2, I-B], areas: [mainland, islands]}
+    code_section: "Ch. 14, Sec. 6.2.3(B)"
+    source_ids: [portland_ch14]
+    effective_date: 2024-12-04
+    supersedes: "Order 85-23/24 (12/18/2023) LD 2003 implementation"
+    verification: primary_text
+    notes: >-
+      Max total incl. ADUs therefore 6 mainland / 5 islands where the base dwelling type is allowed. 'Unless otherwise specifically
+      permitted by this Code': multi-family (5+ units) is a separate use where Table 6-A/6-B/6-C allows it. IR-1/IR-2 allow only
+      single- and two-family dwelling TYPES (Table 6-B), so 3 units requires two buildings. RN-5/RN-6 do not permit 1-4 family
+      dwellings (Table 6-A), so this cap applies there only to existing legal 1-4 family lots (open question 4).
+  - id: city_zone_permitted_dwelling_types
+    domain: city_zone
+    description: "Residential dwelling types by zone (P = permitted, C = conditional)"
+    value:
+      RN-1: {single: P, two: P, three: P, four: P, multi: "C (conversion of existing nonresidential structure only, 6.4.12)"}
+      RN-2: {single: P, two: P, three: P, four: P, multi: P, townhouse: P}
+      RN-3: {single: P, two: P, three: P, four: P, multi: "C (conversion of existing nonresidential structure only, 6.4.12)"}
+      RN-4: {single: P, two: P, three: P, four: P, multi: P, townhouse: P}
+      RN-5: {multi: P}
+      RN-6: {multi: P, townhouse: P}
+      IR-1: {single: P, two: P}
+      IR-2: {single: P, two: P}
+      I-B: {single: P, two: P, three: P, four: P, multi: "C (conversion of existing residential/nonresidential structure only)", live_work: P}
+      B-1: {two: P, three: P, four: P, townhouse: P, multi: P, live_work: P}
+      B-2: {two: P, three: P, four: P, townhouse: P, multi: P, live_work: P}
+      B-2b: {two: P, three: P, four: P, townhouse: P, multi: P, live_work: P}
+      B-3: {two: P, three: P, four: P, townhouse: P, multi: P, live_work: P}
+      B-4: {two: P, three: P, four: P, townhouse: P, multi: P, live_work: P}
+      B-5: {two: P, three: P, four: P, townhouse: P, multi: P, live_work: P}
+      B-6: {two: P, three: P, four: P, townhouse: P, multi: P, live_work: P}
+      TOD-1: {townhouse: P, multi: P, live_work: P}
+      TOD-2: {townhouse: P, multi: P, live_work: P}
+    unit: use_table
+    applies_to: {zones: [RN-1, RN-2, RN-3, RN-4, RN-5, RN-6, IR-1, IR-2, I-B, B-1, B-2, B-2b, B-3, B-4, B-5, B-6, TOD-1, TOD-2]}
+    code_section: "Ch. 14, Tables 6-A, 6-B, 6-C, 6-D; Sec. 6.4.12"
+    source_ids: [portland_ch14]
+    effective_date: 2026-03-16
+    supersedes: null
+    verification: primary_text
+    notes: >-
+      Single-family is NOT a permitted use in B or TOD zones (consistent with the 3/16/2026 council vote, Order 145-25/26).
+      Multi-family = 5+ units in one building. Multi-family 'P' symbols in Tables 6-C/6-D were read from the PDF table rows;
+      the symbol rows extracted on a separate line, so re-check visually. Multi-family conversions need >= 1,500 sf habitable floor area.
+  - id: city_parking_minimum
+    domain: city_zone
+    description: "Off-street vehicle parking is not required for any use (maximums apply)"
+    value: 0
+    unit: spaces_required
+    applies_to: {zones: all}
+    code_section: "Ch. 14, Sec. 18.1.2; Table 18-A (maximums)"
+    source_ids: [portland_ch14]
+    effective_date: 2024-12-04
+    supersedes: "Dec 2023 removal of parking for LD 2003 units; Phase I (2020) ADU parking relief"
+    verification: primary_text
+    notes: "A Transportation Demand Management plan is required for certain development (Sec. 13.6.1); not typical for an ADU."
+
+  # ------------------------------------------------------------------ CITY ZONE DIMENSIONS (Tables 7-A, 7-B, 7-C, 7-D)
+  - id: city_zone_min_lot_area_sqft
+    domain: city_zone
+    description: "Minimum lot area for single- to four-family dwellings (same value for 1, 2, 3 and 4 units). null = no minimum ('--') or use not permitted"
+    value:
+      RN-1: 6500
+      RN-2: 6000
+      RN-3: 5000
+      RN-4: 2000
+      RN-5: null
+      RN-6: null
+      IR-1: {public_water: 40000, no_public_water: 60000, three_four_family: not_permitted}
+      IR-2: {standard: 20000, small_island_lot_peaks: 3000, three_four_family: not_permitted}
+      I-B: {public_water_and_sewer: 5000, no_public_water_and_sewer: 20000}
+      B-1: null
+      B-2: null
+      B-2b: null
+      B-3: null
+      B-4: 10000
+      B-5: null
+      B-6: null
+      TOD-1: null
+      TOD-2: null
+    unit: sqft
+    applies_to: {zones: [RN-1, RN-2, RN-3, RN-4, RN-5, RN-6, IR-1, IR-2, I-B, B-1, B-2, B-2b, B-3, B-4, B-5, B-6, TOD-1, TOD-2]}
+    code_section: "Ch. 14, Tables 7-A, 7-B, 7-C, 7-D; Sec. 7.6.4"
+    source_ids: [portland_ch14, portland_pi_dim_table]
+    effective_date: 2026-03-16
+    supersedes: "R-1..R-7 zones (pre-12/4/2024)"
+    verification: primary_text
+    notes: >-
+      effective_date = passage of Order 145-25/26 that last amended Tables 7-A/7-B (city effective date not confirmed).
+      Unsewered residential lots must also meet the state Minimum Lot Size Law, 12 M.R.S. sec. 4807 et seq., if larger (Sec. 7.6.4(B)).
+      Vacant nonconforming lots in separate ownership are buildable if all other standards are met (Sec. 4.3.1).
+      RN-1 (6,500) and RN-2 (6,000) exceed the 5,000 sf state cap in force for Portland 7/1/2026-6/30/2027: see conflicts.
+  - id: city_zone_lot_area_per_unit_sqft
+    domain: city_zone
+    description: "Minimum lot area per dwelling unit (only for multi-family and townhouse uses; none for 1-4 family)"
+    value:
+      RN-1: {multi_family: null}
+      RN-2: {townhouse: 1500, multi_family: 1200}
+      RN-3: {multi_family: null}
+      RN-4: {townhouse: 1500, multi_family: 725}
+      RN-5: {multi_family: 1200, multi_family_min_lot: 40000}
+      RN-6: {townhouse: 1200, multi_family: 435}
+      I-B: {multi_family_public_water_sewer: 1200, multi_family_no_public_water_sewer: 5000}
+    unit: sqft_per_unit
+    applies_to: {zones: [RN-1, RN-2, RN-3, RN-4, RN-5, RN-6, I-B]}
+    code_section: "Ch. 14, Tables 7-A, 7-B"
+    source_ids: [portland_ch14]
+    effective_date: 2026-03-16
+    supersedes: null
+    verification: primary_text
+    notes: "ADUs are exempt (Sec. 6.6.2(A)(6)). RN-1/RN-3 multi-family cells are blank in Table 7-A (conversion-only use)."
+  - id: city_zone_min_street_frontage_ft
+    domain: city_zone
+    description: "Minimum street frontage"
+    value:
+      RN-1: 40
+      RN-2: {default: 40, townhouse_per_unit: 15}
+      RN-3: 40
+      RN-4: {default: 20, townhouse_per_unit: 15}
+      RN-5: 50
+      RN-6: {default: 20, townhouse_per_unit: 15}
+      IR-1: 100
+      IR-2: {standard: 50, small_island_lot: 30}
+      I-B: 40
+      B-1: 20
+      B-2: null
+      B-2b: null
+      B-3: null
+      B-4: 60
+      B-5: null
+      B-6: null
+      TOD-1: null
+      TOD-2: null
+    unit: ft
+    applies_to: {zones: [RN-1, RN-2, RN-3, RN-4, RN-5, RN-6, IR-1, IR-2, I-B, B-1, B-2, B-2b, B-3, B-4, B-5, B-6, TOD-1, TOD-2]}
+    code_section: "Ch. 14, Tables 7-A to 7-D; Sec. 7.6.7 (island easement access)"
+    source_ids: [portland_ch14]
+    effective_date: 2026-03-16
+    supersedes: null
+    verification: primary_text
+    notes: "IR-1/IR-2 lots may substitute a permanent easement/right-of-way existing as of 7/15/1985 (min 16 ft wide; IR-2 32 ft) for street frontage (Sec. 7.6.7)."
+  - id: city_zone_front_setback_ft
+    domain: city_zone
+    description: "Minimum front setback. 'avg_minus_5' = average of adjacent front yards minus 5 ft (Sec. 7.2 averaging rule)"
+    value:
+      RN-1: {base: 20, alternative: avg_minus_5, text: "20 ft. or the average of adjacent front yards minus 5 ft."}
+      RN-2: {base: 20, alternative: avg_minus_5, text: "20 ft. or the average of adjacent front yards minus 5 ft."}
+      RN-3: {base: 15, alternative: avg_minus_5, text: "15 ft. or the average of adjacent front yards minus 5 ft."}
+      RN-4: {base: 5, alternative: avg_minus_5, text: "5 ft. or the average of adjacent front yards minus 5 ft."}
+      RN-5: {base: 25}
+      RN-6: {base: null, text: "--"}
+      IR-1: {base: 20}
+      IR-2: {base: 20, alternative: avg_of_adjacent, combine: whichever_is_less}
+      I-B: {base: 5, alternative: avg_minus_5, combine: whichever_is_less}
+      B-1: {build_to_zone: "0-5 ft"}
+      B-2: {build_to_zone: "0-10 ft"}
+      B-2b: {build_to_zone: "0-10 ft"}
+      B-3: {build_to_zone: "0-5 ft"}
+      B-4: {build_to_zone: "0-20 ft"}
+      B-5: {build_to_zone: "0-10 ft"}
+      B-6: {build_to_zone: "0-10 ft"}
+      TOD-1: {build_to_zone: "0-10 ft"}
+      TOD-2: {build_to_zone: "0-5 ft"}
+    unit: ft
+    applies_to: {zones: [RN-1, RN-2, RN-3, RN-4, RN-5, RN-6, IR-1, IR-2, I-B, B-1, B-2, B-2b, B-3, B-4, B-5, B-6, TOD-1, TOD-2]}
+    code_section: "Ch. 14, Tables 7-A to 7-D; Sec. 7.2 (Setback, front; averaging); Sec. 7.6.5(C)(1)"
+    source_ids: [portland_ch14, portland_pi_dim_table]
+    effective_date: 2026-03-16
+    supersedes: null
+    verification: conflicting
+    notes: >-
+      Code text for RN-1..RN-4 does not say 'whichever is less'; the P&I table footnote reads simply 'Average of adjacent front yards
+      minus 5''. Engine: treat required front setback = min(base, avg_minus_5) only as a low-confidence assumption (open question 5).
+      Averaging uses two adjacent lots on either side (corner lot: next two adjacent lots). Nonconforming lots of record (6/5/1957)
+      in RN-1..RN-4 under 100 ft deep: front setback need not exceed 20% of lot depth (7.6.5(C)(1)). Through lots in residential
+      zones: one frontage meets front setback, the other rear setback. Detached ADUs cannot be placed in front of the principal structure.
+  - id: city_zone_rear_setback_principal_ft
+    domain: city_zone
+    description: "Minimum rear setback for principal structures and detached accessory structures with footprint >= 250 sf"
+    value: {RN-1: 25, RN-2: 20, RN-3: 20, RN-4: 10, RN-5: 25, RN-6: 5, IR-1: 30, IR-2: {standard: 25, small_island_lot: 15}, I-B: 10, B-1: {default: 0, abutting_residential_zone: 10}, B-2: {default: 0, abutting_residential_zone: 10}, B-2b: {default: 0, abutting_residential_zone: 10}, B-3: null, B-4: {default: 0, abutting_residential_zone: 20}, B-5: null, B-6: null, TOD-1: {default: 0, abutting_residential_zone: 20}, TOD-2: {default: 0, abutting_residential_zone: 20}}
+    unit: ft
+    applies_to: {zones: [RN-1, RN-2, RN-3, RN-4, RN-5, RN-6, IR-1, IR-2, I-B, B-1, B-2, B-2b, B-3, B-4, B-5, B-6, TOD-1, TOD-2]}
+    code_section: "Ch. 14, Tables 7-A to 7-D"
+    source_ids: [portland_ch14, portland_pi_dim_table]
+    effective_date: 2026-03-16
+    supersedes: null
+    verification: primary_text
+    notes: "Table 7-A says '>=250 SF footprint' for this row and '<=250 SF' for the small-accessory row (250 is in both); Table 7-B says '>250' and '<250'. Treat exactly 250 sf as small (open question 5)."
+  - id: city_zone_rear_setback_accessory_small_ft
+    domain: city_zone
+    description: "Minimum rear setback for detached accessory structures with footprint up to 250 sf (also used by detached ADUs of ANY size in residential zones per Sec. 6.6.2(A)(8))"
+    value: {RN-1: 5, RN-2: 5, RN-3: 5, RN-4: 5, RN-5: 5, RN-6: 5, IR-1: 5, IR-2: {standard: 5, small_island_lot: 3}, I-B: 5}
+    unit: ft
+    applies_to: {zones: [RN-1, RN-2, RN-3, RN-4, RN-5, RN-6, IR-1, IR-2, I-B]}
+    code_section: "Ch. 14, Tables 7-A, 7-B"
+    source_ids: [portland_ch14, portland_pi_dim_table]
+    effective_date: 2026-03-16
+    supersedes: null
+    verification: primary_text
+    notes: ""
+  - id: city_zone_side_setback_principal_ft
+    domain: city_zone
+    description: "Minimum interior side setback for principal structures and detached accessory structures >= 250 sf, with reduction options"
+    value:
+      RN-1: {each: 8}
+      RN-2: {each: 8, may_reduce_one_to: 5, min_cumulative: 16}
+      RN-3: {each: 7, may_reduce_one_to: 4, min_cumulative: 14}
+      RN-4: {each: 5, may_reduce_one_to: 0, min_cumulative: 10}
+      RN-5: {each: 16}
+      RN-6: {each: 5, may_reduce_one_to: 0, min_cumulative: 10}
+      IR-1: {each: 20}
+      IR-2: {each: 12, small_island_lot_each: 8, small_island_lot_may_reduce_one_to: 6, small_island_lot_min_cumulative: 16}
+      I-B: {each: 10}
+      B-1: {default: 0, abutting_residential_zone: 5}
+      B-2: {default: 0, abutting_residential_zone: 5}
+      B-2b: {default: 0, abutting_residential_zone: 5}
+      B-3: null
+      B-4: {default: 0, abutting_residential_zone: 10}
+      B-5: null
+      B-6: null
+      TOD-1: {default: 0, abutting_residential_zone: 10}
+      TOD-2: {default: 0, abutting_residential_zone: 10}
+    unit: ft
+    applies_to: {zones: [RN-1, RN-2, RN-3, RN-4, RN-5, RN-6, IR-1, IR-2, I-B, B-1, B-2, B-2b, B-3, B-4, B-5, B-6, TOD-1, TOD-2]}
+    code_section: "Ch. 14, Tables 7-A to 7-D; Sec. 7.6.5(C)(2) (nonconforming lots of record)"
+    source_ids: [portland_ch14, portland_pi_dim_table]
+    effective_date: 2026-03-16
+    supersedes: null
+    verification: primary_text
+    notes: >-
+      Table 7-B labels the IR principal side-setback row '(<250 SF footprint)', apparently a typo for '>250' (open question 5).
+      Nonconforming lots existing 6/5/1957 may reduce side setbacks to give a 24 ft buildable width (RN-1/RN-2 not below 5 ft;
+      RN-3 one side to 0 with 5 ft maintenance easement).
+  - id: city_zone_side_setback_accessory_small_ft
+    domain: city_zone
+    description: "Minimum interior side setback for detached accessory structures up to 250 sf footprint (used by detached ADUs of any size in residential zones)"
+    value: {RN-1: 5, RN-2: 5, RN-3: 3, RN-4: 3, RN-5: 5, RN-6: 3, IR-1: 5, IR-2: {standard: 5, small_island_lot: 3}, I-B: 5}
+    unit: ft
+    applies_to: {zones: [RN-1, RN-2, RN-3, RN-4, RN-5, RN-6, IR-1, IR-2, I-B]}
+    code_section: "Ch. 14, Tables 7-A, 7-B; Sec. 6.6.2(A)(8)"
+    source_ids: [portland_ch14, portland_pi_dim_table]
+    effective_date: 2026-03-16
+    supersedes: null
+    verification: primary_text
+    notes: ""
+  - id: city_zone_corner_side_setback_ft
+    domain: city_zone
+    description: "Minimum corner side setback (along the longer street lot line of a corner lot)"
+    value:
+      RN-1: {base: 15, alt: depth_of_adjacent_front_yard_abutting_corner_side, combine: whichever_is_less}
+      RN-2: {base: 10, alt: depth_of_adjacent_front_yard_abutting_corner_side, combine: whichever_is_less}
+      RN-3: {base: 10, alt: depth_of_adjacent_front_yard_abutting_corner_side, combine: whichever_is_less}
+      RN-4: null
+      RN-5: 25
+      RN-6: null
+      IR-1: 20
+      IR-2: {standard: 12, small_island_lot: 8}
+      I-B: 10
+    unit: ft
+    applies_to: {zones: [RN-1, RN-2, RN-3, RN-4, RN-5, RN-6, IR-1, IR-2, I-B]}
+    code_section: "Ch. 14, Tables 7-A, 7-B; Sec. 7.2 (Lot line, corner side; Setback, corner side); Sec. 7.5.1 (corner clearance)"
+    source_ids: [portland_ch14, portland_pi_dim_table]
+    effective_date: 2026-03-16
+    supersedes: null
+    verification: primary_text
+    notes: >-
+      Corner lot: front lot line = SHORTER street line; corner side = longer street line; the corner-side setback runs from the front
+      setback to the rear lot line. '--' (null) in RN-4/RN-6 means no corner-side setback listed. Corner clearance triangle
+      (25 ft from corner along curblines, nothing over 3.5 ft) affects fences/structures, not usually an ADU.
+  - id: city_zone_max_height_principal_ft
+    domain: city_zone
+    description: "Maximum structure height for principal structures (unless City Height Map or Fort Sumner Park overlay governs)"
+    value:
+      RN-1: 35
+      RN-2: 35
+      RN-3: 35
+      RN-4: {default: 35, three_plus_units: 45, within_15ft_of_rear_line_abutting_RN-1_RN-2_RN-3: 35}
+      RN-5: 55
+      RN-6: {default: 65, within_15ft_of_RN-1_RN-2_RN-3_RN-4_OS-R_OS-P: 45}
+      IR-1: 35
+      IR-2: {default: 35, little_diamond_island: 27}
+      I-B: 35
+      B-1: {default: 55, within_20ft_of_RN-1_RN-2_RN-3_OS-R_OS-P: 35, washington_ave_north_of_gould_st: 45}
+      B-2: {default: 75, within_15ft_of_RN-1_to_RN-4_OS-R_OS-P: 50, note: "or as shown on City Height Map"}
+      B-2b: {default: 75, within_15ft_of_RN-1_to_RN-4_OS-R_OS-P: 50, note: "or as shown on City Height Map"}
+      B-3: height_map
+      B-4: 65
+      B-5: {default: 75, note: "or as shown on City Height Map"}
+      B-6: height_map
+      TOD-1: {min: 35, max: 85, within_30ft_of_RN-1_to_RN-4: 50}
+      TOD-2: {min: 35, max: 125, within_30ft_of_RN-1_to_RN-4: 50}
+    unit: ft
+    applies_to: {zones: [RN-1, RN-2, RN-3, RN-4, RN-5, RN-6, IR-1, IR-2, I-B, B-1, B-2, B-2b, B-3, B-4, B-5, B-6, TOD-1, TOD-2]}
+    code_section: "Ch. 14, Tables 7-A to 7-D; Sec. 7.2 (Height); Sec. 7.6.1"
+    source_ids: [portland_ch14, portland_pi_dim_table]
+    effective_date: 2026-03-16
+    supersedes: "Pre-ReCode 45 ft limits in some R zones"
+    verification: primary_text
+    notes: "B-2/B-2b column text in Table 7-C is shared ('B-2/B-2b'). Height measured from average grade; islands from pre-development grade (10/1/2000)."
+  - id: city_zone_max_height_accessory_ft
+    domain: city_zone
+    description: "Maximum height of detached accessory structures (detached ADUs: 18 ft, or 25 ft above a garage per Sec. 6.6.2(A)(7))"
+    value: {RN-1: 18, RN-2: 18, RN-3: 18, RN-4: 18, RN-5: 18, RN-6: 18, IR-1: 18, IR-2: 18, I-B: 18}
+    unit: ft
+    applies_to: {zones: [RN-1, RN-2, RN-3, RN-4, RN-5, RN-6, IR-1, IR-2, I-B]}
+    code_section: "Ch. 14, Tables 7-A, 7-B; Sec. 6.6.2(A)(7)"
+    source_ids: [portland_ch14]
+    effective_date: 2026-03-16
+    supersedes: null
+    verification: primary_text
+    notes: ""
+  - id: city_zone_max_lot_coverage_pct
+    domain: city_zone
+    description: "Maximum lot coverage for residential uses (building footprints incl. accessory buildings). ADUs are exempt (Sec. 6.6.2(A)(6))"
+    value: {RN-1: 60, RN-2: 60, RN-3: 60, RN-4: 60, RN-5: 60, RN-6: 100, IR-1: 20, IR-2: {standard: 40, small_island_lot: 60}, I-B: 60, B-1: null, B-2: null, B-2b: null, B-3: null, B-4: null, B-5: null, B-6: null, TOD-1: null, TOD-2: null}
+    unit: percent
+    applies_to: {zones: [RN-1, RN-2, RN-3, RN-4, RN-5, RN-6, IR-1, IR-2, I-B, B-1, B-2, B-2b, B-3, B-4, B-5, B-6, TOD-1, TOD-2]}
+    code_section: "Ch. 14, Tables 7-A, 7-B, 7-C, 7-D; Sec. 7.2 (Lot coverage)"
+    source_ids: [portland_ch14, portland_pi_dim_table]
+    effective_date: 2026-03-16
+    supersedes: null
+    verification: primary_text
+    notes: "Nonresidential-use coverage differs (RN-1 35%, RN-2/3/5 50%, RN-4 60%). No coverage max listed for B/TOD zones."
+  - id: city_zone_min_landscaped_open_space_pct
+    domain: city_zone
+    description: "Minimum landscaped open space ratio for residential uses (green roofs/engineered surfaces do not count, except RN-4 and B-2 may count green roofs)"
+    value: {RN-1: 30, RN-2: 30, RN-3: 30, RN-4: 20, RN-5: 30, RN-6: null, IR-1: 70, IR-2: {standard: 50, small_island_lot: 30}, I-B: 20, B-1: null, B-2: 10, B-2b: null, B-3: null, B-4: 20, B-5: null, B-6: null, TOD-1: 10, TOD-2: null}
+    unit: percent
+    applies_to: {zones: [RN-1, RN-2, RN-3, RN-4, RN-5, RN-6, IR-1, IR-2, I-B, B-1, B-2, B-2b, B-3, B-4, B-5, B-6, TOD-1, TOD-2]}
+    code_section: "Ch. 14, Tables 7-A to 7-D; Sec. 7.2; Sec. 7.6.3"
+    source_ids: [portland_ch14]
+    effective_date: 2026-03-16
+    supersedes: null
+    verification: primary_text
+    notes: "NOT listed as an ADU exemption: a detached ADU, driveway or patio can make a lot fail this test. Important constraint on small RN-4/IR lots."
+  - id: city_zone_max_building_length_ft
+    domain: city_zone
+    description: "Maximum building length along street (multi-family and nonresidential uses)"
+    value: {RN-4: 70, RN-5: 180}
+    unit: ft
+    applies_to: {zones: [RN-4, RN-5]}
+    code_section: "Ch. 14, Table 7-A"
+    source_ids: [portland_ch14]
+    effective_date: 2026-03-16
+    supersedes: null
+    verification: primary_text
+    notes: "Not relevant to 1-4 family/ADU projects."
+  - id: city_zone_max_garage_opening
+    domain: city_zone
+    description: "Maximum width of garage opening on front facade: 9 ft or 30% of front facade, whichever is greater, never more than 20 ft"
+    value: {RN-4: {min_allowance_ft: 9, pct_of_facade: 30, cap_ft: 20}, RN-6: {min_allowance_ft: 9, pct_of_facade: 30, cap_ft: 20}}
+    unit: ft
+    applies_to: {zones: [RN-4, RN-6]}
+    code_section: "Ch. 14, Table 7-A"
+    source_ids: [portland_ch14]
+    effective_date: 2026-03-16
+    supersedes: null
+    verification: primary_text
+    notes: "Relevant to garage-ADU designs facing the street."
+  - id: city_zone_setback_encroachments
+    domain: city_zone
+    description: "Permitted encroachments into setbacks: unenclosed one-story porch (<=50 sf in side/rear, <=250 sf in front, max 6 ft projection), eaves/bays/balconies <=2 ft, HVAC equipment in side/rear setbacks"
+    value: {porch_side_rear_max_sqft: 50, porch_front_max_sqft: 250, porch_max_projection_ft: 6, architectural_feature_max_ft: 2}
+    unit: mixed
+    applies_to: {zones: all}
+    code_section: "Ch. 14, Sec. 7.6.5(A)"
+    source_ids: [portland_ch14]
+    effective_date: 2024-12-04
+    supersedes: null
+    verification: primary_text
+    notes: ""
+  - id: city_zone_accessory_use_limits
+    domain: city_zone
+    description: "General accessory-use caps: within a building max 25% of principal building floor area; outside buildings max 25% of unbuilt lot area, 'unless otherwise provided in 6.6.2'"
+    value: {within_building_pct_of_floor_area: 25, outside_building_pct_of_unbuilt_lot: 25}
+    unit: percent
+    applies_to: {zones: all}
+    code_section: "Ch. 14, Sec. 6.6.1(B), (C)"
+    source_ids: [portland_ch14]
+    effective_date: 2024-12-04
+    supersedes: null
+    verification: primary_text
+    notes: "ADU size is governed by 6.6.2(A)(5) (2/3 rule), which overrides these caps. Whether a detached ADU counts toward the 25% unbuilt-lot cap is unclear (open question 6)."
+  - id: city_zone_cottage_court_no_adu
+    domain: city_zone
+    description: "ADUs not permitted within a cottage court residential development (RN-1, RN-2, RN-3, IR-2)"
+    value: false
+    unit: adu_allowed
+    applies_to: {zones: [RN-1, RN-2, RN-3, IR-2]}
+    code_section: "Ch. 14, Sec. 7.4.2(D)(3)"
+    source_ids: [portland_ch14]
+    effective_date: 2024-12-04
+    supersedes: null
+    verification: primary_text
+    notes: ""
+
+  # ------------------------------------------------------------------ SHORELAND
+  - id: shoreland_extent
+    domain: shoreland
+    description: "Shoreland Overlay applies within 250 ft of normal high-water line of a river, 250 ft of upland edge of coastal wetland (incl. all tidal areas) or freshwater wetland, 75 ft of a stream; includes a Resource Protection subdistrict"
+    value: {river_ft: 250, coastal_wetland_ft: 250, freshwater_wetland_ft: 250, stream_ft: 75}
+    unit: ft
+    applies_to: {overlays: [shoreland], zones: all}
+    code_section: "Ch. 14, Sec. 11.2; Sec. 5.2.2(B) (measured distance controls over map)"
+    source_ids: [portland_ch14]
+    effective_date: 2024-12-04
+    supersedes: null
+    verification: primary_text
+    notes: "Resource Protection subdistrict (11.2(D)): 100-yr floodplains (incl. tidal), 2+ acres of 20%+ slopes, etc., excluding currently developed areas."
+  - id: shoreland_structure_setback_ft
+    domain: shoreland
+    description: "Setback of principal and accessory structures from normal high-water line of river/stream/tributary or upland edge of wetland"
+    value: {default: 75, B-3: 25, B-5: 25, I-L_on_peninsula: 25, I-M_on_peninsula: 25, I-B: 0, WCZ: 0, WPDZ: 0, EWPZ: 0}
+    unit: ft
+    applies_to: {overlays: [shoreland], zones: all}
+    code_section: "Ch. 14, Sec. 11.4.1(A)"
+    source_ids: [portland_ch14]
+    effective_date: 2024-12-04
+    supersedes: null
+    verification: primary_text
+    notes: "Measured from top of coastal bluff mapped 'highly unstable'/'unstable' by Maine Geological Survey. Applies to detached ADUs and additions."
+  - id: shoreland_nonvegetated_max_pct
+    domain: shoreland
+    description: "Non-vegetated surfaces (structures, driveways, parking, cleared areas) max share of the portion of lot inside the Shoreland Overlay"
+    value: {default: 20, exempt_zones: [EWPZ, WCZ, WPDZ, B-3, B-5, B-6, I-B, I-L_on_peninsula, I-M_on_peninsula]}
+    unit: percent
+    applies_to: {overlays: [shoreland]}
+    code_section: "Ch. 14, Sec. 11.4.1(C)"
+    source_ids: [portland_ch14]
+    effective_date: 2024-12-04
+    supersedes: null
+    verification: primary_text
+    notes: "ADU lot-coverage exemption (6.6.2(A)(6)) does NOT exempt from this shoreland limit. Natural ledge on lots existing 3/24/1990 not counted."
+  - id: shoreland_finished_floor
+    domain: shoreland
+    description: "Lowest floor (incl. basement) at least 1 ft above the 100-year flood elevation / flood of record"
+    value: 1
+    unit: ft_above_100yr_flood
+    applies_to: {overlays: [shoreland]}
+    code_section: "Ch. 14, Sec. 11.4.1(B)"
+    source_ids: [portland_ch14]
+    effective_date: 2024-12-04
+    supersedes: null
+    verification: primary_text
+    notes: "Article 12 requires 2 ft above BFE in mapped flood zones (stricter)."
+  - id: shoreland_nonconforming_expansion
+    domain: shoreland
+    description: "Expansion of any part of a structure within 25 ft of normal high-water line/wetland edge prohibited; nonconforming structures < 75 ft: combined footprint max 1,000 sf or +30% of 1/1/1989 footprint, height max 20 ft or existing"
+    value: {no_expansion_within_ft: 25, under_75ft_max_footprint_sqft: 1000, under_75ft_max_growth_pct: 30, under_75ft_max_height_ft: 20}
+    unit: mixed
+    applies_to: {overlays: [shoreland]}
+    code_section: "Ch. 14, Sec. 11.6.2; 38 M.R.S. sec. 439-A(4)"
+    source_ids: [portland_ch14, me_38_439a]
+    effective_date: 2024-12-04
+    supersedes: null
+    verification: primary_text
+    notes: ""
+  - id: shoreland_no_holding_tank
+    domain: shoreland
+    description: "Holding tank not allowed for a first-time residential use in the Shoreland Overlay; septic clearing not within 75 ft of water/wetland"
+    value: true
+    unit: boolean
+    applies_to: {overlays: [shoreland], areas: [islands]}
+    code_section: "Ch. 14, Sec. 11.4.12"
+    source_ids: [portland_ch14]
+    effective_date: 2024-12-04
+    supersedes: null
+    verification: primary_text
+    notes: ""
+  - id: shoreland_per_unit_lot_area_frontage
+    domain: shoreland
+    description: "Minimum lot area and shore frontage PER DWELLING UNIT in shoreland areas (DEP Ch. 1000 baseline: tidal 30,000 sf + 150 ft; non-tidal 40,000 sf + 200 ft)"
+    value: null
+    unit: sqft_and_ft_per_unit
+    applies_to: {overlays: [shoreland]}
+    code_section: "06-096 C.M.R. ch. 1000 sec. 15 (not retrieved); no equivalent found in Portland Ch. 14 Art. 11"
+    source_ids: [dep_ch1000, portland_ch14, notes_2026_snippets]
+    effective_date: null
+    supersedes: null
+    verification: conflicting
+    notes: >-
+      Portland's Article 11 (read in full) has no per-dwelling-unit lot area or shore frontage standard. DEP Ch. 1000 sec. 15 figures
+      are from search snippets only (www.maine.gov blocked). Whether Ch. 1000 per-unit minimums apply directly in Portland (via its
+      DEP-approved ordinance) is open question 10. Engine: flag 'shoreland - may need extra lot area per unit; confirm with city'.
+
+  # ------------------------------------------------------------------ FLOOD
+  - id: flood_permit_required
+    domain: flood
+    description: "Flood Hazard Development Permit required before any construction/development in a Special Flood Hazard Area"
+    value: true
+    unit: boolean
+    applies_to: {overlays: [flood]}
+    code_section: "Ch. 14, Sec. 12.4"
+    source_ids: [portland_ch14]
+    effective_date: 2024-05-06
+    supersedes: null
+    verification: primary_text
+    notes: "Article 12 last amended 5/6/2024 (Order 181-23/24), readopted with ReCode 11/4/2024."
+  - id: flood_residential_elevation
+    domain: flood
+    description: "New or substantially improved residential structures: lowest floor (incl. basement) at least 2 ft above base flood elevation in Zones AE/AH/A (AO: 2 ft above depth number, or 3 ft if none)"
+    value: {freeboard_ft: 2}
+    unit: ft_above_bfe
+    applies_to: {overlays: [flood]}
+    code_section: "Ch. 14, Sec. 12.4.5(H)"
+    source_ids: [portland_ch14]
+    effective_date: 2024-05-06
+    supersedes: null
+    verification: primary_text
+    notes: ""
+  - id: flood_ve_coastal_ae
+    domain: flood
+    description: "Zones VE and Coastal AE: new construction landward of mean high tide; elevated on posts/columns with lowest horizontal member 2 ft above BFE; no structural fill; area below lowest floor only parking/access/storage; V-Zone certificate"
+    value: {landward_of_mean_high_tide: true, structural_fill_allowed: false, freeboard_ft: 2}
+    unit: mixed
+    applies_to: {overlays: [flood]}
+    code_section: "Ch. 14, Sec. 12.4.5(R); Sec. 12.4 (V-Zone Certificate)"
+    source_ids: [portland_ch14]
+    effective_date: 2024-05-06
+    supersedes: null
+    verification: primary_text
+    notes: "Engine: in VE, treat detached ADU as 'possible but costly' (pile foundation); flag high cost/low confidence."
+  - id: flood_cfroz_adu_critical
+    domain: flood
+    description: "In the Coastal Flood Resilience Overlay (CFROZ), ADUs are 'critical uses': design flood elevation at least 1 ft above the sea-level-rise base flood elevation (SLR-BFE)"
+    value: {adu_use_class: critical, slr_dfe_ft_above_slr_bfe: 1}
+    unit: ft
+    applies_to: {overlays: [coastal_flood_resilience_overlay]}
+    code_section: "Ch. 14, Sec. 8.1.4(C)(1), 8.1.5 (SLR-DFE)"
+    source_ids: [portland_ch14]
+    effective_date: 2024-12-04
+    supersedes: null
+    verification: primary_text
+    notes: "Lots in SFHA with BFE >= 13 ft are exempt from CFROZ (8.1.2). SLR-BFE values are mapped (not in this file)."
+
+  # ------------------------------------------------------------------ HISTORIC
+  - id: historic_approval_required
+    domain: historic
+    description: "Historic preservation approval required before new construction, additions, exterior alterations, site alterations or relocation within a designated landmark/historic district/historic landscape district; condition precedent to permits"
+    value: true
+    unit: boolean
+    applies_to: {overlays: [historic]}
+    code_section: "Ch. 14, Sec. 16.5.1"
+    source_ids: [portland_ch14]
+    effective_date: 2024-12-04
+    supersedes: "Former Ch. 14 Art. IX / LUC Art. 17 historic provisions"
+    verification: primary_text
+    notes: "Exempt: interior work of any kind (16.5.1(M)); exterior changes not readily visible at pedestrian height from any public way or public open space (16.5.1(D)). So an interior ADU or hidden rear ADU may need no HP review."
+  - id: historic_review_level
+    domain: historic
+    description: "Review classification for new construction and additions: administrative if <= 500 sf, Historic Preservation Board if > 500 sf; dormers: admin if <= 40% of roof area"
+    value: {new_construction_admin_max_sqft: 500, dormer_admin_max_roof_pct: 40}
+    unit: sqft
+    applies_to: {overlays: [historic]}
+    code_section: "Ch. 14, Sec. 16.5.2; Table 16-A"
+    source_ids: [portland_ch14]
+    effective_date: 2024-12-04
+    supersedes: null
+    verification: primary_text
+    notes: "Planning Authority may bump an administrative review up to the Board (16.5.2(B))."
+  - id: historic_districts_list
+    domain: historic
+    description: "List of locally designated historic districts/landmarks"
+    value: null
+    unit: list
+    applies_to: {overlays: [historic]}
+    code_section: "Ch. 14 Art. 16 (designations made by Council order; list not in code text)"
+    source_ids: [notes_2026_snippets]
+    effective_date: null
+    supersedes: null
+    verification: unverified
+    notes: "Secondary: about 12 local districts incl. Munjoy Hill (designated 4/12/2021). Use the city's historic GIS layer (data workstream) rather than a list."
+
+  # ------------------------------------------------------------------ ISLANDS
+  - id: island_zones
+    domain: island
+    description: "Island zones in the current code"
+    value: [IR-1, IR-2, I-B]
+    unit: list
+    applies_to: {areas: [islands]}
+    code_section: "Ch. 14, Table 5-A; Table 5-C"
+    source_ids: [portland_ch14]
+    effective_date: 2024-12-04
+    supersedes: "IR-3 (pre-ReCode; not in current Table 5-A)"
+    verification: primary_text
+    notes: "Earlier notes mentioned IR-3 (Diamond Cove); it does not appear in the 2026 code. If the zoning layer still has IR-3, treat as data error/contract zone (open question 11)."
+  - id: island_max_units_per_lot
+    domain: island
+    description: "Max dwelling units per lot on the islands, excluding ADUs"
+    value: 3
+    unit: dwelling_units_excluding_adus
+    applies_to: {zones: [IR-1, IR-2, I-B], areas: [islands]}
+    code_section: "Ch. 14, Sec. 6.2.3(B)"
+    source_ids: [portland_ch14]
+    effective_date: 2024-12-04
+    supersedes: null
+    verification: primary_text
+    notes: "Plus up to 2 ADUs (6.6.2(A)(3)). IR-1/IR-2 allow only single- and two-family buildings."
+  - id: island_small_lots
+    domain: island
+    description: "Small island lots: existing IR-2 lots on Peaks Island under 20,000 sf (as of the code's effective date) use reduced standards (3,000 sf lot, 30 ft frontage, 15 ft rear, 8 ft side, 60% coverage, 30% open space)"
+    value: {zone: IR-2, island: Peaks, min_lot_sqft: 3000}
+    unit: sqft
+    applies_to: {zones: [IR-2], areas: [peaks_island]}
+    code_section: "Ch. 14, Sec. 7.6.4(A); Table 7-B"
+    source_ids: [portland_ch14]
+    effective_date: 2024-12-04
+    supersedes: null
+    verification: primary_text
+    notes: ""
+  - id: island_unsewered_lot_size
+    domain: island
+    description: "Lots in unsewered residential districts must meet the state Minimum Lot Size Law (12 M.R.S. sec. 4807 et seq.) or the zone minimum, whichever is larger"
+    value: larger_of_state_or_zone
+    unit: rule
+    applies_to: {zones: [IR-1, IR-2, I-B], areas: [islands]}
+    code_section: "Ch. 14, Sec. 7.6.4(B)"
+    source_ids: [portland_ch14]
+    effective_date: 2024-12-04
+    supersedes: null
+    verification: primary_text
+    notes: "State law value (20,000 sf per single-family unit under 12 M.R.S. sec. 4807-A) not re-read here."
+  - id: island_height_grade
+    domain: island
+    description: "On the islands, height is measured from pre-development grade (elevations existing 10/1/2000); IR-2 on Little Diamond Island max 27 ft"
+    value: {measure_from: pre_development_grade_2000-10-01, little_diamond_max_ft: 27}
+    unit: ft
+    applies_to: {zones: [IR-1, IR-2, I-B], areas: [islands]}
+    code_section: "Ch. 14, Sec. 7.2 (Height; Grade, pre-development); Table 7-B"
+    source_ids: [portland_ch14]
+    effective_date: 2024-12-04
+    supersedes: null
+    verification: primary_text
+    notes: ""
+
+  # ------------------------------------------------------------------ SHORT-TERM RENTALS (Ch. 6 Art. VI)
+  - id: str_definition
+    domain: str
+    description: "Short-term rental = letting a rental unit for less than 30 days; long-term rental = 30 days or more"
+    value: {str_max_nights: 29, long_term_min_days: 30}
+    unit: days
+    applies_to: {zones: all}
+    code_section: "Portland City Code Ch. 6, Art. VI, Sec. 6-150.1"
+    source_ids: [portland_ch6_str_order]
+    effective_date: 2025-09-01
+    supersedes: null
+    verification: primary_text
+    notes: "Earlier notes cited 'Art. X'; the order amends Article VI (Residential Rental Unit Registration Requirements)."
+  - id: str_adu_counts_noo
+    domain: str
+    description: "ADUs are not owner-occupied units for STR purposes; an ADU STR counts as non-owner-occupied"
+    value: non_owner_occupied
+    unit: rule
+    applies_to: {zones: all}
+    code_section: "Ch. 6, Sec. 6-150.1 ('Owner-Occupied'); Sec. 6-153(b)"
+    source_ids: [portland_ch6_str_order]
+    effective_date: 2025-09-01
+    supersedes: null
+    verification: primary_text
+    notes: ""
+  - id: str_noo_mainland_cap
+    domain: str
+    description: "Cap on non-owner-occupied mainland STR units: 1.5% of registered long-term rental units in the prior year (set each Sept 1); units registered as of 12/31/2025 grandfathered"
+    value: {pct_of_registered_ltr_units: 1.5, cap_2026_units: 293}
+    unit: percent
+    applies_to: {areas: [mainland]}
+    code_section: "Ch. 6, Sec. 6-153(b); Sec. 6-154 (first-come; waitlist)"
+    source_ids: [portland_ch6_str_order, notes_2026_snippets]
+    effective_date: 2026-01-01
+    supersedes: "Flat 400-unit cap (through 2025)"
+    verification: primary_text
+    notes: "1.5% formula is primary text; the 2026 number (293) is from the city STR web page via search snippet only (portlandmaine.gov blocked) - secondary."
+  - id: str_new_adu_cap_exemption
+    domain: str
+    description: "Mainland ADUs registered as NOO STRs are excluded from the 1.5% cap if they were constructed and received a certificate of occupancy within 5 years before the registration date"
+    value: {exempt_years_after_co: 5}
+    unit: years
+    applies_to: {areas: [mainland]}
+    code_section: "Ch. 6, Sec. 6-153(b)"
+    source_ids: [portland_ch6_str_order]
+    effective_date: 2025-09-01
+    supersedes: null
+    verification: primary_text
+    notes: "Still subject to registration, fees, building limits (6-153(g)) and the single-family rule (6-153(f)). Whether a single-family house + detached ADU is a 'multi-unit' building: open question 14."
+  - id: str_single_family_rule
+    domain: str
+    description: "No STR may be registered in a single-family home unless owner-occupied, tenant-occupied (with owner permission), or on Peaks Island or an outer island"
+    value: owner_or_tenant_occupied_only_on_mainland
+    unit: rule
+    applies_to: {areas: [mainland]}
+    code_section: "Ch. 6, Sec. 6-153(f)"
+    source_ids: [portland_ch6_str_order]
+    effective_date: 2025-09-01
+    supersedes: null
+    verification: primary_text
+    notes: "'Single Family Home' = detached residential dwelling or one condo unit containing one dwelling unit."
+  - id: str_building_limits
+    domain: str
+    description: "Max STR units per mainland multi-unit building, by total units (owner-occupied building / non-owner-occupied building / overall total)"
+    value:
+      "2": {owner_occupied: 1, non_owner_occupied: 1, total: 1}
+      "3": {owner_occupied: 2, non_owner_occupied: 2, total: 1}
+      "4": {owner_occupied: 3, non_owner_occupied: 2, total: 2}
+      "5": {owner_occupied: 4, non_owner_occupied: 2, total: 2}
+      "6-9": {owner_occupied: 5, non_owner_occupied: 4, total: 3}
+      "10+": {owner_occupied: 5, non_owner_occupied: 5, total: 5}
+    unit: str_units
+    applies_to: {areas: [mainland]}
+    code_section: "Ch. 6, Sec. 6-153(g)"
+    source_ids: [portland_ch6_str_order]
+    effective_date: 2025-09-01
+    supersedes: null
+    verification: conflicting
+    notes: >-
+      Table columns read 'Owner Occupied | Non-Owner Occupied | Total' but redline formatting was lost, so which column is current
+      vs deleted is uncertain. Tenant- and owner-occupied units count toward limits. Owners may register up to 5 owner-occupied
+      units (rooms) within their primary residence (6-153(h)). Open question 15.
+  - id: str_peaks_island
+    domain: str
+    description: "Peaks Island: max 40 non-owner-occupied STRs per year (from 2026); no cap on seasonal or owner-occupied; only one STR per single-family home or multi-unit property; no STRs in buildings with 3+ units"
+    value: {noo_cap: 40, max_per_property: 1, prohibited_if_building_units_gte: 3}
+    unit: mixed
+    applies_to: {areas: [peaks_island]}
+    code_section: "Ch. 6, Sec. 6-153(c)"
+    source_ids: [portland_ch6_str_order]
+    effective_date: 2026-01-01
+    supersedes: null
+    verification: primary_text
+    notes: "Outer islands (Great Diamond, Cushing, Little Diamond, House, Cliff) have no stated cap."
+  - id: str_registrant_limit
+    domain: str
+    description: "An individual or entity may register at most 5 STR units citywide per year"
+    value: 5
+    unit: count
+    applies_to: {zones: all}
+    code_section: "Ch. 6, Sec. 6-153(e)"
+    source_ids: [portland_ch6_str_order]
+    effective_date: 2025-09-01
+    supersedes: null
+    verification: primary_text
+    notes: ""
+  - id: str_occupancy_limit
+    domain: str
+    description: "STR overnight guests limited to 2 per bedroom plus 2"
+    value: {per_bedroom: 2, plus: 2}
+    unit: guests
+    applies_to: {zones: all}
+    code_section: "Ch. 6, Sec. 6-153(a)"
+    source_ids: [portland_ch6_str_order]
+    effective_date: 2025-09-01
+    supersedes: null
+    verification: primary_text
+    notes: ""
+  - id: str_tenant_occupied_moratorium
+    domain: str
+    description: "No new tenant-occupied STR units from 1/1/2026 (existing registrations may renew)"
+    value: true
+    unit: boolean
+    applies_to: {zones: all}
+    code_section: "Ch. 6, Sec. 6-153(d)"
+    source_ids: [portland_ch6_str_order]
+    effective_date: 2026-01-01
+    supersedes: null
+    verification: primary_text
+    notes: ""
+  - id: str_registration_fees
+    domain: str
+    description: "Annual STR registration fees, cumulative per owner (owner/tenant-occupied, seasonal and island units counted first)"
+    value:
+      owner_tenant_seasonal_island: [100, 250, 500, 1000, 2000]
+      non_owner_occupied_mainland: [200, 500, 1000, 2000, 4000]
+    unit: usd_per_unit_by_ordinal
+    applies_to: {zones: all}
+    code_section: "Ch. 6, Sec. 6-152(c)"
+    source_ids: [portland_ch6_str_order, portland_str_form_2022]
+    effective_date: 2025-09-01
+    supersedes: null
+    verification: primary_text
+    notes: "Fee chart carries a 'Rev. 11-8-2022' header inside the 2024 order; confirm current schedule (open question 16). Renewal due by January 1 or right to renew is forfeited (6-154)."
+
+  # ------------------------------------------------------------------ RENT CONTROL (Ch. 6 Art. XII)
+  - id: rent_exempt_categories
+    domain: rent
+    description: "Units exempt from rent-increase limits (but still must register): units in an owner-occupied building of 2, 3 or 4 dwelling units; ADUs; units with publicly controlled or subsidized rent (e.g., Section 8, GA); housing authority units; hospital/religious/extended care; institutional dorms"
+    value: [owner_occupied_2_to_4_unit_building, accessory_dwelling_unit, publicly_subsidized_rent, housing_authority, institutional]
+    unit: list
+    applies_to: {zones: all}
+    code_section: "Portland City Code Ch. 6, Art. XII, Sec. 6-231"
+    source_ids: [portland_rent_control_faq, portland_ch14]
+    effective_date: 2020-12-03
+    supersedes: null
+    verification: primary_snippet
+    notes: >-
+      From the city's official FAQ (v.2025.10.24) citing Sec. 6-231; ordinance text itself not retrieved. Ch. 14 Sec. 17.4.5 (primary)
+      confirms the Rent Stabilization Ordinance is Ch. 6, Articles XII and XIII. Whether a tenant-based Housing Choice Voucher unit
+      counts as 'publicly subsidized' is open question 17. effective_date approximates the Nov 3, 2020 referendum taking effect.
+  - id: rent_allowable_increase
+    domain: rent
+    description: "Allowable Increase Percentage (AIP) for covered units, published each Sept 1 for the next calendar year (70% of Greater Boston CPI-U per secondary sources)"
+    value: {"2022": 4.3, "2023": 7.0, "2024": 2.0, "2025": 2.5, "2026": 2.2, "2027": 2.6}
+    unit: percent
+    applies_to: {zones: all}
+    code_section: "Ch. 6, Sec. 6-234"
+    source_ids: [portland_rent_control_faq, notes_2026_snippets]
+    effective_date: 2022-12-08
+    supersedes: "Original 2020 formula"
+    verification: primary_snippet
+    notes: "2022-2026 from city FAQ; 2027 = 2.6% from city page/news via search snippet only (secondary). The 70%-of-CPI formula wording not read in code."
+  - id: rent_increase_rules
+    domain: rent
+    description: "Covered units: one increase per 12 months; total increase never more than 10%; new tenancy +5% of Base Rent only if prior tenant left voluntarily; unused increases bank without expiry; 90-day written notice; Base Rent = June 2020 rent or first tenant's rent for units that did not exist"
+    value: {max_increase_pct: 10, new_tenancy_pct_of_base: 5, notice_days: 90, increases_per_12_months: 1}
+    unit: mixed
+    applies_to: {zones: all}
+    code_section: "Ch. 6, Secs. 6-233, 6-234"
+    source_ids: [portland_rent_control_faq]
+    effective_date: 2022-12-08
+    supersedes: null
+    verification: primary_snippet
+    notes: "New construction is NOT listed as exempt: a new non-ADU unit's Base Rent is the first tenant's rent, then capped. ADUs and owner-occupied 2-4 unit buildings are exempt."
+  - id: rent_tenant_protections
+    domain: rent
+    description: "Apply citywide: no application fees; security deposit max 1 month; 90-day termination notice (7 days for cause; 60-89 days with 1 month's rent; 30-59 days with 2 months' rent); Rental Housing Rights document; no source-of-income discrimination"
+    value: {security_deposit_max_months: 1, termination_notice_days: 90, application_fee_allowed: false}
+    unit: mixed
+    applies_to: {zones: all}
+    code_section: "Ch. 6, Secs. 6-222, 6-223.1, 6-223.2, 6-236, 6-238, 6-239"
+    source_ids: [portland_rent_control_faq]
+    effective_date: 2022-12-08
+    supersedes: null
+    verification: primary_snippet
+    notes: "Whether these apply to units exempt from rent-increase limits (ADUs, owner-occupied 2-4) is open question 18."
+  - id: rent_registration
+    domain: rent
+    description: "Rental units must be registered within 14 days of being rented; late fee $50/unit after 14 days, $200/unit after 45 days; licenses expire Dec 31, renewals open Nov 1"
+    value: {register_within_days: 14, late_fee_14d_usd: 50, late_fee_45d_usd: 200}
+    unit: mixed
+    applies_to: {zones: all}
+    code_section: "Ch. 6, Sec. 6-152"
+    source_ids: [portland_rent_control_faq]
+    effective_date: 2025-10-24
+    supersedes: null
+    verification: primary_snippet
+    notes: "Annual per-unit registration fee amount not confirmed (older reporting: $35/unit)."
+
+conflicts:
+  - id: conf_min_lot_size_rn1_rn2
+    rule_ids: [city_zone_min_lot_area_sqft, state_lot_size_density_caps]
+    description: >-
+      Portland RN-1 (6,500 sf) and RN-2 (6,000 sf) minimum lot areas exceed the 5,000 sf cap that P.L. 2025 c.385 sec.9
+      (30-A sec. 4364-A(2-A)(A),(B)) imposes on lots served by public water and sewer, both inside and outside growth areas,
+      for council-adopted ordinances from 7/1/2026. The 8/24/2026 code still shows 6,500/6,000. From 7/1/2027 (c.733 version)
+      the cap is 5,000 sf only in designated growth areas and 10,000 sf elsewhere, so RN-1/RN-2 would comply outside growth areas.
+    resolution: >-
+      Unresolved. Likely effect: state law preempts for lots on public water+sewer during 7/1/2026-6/30/2027 (and in growth areas
+      after). Engine: when the lot is 5,000-6,499 sf in RN-1/RN-2 on public water+sewer, report 'may be allowed under state law;
+      confirm with city' at low confidence. Ask city (open questions 1-3).
+  - id: conf_front_setback_averaging
+    rule_ids: [city_zone_front_setback_ft]
+    description: "Code text '20 ft. or the average of adjacent front yards minus 5 ft.' has no 'whichever is less'; P&I handout shows only the averaging rule; IR-2/I-B text says 'whichever is less'."
+    resolution: "Use min(base, avg-5) as a low-confidence assumption; confirm (open question 5)."
+  - id: conf_shoreland_per_unit
+    rule_ids: [shoreland_per_unit_lot_area_frontage]
+    description: "DEP Ch. 1000 sec. 15 per-dwelling-unit lot area/shore frontage (snippet) vs. Portland Art. 11, which contains no per-unit standard."
+    resolution: "Unresolved; DEP rule could not be retrieved (www.maine.gov 403). Flag shoreland lots for manual review."
+  - id: conf_ld2173_deadline
+    rule_ids: [state_min_units_per_lot, state_lot_size_density_caps, state_adu_required]
+    description: "MOCA/news say LD 2173 moved the compliance deadline to 7/1/2027 for all municipalities; earlier notes read the enacted text as 7/1/2026 for Portland."
+    resolution: >-
+      Resolved from chaptered text: c.733 sec.25 keeps c.385 applying to council-ordinance municipalities (Portland) from 7/1/2026;
+      c.733 sec.26 makes c.733's own changes (and c.374/LD 427 parking, c.288 child care) apply from 7/1/2027. Both statements are
+      partly right. MOCA's guidance itself was not readable (www.maine.gov 403).
+  - id: conf_str_article_number
+    rule_ids: [str_definition]
+    description: "Earlier notes placed STR rules in Ch. 6 Art. X."
+    resolution: "Primary order shows Ch. 6 Art. VI, Secs. 6-150 to 6-155. Resolved."
+  - id: conf_str_building_table
+    rule_ids: [str_building_limits]
+    description: "Redline formatting lost in the STR order; the per-building STR limit table may mix current and deleted columns."
+    resolution: "Unresolved; ask city or obtain the clean codified Ch. 6 (open question 15)."
+  - id: conf_adu_sprinklers
+    rule_ids: [state_adu_sprinklers, city_adu_permit]
+    description: "City FAQ (Jan 2025) says ADUs may require sprinklers; 25 M.R.S. sec. 2463-B (from 9/24/2025) says not required unless the structure has more than 2 units."
+    resolution: "State law governs after 9/24/2025; FAQ predates it."
+  - id: conf_detached_adu_height
+    rule_ids: [city_adu_detached_max_height]
+    description: "Secondary sources disagreed (18/25 ft vs 'no taller than principal')."
+    resolution: "Primary Sec. 6.6.2(A)(7): 18 ft, or 25 ft above a garage. Resolved."
+  - id: conf_island_ir3
+    rule_ids: [island_zones]
+    description: "Earlier notes and third-party maps reference IR-3; the 2026 code lists only IR-1, IR-2, I-B."
+    resolution: "Check the zoning GIS layer's zone codes (open question 11)."
+  - id: conf_rent_new_construction
+    rule_ids: [rent_increase_rules]
+    description: "Some secondary sources say post-2020 buildings are exempt from rent control."
+    resolution: "City FAQ lists no new-construction exemption and sets Base Rent for new units at the first tenant's rent. Treat new non-ADU units in non-owner-occupied buildings as covered (primary_snippet)."
+
+open_questions:
+  - id: oq_1
+    rule_ids: [city_zone_min_lot_area_sqft, state_lot_size_density_caps]
+    to: "Portland Permitting & Inspections (zoning@portlandmaine.gov)"
+    question: "Since 7/1/2026, does the city apply the 5,000 sf maximum minimum-lot-size cap of 30-A sec. 4364-A(2-A) (as enacted by P.L. 2025 c.385) to RN-1 (6,500 sf) and RN-2 (6,000 sf) lots on public water and sewer? Is a code amendment pending?"
+  - id: oq_2
+    rule_ids: [state_lot_size_density_caps, state_min_units_per_lot]
+    to: "MOCA Housing Opportunity Program"
+    question: "For a council-ordinance city, which version of sec. 4364-A(2-A) governs between 7/1/2026 and 6/30/2027: the c.385 text or the c.733 replacement? Does c.733 sec.26 delay all c.733 changes to 7/1/2027?"
+  - id: oq_3
+    rule_ids: [state_lot_size_density_caps, state_parking_max_minimum_growth_area]
+    to: "Portland Planning / MOCA"
+    question: "Which parts of Portland are a 'designated growth area' in a comprehensive plan for purposes of 30-A secs. 4364-A and 4364-F (Portland's Plan 2030, adopted 6/5/2017)? Are the islands growth areas?"
+  - id: oq_4
+    rule_ids: [city_zone_max_units_per_lot, city_zone_permitted_dwelling_types]
+    to: "Portland Permitting & Inspections"
+    question: "In RN-5/RN-6 and B zones (where single-family is not a permitted use), can an existing legal single-family or 2-4 family lot add dwelling units or ADUs, and does the Sec. 6.2.3(B) 4-unit cap apply?"
+  - id: oq_5
+    rule_ids: [city_zone_front_setback_ft, city_zone_rear_setback_principal_ft, city_zone_side_setback_principal_ft]
+    to: "Portland Permitting & Inspections"
+    question: "Table 7-A front setback for RN-1..RN-4: is it the lesser of the base number and the average of adjacent front yards minus 5 ft? Is an accessory structure of exactly 250 sf 'small'? Is the Table 7-B IR side-setback label '(<250 SF footprint)' for principal structures a typo?"
+  - id: oq_6
+    rule_ids: [city_adu_no_front_placement, city_zone_accessory_use_limits]
+    to: "Portland Permitting & Inspections"
+    question: "How is 'between a principal structure and a front lot line' drawn (corner lots, through lots, irregular lots)? Does a detached ADU count toward the Sec. 6.6.1(C) 25%-of-unbuilt-lot-area accessory limit?"
+  - id: oq_7
+    rule_ids: [city_adu_separation_from_principal]
+    to: "Portland Permitting & Inspections (building/fire)"
+    question: "Is there a minimum distance between a detached ADU and the main house or other buildings (zoning or building/fire code)?"
+  - id: oq_8
+    rule_ids: [state_adu_flood_exemption_option]
+    to: "Portland Planning"
+    question: "Has or will the city adopt the optional exemption of special flood hazard areas / coastal sand dunes from the ADU and 3-4 unit mandates (30-A secs. 4364-A(1-B)(B), 4364-B(8)(D))?"
+  - id: oq_9
+    rule_ids: [state_adu_min_size]
+    to: "MOCA / Technical Building Codes and Standards Board"
+    question: "Has the Technical Building Codes and Standards Board adopted an ADU minimum size other than 190 sf (a 160 sf figure was reported)?"
+  - id: oq_10
+    rule_ids: [shoreland_per_unit_lot_area_frontage]
+    to: "Portland Permitting & Inspections; Maine DEP Shoreland Zoning"
+    question: "Do DEP Ch. 1000 per-dwelling-unit lot area and shore frontage minimums (e.g., 30,000 sf / 150 ft tidal) apply to adding an ADU or second unit on a residential lot in Portland's Shoreland Overlay, given Article 11 has no per-unit standard?"
+  - id: oq_11
+    rule_ids: [island_zones]
+    to: "Portland GIS / Planning"
+    question: "Does the official zoning layer still contain IR-3 or other legacy codes (e.g., contract zones on Great Diamond Island)? Which standards apply there?"
+  - id: oq_12
+    rule_ids: [city_impact_fees_residential]
+    to: "Portland Permitting & Inspections"
+    question: "Which impact fee category applies to an ADU (single/two-family or 3+/multi), what are the 2026 inflation-adjusted amounts, and what wastewater meter size is typical for an ADU?"
+  - id: oq_13
+    rule_ids: [city_adu_allowed_lots]
+    to: "Portland Permitting & Inspections"
+    question: "Chapter 14 uses 'accessory dwelling unit' but Article 3 has no definition found. Which definition applies (30-A sec. 4301(1-C))? Can a lot with an ADU and 4 principal units be a condominium?"
+  - id: oq_14
+    rule_ids: [str_new_adu_cap_exemption, str_single_family_rule]
+    to: "Portland Permitting & Inspections (STR registration)"
+    question: "For an owner-occupied single-family house with a new detached ADU, can the ADU be registered as a non-owner-occupied STR under the 5-year cap exclusion, or does the single-family rule (6-153(f)) block it? Does the building-limit table apply per building or per lot?"
+  - id: oq_15
+    rule_ids: [str_building_limits]
+    to: "Portland City Clerk / P&I"
+    question: "Please provide the clean codified text of Ch. 6 Sec. 6-153(g) (per-building STR limits) as in effect for 2026."
+  - id: oq_16
+    rule_ids: [str_registration_fees, rent_registration]
+    to: "Portland Permitting & Inspections"
+    question: "What are the current (2026/2027) STR and long-term rental registration fees per unit?"
+  - id: oq_17
+    rule_ids: [rent_exempt_categories]
+    to: "Portland Housing Safety Office / Rent Board"
+    question: "Is a unit rented to a tenant with a tenant-based Housing Choice Voucher 'publicly subsidized' and therefore exempt from rent-increase limits (Sec. 6-231)?"
+  - id: oq_18
+    rule_ids: [rent_tenant_protections, rent_exempt_categories]
+    to: "Portland Housing Safety Office"
+    question: "Do the 90-day notice, deposit cap and other Art. XII tenant protections apply to ADUs and owner-occupied 2-4 unit buildings that are exempt from rent-increase limits? Does the owner-occupied exemption count an ADU toward the 2-4 unit building size?"

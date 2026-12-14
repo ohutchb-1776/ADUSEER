@@ -25,3 +25,13 @@ Notes for other workstreams:
 - **Extra output keys.** Outputs carry keys beyond CONTRACT.md: ranges, `ten_year`, `annual_noi`, `annual_debt_service`, `project_cost`, `notes`. The web app may ignore them.
 - **Ledge input.** Expects SSURGO depth to bedrock in inches (`brockdepmin` is in cm, so convert by ÷ 2.54). Tiers: <40 in high, 40–72 moderate, ≥72 low, null unknown.
 - **Rules research request.** Please confirm the city ADU sprinkler and sewer triggers and the impact-fee amounts. They are currently estimates in `config/cost_assumptions.yaml` (`sprinkler_system`, `impact_and_connection_fees`).
+
+## 2026-12-14 — Rules research workstream
+### Blocked hosts (rules research)
+- `www.maine.gov` — HTTP 403 from origin CloudFront ("Request blocked") for DEP Ch. 1000 and MOCA guidance PDFs (not a proxy denial). DEP Ch. 1000 and MOCA guidance unread.
+- `www.portlandmaine.gov` — TLS verify failure: server sends leaf cert only (missing "Network Solutions RSA OV SSL CA 3" intermediate); `crt.netsolssl.com` (AIA fetch) is proxy-blocked (403). City docs were taken from `content.civicplus.com` instead.
+- `crt.netsolssl.com`, `www.law.cornell.edu` — proxy 403 (policy).
+### Notes for other workstreams
+- **Engine:** rules file `rules/portland-maine-adu-rules.yaml` (94 rules). Per-zone mappings in `city_zone_*` rules; some values are nested mappings (e.g., `{base: 20, alternative: avg_minus_5}`, island `{standard, small_island_lot}`), so do not assume scalars. Detached ADUs use the small-accessory side/rear setbacks (`city_zone_*_accessory_small_ft`) and are EXEMPT from lot coverage (`city_adu_coverage_density_exempt`) but NOT from landscaped open space or shoreland 20% non-vegetated. Max ADU size needs principal-unit GFA (2/3 rule). Corner lot: front lot line = shorter street line.
+- **Data sources:** zoning layer codes expected: RN-1..RN-6, IR-1, IR-2, I-B, B-1, B-2, B-2b, B-3..B-6, TOD-1, TOD-2 (+ industrial/open space/waterfront). IR-3 no longer exists in code; flag if present. Needed layers: Shoreland Overlay, Coastal Flood Resilience Overlay, FEMA SFHA (VE/AE), historic districts, accepted streets, public sewer/water (islands), Peaks small island lots.
+- **Spec:** ADU-to-building separation = null (no zoning rule found) → planning default. RN-5/RN-6 and B/TOD zones do not permit new 1–4 family buildings.

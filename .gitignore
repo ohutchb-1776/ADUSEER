@@ -7,3 +7,7 @@ data/raw/**/*.laz
 data/processed/
 *.pyc
 .env
+# Raw data is re-downloadable (see data/sources.yaml); keep it out of git
+data/raw/
+# Large primary-source PDFs (>20 MB); URLs recorded in rules YAML sources
+docs/research/primary/portland/portland_land_use_code_eff_2026-08-24.pdf
