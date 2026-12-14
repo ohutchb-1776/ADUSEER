@@ -5,7 +5,12 @@ import { getStore } from "@/lib/report-requests/store";
 
 const MAX_BODY_BYTES = 4_000;
 
-/** POST /api/report-requests  { lot_id, address, email, phone?, timeline? } */
+/**
+ * POST /api/report-requests
+ *   { kind?: "report_request" | "builder_match", lot_id, address, email, phone?, timeline? }
+ *   { kind: "builder_signup", name, company, builder_type?, email, phone? }
+ * A missing kind means "report_request" (v1 clients).
+ */
 export async function POST(req: NextRequest) {
   const text = await req.text();
   if (text.length > MAX_BODY_BYTES) {
@@ -22,7 +27,8 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {};
     for (const issue of parsed.error.issues) {
-      const key = String(issue.path[0] ?? "form");
+      // Unknown kind -> a form-level error rather than a field error.
+      const key = issue.path[0] === "kind" ? "form" : String(issue.path[0] ?? "form");
       fieldErrors[key] ??= issue.message;
     }
     return NextResponse.json({ error: "Some fields need attention.", fieldErrors }, { status: 400 });

@@ -55,7 +55,7 @@ export function Citations({ citations, label = "code sections" }: { citations: C
   );
 }
 
-function Caveats({ caveats, label }: { caveats: string[]; label: ConfidenceLabel }) {
+export function Caveats({ caveats, label }: { caveats: string[]; label: ConfidenceLabel }) {
   if (label !== "low" && caveats.length === 0) return null;
   return (
     <div className={`caution ${label}`}>
@@ -73,7 +73,7 @@ function Caveats({ caveats, label }: { caveats: string[]; label: ConfidenceLabel
   );
 }
 
-function AnswerRow({
+export function AnswerRow({
   id,
   question,
   summary,

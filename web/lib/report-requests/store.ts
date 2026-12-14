@@ -1,5 +1,5 @@
 /**
- * Where "Get the full report" requests are saved.
+ * Where report requests, builder-match requests and builder signups are saved (field `kind`).
  *
  * Today: one JSON object per line in data/report-requests.jsonl (gitignored).
  * To move to a database, write another ReportRequestStore and return it from getStore().
