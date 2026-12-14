@@ -1,0 +1,34 @@
+# Planning assumptions used by the rules engine (spec §4.4, §6.2). These are NOT code rules.
+# They are used only where the spec names them, are labelled "planning assumption, not a code rule"
+# in every report that uses them, and are cited with verification: unverified (confidence 0.25).
+# Owner: pipeline + engine workstream. Edit freely; no code changes needed.
+
+- id: planning_min_building_separation_ft
+  value: 10
+  unit: ft
+  used_when: "rule city_adu_separation_from_principal is null"
+  rationale: >-
+    No zoning separation found (rules oq_7). 10 ft = two 5 ft fire separation distances to an imaginary
+    line between buildings on the same lot (IRC R302.1 style), below which walls need fire-rated
+    construction. A planning default only; ask Permitting & Inspections.
+
+- id: planning_min_adu_width_ft
+  value: 12
+  unit: ft
+  used_when: "always (minimum usable width filter, spec §6.2 step 7)"
+  rationale: "Narrowest common modular / tiny-house ADU width. Parts of the buildable area narrower than this are dropped."
+
+- id: planning_reference_adu_sqft
+  value: 600
+  unit: sqft
+  used_when: "cost model input: the ADU size costed is min(max_adu_footprint_sqft, this)"
+  rationale: "A typical one-bedroom detached ADU (spec FR-D1, open question 12)."
+
+- id: planning_access_max_crane_reach_ft
+  value: 60
+  unit: ft
+  used_when: "access check (spec FR-D4): buildable area within this distance of a front lot line counts as crane-reachable"
+  rationale: >-
+    Rough horizontal reach of a truck-mounted crane setting a modular box from the street. The truck-path width
+    threshold comes from config/cost_assumptions.yaml (modular_min_side_clearance_ft). Not checked: overhead
+    wires, trees, street width.
