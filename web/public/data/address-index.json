@@ -1,20 +1,62 @@
 [
-  {
-    "address": "FIXTURE 1 Example St",
-    "lot_id": "fixture-001",
-    "lon": -70.290302,
-    "lat": 43.674595
-  },
-  {
-    "address": "FIXTURE 2 Sample Ave",
-    "lot_id": "fixture-002",
-    "lon": -70.261908,
-    "lat": 43.685131
-  },
-  {
-    "address": "FIXTURE 3 Placeholder Ln",
-    "lot_id": "fixture-003",
-    "lon": -70.270312,
-    "lat": 43.655554
-  }
+ {
+  "address": "13 Elizabeth St",
+  "lot_id": "087-Z024001",
+  "lon": -70.198105,
+  "lat": 43.65919
+ },
+ {
+  "address": "1563 Westbrook St",
+  "lot_id": "256-B005001",
+  "lon": -70.323689,
+  "lat": 43.661845
+ },
+ {
+  "address": "16 Levia St",
+  "lot_id": "263-D001001",
+  "lon": -70.32024,
+  "lat": 43.671668
+ },
+ {
+  "address": "16 Ponce St",
+  "lot_id": "017-G040001",
+  "lon": -70.249836,
+  "lat": 43.663676
+ },
+ {
+  "address": "29 Bowdoin St",
+  "lot_id": "069-C012001",
+  "lon": -70.273638,
+  "lat": 43.646991
+ },
+ {
+  "address": "3 Helene St",
+  "lot_id": "433-D001001",
+  "lon": -70.252899,
+  "lat": 43.688441
+ },
+ {
+  "address": "37 Berkshire Rd",
+  "lot_id": "425-G009001",
+  "lon": -70.261599,
+  "lat": 43.68619
+ },
+ {
+  "address": "46 Birchvale Dr",
+  "lot_id": "272-O006001",
+  "lon": -70.318389,
+  "lat": 43.681664
+ },
+ {
+  "address": "46 Carriage Ln",
+  "lot_id": "342-A031001",
+  "lon": -70.295181,
+  "lat": 43.69221
+ },
+ {
+  "address": "83 Columbia Rd",
+  "lot_id": "181-F004001",
+  "lon": -70.300177,
+  "lat": 43.671425
+ }
 ]

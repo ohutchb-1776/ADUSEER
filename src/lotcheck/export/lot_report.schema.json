@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lotcheck.local/schemas/lot_report.schema.json",
+  "title": "Lot Check Portland lot report (CONTRACT.md 'Lot report JSON')",
+  "description": "Derived from CONTRACT.md. Extra keys are allowed everywhere (the engine and cost model add explanatory fields); the keys listed here are required. Geometry is GeoJSON in EPSG:4326.",
+  "type": "object",
+  "required": ["lot_id", "address", "lot", "zone", "overlays", "existing_buildings", "answers", "warnings", "disclaimer", "generated_at", "data_versions"],
+  "properties": {
+    "lot_id": {"type": "string", "minLength": 1},
+    "address": {"type": ["string", "null"]},
+    "lot": {
+      "type": "object",
+      "required": ["geometry", "area_sqft", "frontage_ft", "is_corner"],
+      "properties": {
+        "geometry": {"$ref": "#/$defs/polygonal"},
+        "area_sqft": {"type": "number", "minimum": 0},
+        "frontage_ft": {"type": "number", "minimum": 0},
+        "is_corner": {"type": "boolean"}
+      }
+    },
+    "zone": {
+      "type": "object",
+      "required": ["code", "name", "citation"],
+      "properties": {
+        "code": {"type": ["string", "null"]},
+        "name": {"type": "string"},
+        "citation": {"$ref": "#/$defs/citation"}
+      }
+    },
+    "overlays": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "name", "effect", "citation"],
+        "properties": {
+          "type": {"enum": ["shoreland", "resource_protection", "historic", "flood", "island"]},
+          "name": {"type": "string"},
+          "effect": {"type": "string"},
+          "citation": {"$ref": "#/$defs/citation"}
+        }
+      }
+    },
+    "existing_buildings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["geometry", "footprint_sqft"],
+        "properties": {"geometry": {"$ref": "#/$defs/polygonal"}, "footprint_sqft": {"type": "number", "minimum": 0}}
+      }
+    },
+    "answers": {
+      "type": "object",
+      "required": ["can_i", "where", "cost", "earnings"],
+      "properties": {
+        "can_i": {
+          "allOf": [{"$ref": "#/$defs/answer"}],
+          "required": ["summary", "adu_allowed", "max_adus", "max_total_units", "confidence", "confidence_label", "citations", "caveats"],
+          "properties": {
+            "adu_allowed": {"type": ["boolean", "null"]},
+            "max_adus": {"type": ["integer", "null"], "minimum": 0},
+            "max_total_units": {"type": ["integer", "null"], "minimum": 0}
+          }
+        },
+        "where": {
+          "allOf": [{"$ref": "#/$defs/answer"}],
+          "required": ["summary", "buildable_area", "buildable_area_sqft", "max_adu_footprint_sqft", "setbacks_ft", "max_lot_coverage_pct", "max_height_ft", "max_adu_size_sqft", "confidence", "confidence_label", "citations", "caveats"],
+          "properties": {
+            "buildable_area": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/polygonal"}]},
+            "buildable_area_sqft": {"type": "number", "minimum": 0},
+            "max_adu_footprint_sqft": {"type": ["number", "null"], "minimum": 0},
+            "setbacks_ft": {
+              "type": "object",
+              "required": ["front", "side", "rear"],
+              "properties": {"front": {"type": ["number", "null"]}, "side": {"type": ["number", "null"]}, "rear": {"type": ["number", "null"]}}
+            },
+            "max_lot_coverage_pct": {"type": ["number", "null"]},
+            "max_height_ft": {"type": ["number", "null"]},
+            "max_adu_size_sqft": {"type": ["number", "null"]}
+          }
+        },
+        "cost": {
+          "allOf": [{"$ref": "#/$defs/answer"}],
+          "required": ["summary", "low", "likely", "high", "build_type", "ledge", "access", "line_items", "confidence", "confidence_label", "citations", "caveats"],
+          "properties": {
+            "low": {"type": "number"}, "likely": {"type": "number"}, "high": {"type": "number"},
+            "build_type": {"enum": ["site_built", "modular"]},
+            "ledge": {
+              "type": "object",
+              "required": ["risk", "depth_to_bedrock_in", "source"],
+              "properties": {"risk": {"enum": ["low", "moderate", "high", "unknown"]}, "depth_to_bedrock_in": {"type": ["number", "null"]}, "source": {"type": "string"}}
+            },
+            "access": {
+              "type": "object",
+              "required": ["crane_ok", "note"],
+              "properties": {"crane_ok": {"type": ["boolean", "null"]}, "note": {"type": "string"}}
+            },
+            "line_items": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["name", "low", "likely", "high", "assumption_ids"],
+                "properties": {
+                  "name": {"type": "string"}, "low": {"type": "number"}, "likely": {"type": "number"}, "high": {"type": "number"},
+                  "assumption_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+                }
+              }
+            }
+          }
+        },
+        "earnings": {
+          "type": "object",
+          "required": ["summary", "scenarios", "confidence", "confidence_label", "caveats"],
+          "properties": {
+            "summary": {"type": "string"},
+            "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+            "confidence_label": {"enum": ["high", "medium", "low"]},
+            "caveats": {"type": "array", "items": {"type": "string"}},
+            "scenarios": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "required": ["id", "label", "monthly_income", "annual_net_cash_flow", "payback_years", "rules_notes", "citations"],
+                "properties": {
+                  "id": {"enum": ["long_term", "mid_term", "voucher", "owner_swap"]},
+                  "label": {"type": "string"},
+                  "monthly_income": {"type": "number"},
+                  "annual_net_cash_flow": {"type": "number"},
+                  "payback_years": {"type": ["number", "null"]},
+                  "rules_notes": {"type": "array", "items": {"type": "string"}},
+                  "citations": {"type": "array", "items": {"$ref": "#/$defs/citation"}}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "warnings": {"type": "array", "items": {"type": "string"}},
+    "disclaimer": {"const": "Estimate only. Verify with the City of Portland Permitting & Inspections office before building."},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "data_versions": {"type": "object", "additionalProperties": {"type": "string"}}
+  },
+  "$defs": {
+    "citation": {
+      "type": "object",
+      "required": ["rule_id", "code_section", "source_url", "verification"],
+      "properties": {
+        "rule_id": {"type": "string"}, "code_section": {"type": ["string", "null"]},
+        "source_url": {"type": ["string", "null"]}, "verification": {"type": "string"}
+      }
+    },
+    "answer": {
+      "type": "object",
+      "properties": {
+        "summary": {"type": "string", "minLength": 1},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "confidence_label": {"enum": ["high", "medium", "low"]},
+        "citations": {"type": "array", "items": {"$ref": "#/$defs/citation"}},
+        "caveats": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "polygonal": {
+      "type": "object",
+      "required": ["type", "coordinates"],
+      "properties": {"type": {"enum": ["Polygon", "MultiPolygon"]}, "coordinates": {"type": "array"}}
+    }
+  }
+}
