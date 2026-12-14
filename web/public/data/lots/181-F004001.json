@@ -1426,11 +1426,13 @@
     "Rent growth may be limited by Portland rent control where it applies; see the rules notes.",
     "Income taxes, depreciation and appreciation are not modelled."
    ]
-  }
+  },
+  "best_use": null,
+  "permit_readiness": null
  },
  "warnings": [],
  "disclaimer": "Estimate only. Verify with the City of Portland Permitting & Inspections office before building.",
- "generated_at": "2026-12-14T19:32:22+00:00",
+ "generated_at": "2026-12-14T19:38:54+00:00",
  "data_versions": {
   "portland_address_points": "2026-12-14",
   "portland_assessor_2023": "2026-12-14",

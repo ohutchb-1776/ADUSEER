@@ -10,11 +10,14 @@ dependencies = [
     "shapely>=2.0",
     "pyproj>=3.6",
     "jsonschema>=4.20",
+    "matplotlib>=3.8",
+    "numpy>=1.26",
 ]
 
 [dependency-groups]
 dev = [
     "pytest>=8.0",
+    "pypdf>=4.0",
 ]
 
 [build-system]

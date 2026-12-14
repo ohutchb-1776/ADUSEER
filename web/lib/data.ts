@@ -37,15 +37,45 @@ export async function loadLotReport(lotId: string): Promise<LotLoad> {
 }
 
 // The address index can be large; cache it in memory and reload when the file changes.
-let cache: { mtimeMs: number; entries: AddressIndexEntry[] } | null = null;
+const cache = new Map<string, { mtimeMs: number; entries: AddressIndexEntry[] }>();
 
-export async function loadAddressIndex(): Promise<AddressIndexEntry[]> {
-  const file = path.join(DATA_DIR, "address-index.json");
-  const { mtimeMs } = await stat(file);
-  if (cache && cache.mtimeMs === mtimeMs) return cache.entries;
+async function readIndex(name: string, optional: boolean): Promise<AddressIndexEntry[]> {
+  const file = path.join(DATA_DIR, name);
+  let mtimeMs: number;
+  try {
+    ({ mtimeMs } = await stat(file));
+  } catch (e) {
+    if (optional) return [];
+    throw e;
+  }
+  const hit = cache.get(file);
+  if (hit && hit.mtimeMs === mtimeMs) return hit.entries;
   const entries = AddressIndexSchema.parse(JSON.parse(await readFile(file, "utf8")));
-  cache = { mtimeMs, entries };
+  cache.set(file, { mtimeMs, entries });
   return entries;
+}
+
+/**
+ * address-index.json is the engine's file. The three sample lots live in
+ * fixture-address-index.json (written by `npm run fixtures`) and are added unless HIDE_FIXTURES=1.
+ */
+export async function loadAddressIndex(): Promise<AddressIndexEntry[]> {
+  const real = await readIndex("address-index.json", false);
+  if (process.env.HIDE_FIXTURES === "1") return real;
+  const fixtures = await readIndex("fixture-address-index.json", true);
+  const seen = new Set(real.map((e) => e.lot_id));
+  return [...real, ...fixtures.filter((e) => !seen.has(e.lot_id))];
+}
+
+/** Whether a public/data file exists (used for optional site plan PDFs). */
+export async function publicDataFileExists(publicPath: string): Promise<boolean> {
+  // publicPath looks like "/data/plans/<lot_id>.pdf"; only allow files under DATA_DIR.
+  if (!publicPath.startsWith("/data/") || publicPath.includes("..")) return false;
+  try {
+    return (await stat(path.join(DATA_DIR, publicPath.slice("/data/".length)))).isFile();
+  } catch {
+    return false;
+  }
 }
 
 export async function searchAddresses(query: string, limit = 8): Promise<AddressIndexEntry[]> {

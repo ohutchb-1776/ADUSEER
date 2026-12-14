@@ -350,6 +350,265 @@
       "caveats": [
         "Rents are based on recent listings near this lot, not an appraisal."
       ]
+    },
+    "best_use": {
+      "summary": "A detached one-bedroom ADU out back is the best fit: it uses the open rear yard, adds a rentable unit, and pays back fastest.",
+      "recommended_option_id": "adu_detached",
+      "options": [
+        {
+          "buildable_footprint_sqft": 720,
+          "est_cost": {
+            "low": 183000,
+            "likely": 239000,
+            "high": 323000
+          },
+          "est_monthly_income": 1750,
+          "annual_net_cash_flow": 8300,
+          "payback_years": 18.4,
+          "value_added_estimate": {
+            "low": 140000,
+            "likely": 175000,
+            "high": 210000
+          },
+          "blockers": [],
+          "reviews_triggered": [],
+          "citations": [
+            {
+              "rule_id": "city_adu_max_count",
+              "code_section": "FIXTURE citation: section to be filled by rules engine",
+              "source_url": "https://www.portlandmaine.gov/",
+              "verification": "primary_text"
+            }
+          ],
+          "id": "adu_detached",
+          "label": "Detached ADU in the back yard",
+          "allowed": true,
+          "units_added": 1,
+          "confidence": 0.68,
+          "confidence_label": "medium"
+        },
+        {
+          "buildable_footprint_sqft": null,
+          "est_cost": {
+            "low": 120000,
+            "likely": 165000,
+            "high": 230000
+          },
+          "est_monthly_income": 1550,
+          "annual_net_cash_flow": 6400,
+          "payback_years": 17.1,
+          "value_added_estimate": {
+            "low": 95000,
+            "likely": 125000,
+            "high": 150000
+          },
+          "blockers": [
+            "Needs a separate entrance and a fire separation from the main house."
+          ],
+          "reviews_triggered": [],
+          "citations": [
+            {
+              "rule_id": "city_adu_internal",
+              "code_section": "FIXTURE citation: section to be filled by rules engine",
+              "source_url": "https://www.portlandmaine.gov/",
+              "verification": "primary_snippet"
+            }
+          ],
+          "id": "adu_attached_or_internal",
+          "label": "ADU inside or attached to the house",
+          "allowed": true,
+          "units_added": 1,
+          "confidence": 0.55,
+          "confidence_label": "medium"
+        },
+        {
+          "buildable_footprint_sqft": null,
+          "est_cost": null,
+          "est_monthly_income": null,
+          "annual_net_cash_flow": null,
+          "payback_years": null,
+          "value_added_estimate": null,
+          "blockers": [
+            "This zone allows one ADU per lot."
+          ],
+          "reviews_triggered": [],
+          "citations": [
+            {
+              "rule_id": "city_adu_max_count",
+              "code_section": "FIXTURE citation: section to be filled by rules engine",
+              "source_url": "https://www.portlandmaine.gov/",
+              "verification": "primary_text"
+            }
+          ],
+          "id": "two_adus",
+          "label": "Two ADUs (one detached, one internal)",
+          "allowed": false,
+          "units_added": 2,
+          "confidence": 0.8,
+          "confidence_label": "high"
+        },
+        {
+          "buildable_footprint_sqft": null,
+          "est_cost": {
+            "low": 390000,
+            "likely": 480000,
+            "high": 610000
+          },
+          "est_monthly_income": 3300,
+          "annual_net_cash_flow": 11200,
+          "payback_years": 22.5,
+          "value_added_estimate": {
+            "low": 260000,
+            "likely": 320000,
+            "high": 380000
+          },
+          "blockers": [
+            "Second unit has to fit inside the house footprint; drawings needed to confirm."
+          ],
+          "reviews_triggered": [
+            "Site plan review may apply to 3 units"
+          ],
+          "citations": [
+            {
+              "rule_id": "state_ld2003_units",
+              "code_section": "FIXTURE: 30-A M.R.S. § 4364-B",
+              "source_url": "https://www.portlandmaine.gov/",
+              "verification": "statute_extract"
+            }
+          ],
+          "id": "max_units",
+          "label": "Up to 3 homes under state law",
+          "allowed": true,
+          "units_added": 2,
+          "confidence": 0.45,
+          "confidence_label": "low"
+        }
+      ],
+      "confidence": 0.62,
+      "confidence_label": "medium",
+      "citations": [],
+      "caveats": [
+        "Value added is a rough income-based estimate, not an appraisal."
+      ]
+    },
+    "permit_readiness": {
+      "summary": "Ready to design. Zoning, setbacks and utilities look clear; the builder still needs a stamped survey and drawings.",
+      "status": "ready_to_design",
+      "permit_path": [
+        {
+          "step": "Pre-application check of zoning, setbacks and utilities",
+          "who": "Builder",
+          "typical_duration": "1 to 2 weeks",
+          "citation": null
+        },
+        {
+          "step": "Building permit application with site plan and drawings",
+          "who": "Permitting & Inspections",
+          "typical_duration": "4 to 8 weeks",
+          "citation": {
+            "rule_id": "city_permit_process",
+            "code_section": "FIXTURE citation: section to be filled by rules engine",
+            "source_url": "https://www.portlandmaine.gov/",
+            "verification": "secondary"
+          }
+        },
+        {
+          "step": "Inspections during construction and certificate of occupancy",
+          "who": "Permitting & Inspections",
+          "typical_duration": "During the build",
+          "citation": null
+        }
+      ],
+      "reviews_triggered": [
+        {
+          "type": "sewer_connection",
+          "why": "A new detached unit needs its own sewer connection permit from the city.",
+          "citation": {
+            "rule_id": "city_sewer_connection",
+            "code_section": "FIXTURE citation: section to be filled by rules engine",
+            "source_url": "https://www.portlandmaine.gov/",
+            "verification": "secondary"
+          }
+        }
+      ],
+      "checklist": [
+        {
+          "id": "zoning",
+          "item": "Zone allows an ADU",
+          "status": "have",
+          "source": "rule",
+          "note": "",
+          "citation": {
+            "rule_id": "city_adu_max_count",
+            "code_section": "FIXTURE citation: section to be filled by rules engine",
+            "source_url": "https://www.portlandmaine.gov/",
+            "verification": "primary_text"
+          }
+        },
+        {
+          "id": "buildable_area",
+          "item": "Buildable area behind the house",
+          "status": "have",
+          "source": "data",
+          "note": "About 1,280 sq ft after setbacks.",
+          "citation": null
+        },
+        {
+          "id": "survey",
+          "item": "Boundary survey from a licensed surveyor",
+          "status": "needed",
+          "source": "builder",
+          "note": "Lot lines here come from tax maps.",
+          "citation": null
+        },
+        {
+          "id": "drawings",
+          "item": "Floor plans and elevations",
+          "status": "needed",
+          "source": "builder",
+          "note": "",
+          "citation": null
+        },
+        {
+          "id": "sewer",
+          "item": "Sewer capacity for a second unit",
+          "status": "unknown",
+          "source": "data",
+          "note": "Ask Portland Water District.",
+          "citation": null
+        },
+        {
+          "id": "owner_consent",
+          "item": "Owner signs the permit application",
+          "status": "needed",
+          "source": "owner",
+          "note": "",
+          "citation": null
+        }
+      ],
+      "fees_estimate": {
+        "low": 2800,
+        "likely": 4200,
+        "high": 6500,
+        "assumption_ids": [
+          "permit_fee_per_sqft",
+          "sewer_tap"
+        ]
+      },
+      "site_plan_pdf": "/data/plans/fixture-001.pdf",
+      "confidence": 0.6,
+      "confidence_label": "medium",
+      "citations": [
+        {
+          "rule_id": "city_permit_process",
+          "code_section": "FIXTURE citation: section to be filled by rules engine",
+          "source_url": "https://www.portlandmaine.gov/",
+          "verification": "secondary"
+        }
+      ],
+      "caveats": [
+        "Permit fees use the city's posted schedule; confirm current fees before quoting."
+      ]
     }
   },
   "warnings": [],

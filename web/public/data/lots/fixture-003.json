@@ -324,6 +324,222 @@
       "confidence": 0.6,
       "confidence_label": "medium",
       "caveats": []
+    },
+    "best_use": {
+      "summary": "A compact modular cottage out back is the likely best use, if the city confirms the lot size and the Historic Preservation Board approves the design.",
+      "recommended_option_id": "adu_detached",
+      "options": [
+        {
+          "buildable_footprint_sqft": 600,
+          "est_cost": {
+            "low": 229000,
+            "likely": 299000,
+            "high": 404000
+          },
+          "est_monthly_income": 1950,
+          "annual_net_cash_flow": 9500,
+          "payback_years": 20.6,
+          "value_added_estimate": {
+            "low": 160000,
+            "likely": 200000,
+            "high": 240000
+          },
+          "blockers": [
+            "Minimum lot size for a detached ADU is disputed."
+          ],
+          "reviews_triggered": [
+            "Historic Preservation certificate of appropriateness"
+          ],
+          "citations": [
+            {
+              "rule_id": "city_adu_min_lot",
+              "code_section": "FIXTURE citation: section to be filled by rules engine",
+              "source_url": "https://www.portlandmaine.gov/",
+              "verification": "conflicting"
+            }
+          ],
+          "id": "adu_detached",
+          "label": "Compact detached cottage",
+          "allowed": null,
+          "units_added": 1,
+          "confidence": 0.35,
+          "confidence_label": "low"
+        },
+        {
+          "buildable_footprint_sqft": null,
+          "est_cost": {
+            "low": 140000,
+            "likely": 185000,
+            "high": 250000
+          },
+          "est_monthly_income": 1750,
+          "annual_net_cash_flow": 7600,
+          "payback_years": 17,
+          "value_added_estimate": {
+            "low": 110000,
+            "likely": 140000,
+            "high": 170000
+          },
+          "blockers": [],
+          "reviews_triggered": [
+            "Historic review only if the exterior changes"
+          ],
+          "citations": [
+            {
+              "rule_id": "historic_review",
+              "code_section": "FIXTURE citation: section to be filled by rules engine",
+              "source_url": "https://www.portlandmaine.gov/",
+              "verification": "primary_snippet"
+            }
+          ],
+          "id": "adu_attached_or_internal",
+          "label": "ADU inside the house",
+          "allowed": true,
+          "units_added": 1,
+          "confidence": 0.55,
+          "confidence_label": "medium"
+        },
+        {
+          "buildable_footprint_sqft": null,
+          "est_cost": null,
+          "est_monthly_income": null,
+          "annual_net_cash_flow": null,
+          "payback_years": null,
+          "value_added_estimate": null,
+          "blockers": [
+            "Lot is below the size needed for two principal buildings."
+          ],
+          "reviews_triggered": [],
+          "citations": [],
+          "id": "second_principal_building",
+          "label": "Second principal building",
+          "allowed": false,
+          "units_added": 1,
+          "confidence": 0.5,
+          "confidence_label": "medium"
+        }
+      ],
+      "confidence": 0.42,
+      "confidence_label": "low",
+      "citations": [],
+      "caveats": [
+        "Historic review can change size, materials and placement."
+      ]
+    },
+    "permit_readiness": {
+      "summary": "Needs information. The historic district means a certificate of appropriateness comes before the building permit, and the minimum lot size needs a ruling from the city.",
+      "status": "needs_info",
+      "permit_path": [
+        {
+          "step": "Pre-application check of zoning, setbacks and utilities",
+          "who": "Builder",
+          "typical_duration": "1 to 2 weeks",
+          "citation": null
+        },
+        {
+          "step": "Historic Preservation review for a certificate of appropriateness (CoA)",
+          "who": "Historic Preservation Board staff",
+          "typical_duration": "4 to 10 weeks",
+          "citation": {
+            "rule_id": "historic_review",
+            "code_section": "FIXTURE citation: section to be filled by rules engine",
+            "source_url": "https://www.portlandmaine.gov/",
+            "verification": "primary_snippet"
+          }
+        },
+        {
+          "step": "Building permit application with site plan and drawings",
+          "who": "Permitting & Inspections",
+          "typical_duration": "4 to 8 weeks",
+          "citation": {
+            "rule_id": "city_permit_process",
+            "code_section": "FIXTURE citation: section to be filled by rules engine",
+            "source_url": "https://www.portlandmaine.gov/",
+            "verification": "secondary"
+          }
+        },
+        {
+          "step": "Inspections during construction and certificate of occupancy",
+          "who": "Permitting & Inspections",
+          "typical_duration": "During the build",
+          "citation": null
+        }
+      ],
+      "reviews_triggered": [
+        {
+          "type": "historic_coa",
+          "why": "New exterior construction in a historic district needs a certificate of appropriateness.",
+          "citation": {
+            "rule_id": "historic_review",
+            "code_section": "FIXTURE citation: section to be filled by rules engine",
+            "source_url": "https://www.portlandmaine.gov/",
+            "verification": "primary_snippet"
+          }
+        }
+      ],
+      "checklist": [
+        {
+          "id": "zoning",
+          "item": "Zone allows an ADU on this lot size",
+          "status": "unknown",
+          "source": "rule",
+          "note": "Code and a staff memo disagree.",
+          "citation": {
+            "rule_id": "city_adu_min_lot",
+            "code_section": "FIXTURE citation: section to be filled by rules engine",
+            "source_url": "https://www.portlandmaine.gov/",
+            "verification": "conflicting"
+          }
+        },
+        {
+          "id": "buildable_area",
+          "item": "Buildable area behind the house",
+          "status": "have",
+          "source": "data",
+          "note": "About 870 sq ft.",
+          "citation": null
+        },
+        {
+          "id": "coa",
+          "item": "Certificate of appropriateness",
+          "status": "needed",
+          "source": "builder",
+          "note": "Bring elevations and materials.",
+          "citation": null
+        },
+        {
+          "id": "crane",
+          "item": "Crane plan for setting modules from the street",
+          "status": "needed",
+          "source": "builder",
+          "note": "",
+          "citation": null
+        },
+        {
+          "id": "ledge",
+          "item": "Ledge depth",
+          "status": "unknown",
+          "source": "data",
+          "note": "Soil data doesn't cover this block.",
+          "citation": null
+        }
+      ],
+      "fees_estimate": {
+        "low": 3000,
+        "likely": 4600,
+        "high": 7000,
+        "assumption_ids": [
+          "permit_fee_per_sqft",
+          "historic_review_fee"
+        ]
+      },
+      "site_plan_pdf": null,
+      "confidence": 0.4,
+      "confidence_label": "low",
+      "citations": [],
+      "caveats": [
+        "Historic review timelines vary with the board's calendar."
+      ]
     }
   },
   "warnings": [],

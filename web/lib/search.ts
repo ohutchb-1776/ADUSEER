@@ -32,3 +32,19 @@ export function searchIndex(entries: AddressIndexEntry[], query: string, limit =
     .slice(0, limit)
     .map((s) => s.e);
 }
+
+/**
+ * Match one pasted address line to a single index entry, for bulk checks.
+ * Drops anything after the first comma ("12 Main St, Portland, ME 04101" -> "12 Main St"),
+ * then takes an exact normalized match, or the only entry the prefix search finds.
+ * Returns null when nothing or more than one address matches, so a wrong lot is never guessed.
+ */
+export function matchAddress(entries: AddressIndexEntry[], line: string): AddressIndexEntry | null {
+  const street = line.split(",")[0].trim();
+  const key = normalizeAddress(street).join(" ");
+  if (!key) return null;
+  const exact = entries.find((e) => normalizeAddress(e.address).join(" ") === key);
+  if (exact) return exact;
+  const hits = searchIndex(entries, street, 2);
+  return hits.length === 1 ? hits[0] : null;
+}

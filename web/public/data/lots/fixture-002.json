@@ -309,6 +309,224 @@
       "caveats": [
         "Only a handful of comparable rentals nearby."
       ]
+    },
+    "best_use": {
+      "summary": "A detached ADU doesn't fit as drawn. An ADU inside the existing house is the only option that looks workable.",
+      "recommended_option_id": "adu_attached_or_internal",
+      "options": [
+        {
+          "buildable_footprint_sqft": 0,
+          "est_cost": null,
+          "est_monthly_income": null,
+          "annual_net_cash_flow": null,
+          "payback_years": null,
+          "value_added_estimate": null,
+          "blockers": [
+            "No area clears the two front setbacks and the shoreland setback."
+          ],
+          "reviews_triggered": [
+            "Shoreland permit"
+          ],
+          "citations": [
+            {
+              "rule_id": "shoreland_setback",
+              "code_section": "FIXTURE citation: section to be filled by rules engine",
+              "source_url": "https://www.portlandmaine.gov/",
+              "verification": "primary_snippet"
+            }
+          ],
+          "id": "adu_detached",
+          "label": "Detached ADU in the yard",
+          "allowed": false,
+          "units_added": 1,
+          "confidence": 0.45,
+          "confidence_label": "low"
+        },
+        {
+          "buildable_footprint_sqft": null,
+          "est_cost": {
+            "low": 130000,
+            "likely": 175000,
+            "high": 240000
+          },
+          "est_monthly_income": 1650,
+          "annual_net_cash_flow": 6900,
+          "payback_years": 17.6,
+          "value_added_estimate": {
+            "low": 100000,
+            "likely": 130000,
+            "high": 160000
+          },
+          "blockers": [
+            "Shoreland rules cap any expansion of the footprint."
+          ],
+          "reviews_triggered": [
+            "Shoreland permit if the footprint grows"
+          ],
+          "citations": [
+            {
+              "rule_id": "shoreland_adu",
+              "code_section": "FIXTURE citation: section to be filled by rules engine",
+              "source_url": "https://www.portlandmaine.gov/",
+              "verification": "secondary"
+            }
+          ],
+          "id": "adu_attached_or_internal",
+          "label": "ADU inside the house",
+          "allowed": true,
+          "units_added": 1,
+          "confidence": 0.4,
+          "confidence_label": "low"
+        },
+        {
+          "buildable_footprint_sqft": null,
+          "est_cost": {
+            "low": 150000,
+            "likely": 200000,
+            "high": 270000
+          },
+          "est_monthly_income": 1850,
+          "annual_net_cash_flow": 7400,
+          "payback_years": 18.2,
+          "value_added_estimate": {
+            "low": 110000,
+            "likely": 140000,
+            "high": 175000
+          },
+          "blockers": [
+            "Needs a second egress and fire separation."
+          ],
+          "reviews_triggered": [],
+          "citations": [],
+          "id": "convert_to_duplex",
+          "label": "Convert the house to a duplex",
+          "allowed": true,
+          "units_added": 1,
+          "confidence": 0.35,
+          "confidence_label": "low"
+        }
+      ],
+      "confidence": 0.38,
+      "confidence_label": "low",
+      "citations": [],
+      "caveats": [
+        "Corner-lot setbacks are a judgment the city makes; ask before ruling out a detached unit."
+      ]
+    },
+    "permit_readiness": {
+      "summary": "Likely blocked for a detached ADU. Shoreland setbacks and two street frontages leave no buildable area on the lot as drawn.",
+      "status": "likely_blocked",
+      "permit_path": [
+        {
+          "step": "Pre-application check of zoning, setbacks and utilities",
+          "who": "Builder",
+          "typical_duration": "1 to 2 weeks",
+          "citation": null
+        },
+        {
+          "step": "Shoreland zoning permit",
+          "who": "Permitting & Inspections",
+          "typical_duration": "2 to 6 weeks",
+          "citation": {
+            "rule_id": "shoreland_setback",
+            "code_section": "FIXTURE citation: section to be filled by rules engine",
+            "source_url": "https://www.portlandmaine.gov/",
+            "verification": "primary_snippet"
+          }
+        },
+        {
+          "step": "Building permit application with site plan and drawings",
+          "who": "Permitting & Inspections",
+          "typical_duration": "4 to 8 weeks",
+          "citation": {
+            "rule_id": "city_permit_process",
+            "code_section": "FIXTURE citation: section to be filled by rules engine",
+            "source_url": "https://www.portlandmaine.gov/",
+            "verification": "secondary"
+          }
+        },
+        {
+          "step": "Inspections during construction and certificate of occupancy",
+          "who": "Permitting & Inspections",
+          "typical_duration": "During the build",
+          "citation": null
+        }
+      ],
+      "reviews_triggered": [
+        {
+          "type": "shoreland",
+          "why": "The lot is inside the 250 ft shoreland zone.",
+          "citation": {
+            "rule_id": "shoreland_setback",
+            "code_section": "FIXTURE citation: section to be filled by rules engine",
+            "source_url": "https://www.portlandmaine.gov/",
+            "verification": "primary_snippet"
+          }
+        }
+      ],
+      "checklist": [
+        {
+          "id": "zoning",
+          "item": "Zone allows an ADU",
+          "status": "have",
+          "source": "rule",
+          "note": "",
+          "citation": {
+            "rule_id": "city_adu_max_count",
+            "code_section": "FIXTURE citation: section to be filled by rules engine",
+            "source_url": "https://www.portlandmaine.gov/",
+            "verification": "primary_text"
+          }
+        },
+        {
+          "id": "buildable_area",
+          "item": "Buildable area for a detached unit",
+          "status": "blocker",
+          "source": "data",
+          "note": "None found after setbacks.",
+          "citation": null
+        },
+        {
+          "id": "front_setback",
+          "item": "City decision on which side is the rear",
+          "status": "unknown",
+          "source": "rule",
+          "note": "Corner lots have two front setbacks.",
+          "citation": null
+        },
+        {
+          "id": "ledge",
+          "item": "Geotechnical check for shallow ledge",
+          "status": "needed",
+          "source": "builder",
+          "note": "Bedrock is about 20 in down.",
+          "citation": null
+        },
+        {
+          "id": "survey",
+          "item": "Boundary survey showing the high-water line",
+          "status": "needed",
+          "source": "builder",
+          "note": "",
+          "citation": null
+        }
+      ],
+      "fees_estimate": {
+        "low": 3200,
+        "likely": 5000,
+        "high": 7800,
+        "assumption_ids": [
+          "permit_fee_per_sqft",
+          "shoreland_permit_fee"
+        ]
+      },
+      "site_plan_pdf": null,
+      "confidence": 0.4,
+      "confidence_label": "low",
+      "citations": [],
+      "caveats": [
+        "Shoreland boundary is approximate."
+      ]
     }
   },
   "warnings": [

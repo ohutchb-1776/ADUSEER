@@ -194,6 +194,12 @@
    "confidence_label": "low",
    "citations": [
     {
+     "rule_id": "shoreland_per_unit_lot_area_frontage",
+     "code_section": "06-096 C.M.R. ch. 1000 sec. 15 (not retrieved); no equivalent found in Portland Ch. 14 Art. 11",
+     "source_url": "https://www.maine.gov/dep/land/slz/",
+     "verification": "conflicting"
+    },
+    {
      "rule_id": "city_adu_allowed_lots",
      "code_section": "Portland City Code Ch. 14, Sec. 6.6.2(A)(1)",
      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
@@ -216,12 +222,6 @@
      "code_section": "Ch. 14, Sec. 6.2.3(B)",
      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
      "verification": "primary_text"
-    },
-    {
-     "rule_id": "shoreland_per_unit_lot_area_frontage",
-     "code_section": "06-096 C.M.R. ch. 1000 sec. 15 (not retrieved); no equivalent found in Portland Ch. 14 Art. 11",
-     "source_url": "https://www.maine.gov/dep/land/slz/",
-     "verification": "conflicting"
     },
     {
      "rule_id": "state_min_units_per_lot",
@@ -1465,11 +1465,13 @@
     "Rent growth may be limited by Portland rent control where it applies; see the rules notes.",
     "Income taxes, depreciation and appreciation are not modelled."
    ]
-  }
+  },
+  "best_use": null,
+  "permit_readiness": null
  },
  "warnings": [],
  "disclaimer": "Estimate only. Verify with the City of Portland Permitting & Inspections office before building.",
- "generated_at": "2026-12-14T19:32:22+00:00",
+ "generated_at": "2026-12-14T19:38:54+00:00",
  "data_versions": {
   "portland_address_points": "2026-12-14",
   "portland_assessor_2023": "2026-12-14",

@@ -175,6 +175,94 @@ export const EarningsAnswerSchema = z
   })
   .transform(withLabel);
 
+// ---------- v1.1: best use + permit readiness (CONTRACT.md "v1.1 scope change") ----------
+
+const moneyRange = z.looseObject({ low: nullableNum, likely: nullableNum, high: nullableNum });
+
+export const BEST_USE_OPTION_IDS = [
+  "adu_detached",
+  "adu_attached_or_internal",
+  "two_adus",
+  "convert_to_duplex",
+  "second_principal_building",
+  "max_units",
+] as const;
+
+export const BestUseOptionSchema = z
+  .looseObject({
+    // Free string so a new option from the engine still renders.
+    id: z.string(),
+    label: z.string(),
+    allowed: z.boolean().nullable(),
+    units_added: nullableNum,
+    buildable_footprint_sqft: nullableNum.optional().default(null),
+    est_cost: moneyRange.nullable().optional().default(null),
+    est_monthly_income: nullableNum.optional().default(null),
+    annual_net_cash_flow: nullableNum.optional().default(null),
+    payback_years: nullableNum.optional().default(null),
+    value_added_estimate: moneyRange.nullable().optional().default(null),
+    blockers: stringList,
+    reviews_triggered: stringList,
+    ...confidenceFields,
+    citations: citationList,
+  })
+  .transform(withLabel);
+export type BestUseOption = z.infer<typeof BestUseOptionSchema>;
+
+export const BestUseAnswerSchema = z
+  .looseObject({
+    summary: z.string(),
+    recommended_option_id: z.string().nullable(),
+    options: z.array(BestUseOptionSchema),
+    ...confidenceFields,
+    citations: citationList,
+    caveats: stringList,
+  })
+  .transform(withLabel);
+
+export const PERMIT_STATUSES = ["ready_to_design", "needs_info", "likely_blocked"] as const;
+export const CHECKLIST_STATUSES = ["have", "needed", "unknown", "blocker"] as const;
+
+export const PermitReadinessSchema = z
+  .looseObject({
+    summary: z.string(),
+    status: z.enum(PERMIT_STATUSES),
+    permit_path: z
+      .array(
+        z.looseObject({
+          step: z.string(),
+          who: z.string().nullable().default(null),
+          typical_duration: z.string().nullable().default(null),
+          citation: CitationSchema.nullable().default(null),
+        }),
+      )
+      .default([]),
+    reviews_triggered: z
+      .array(z.looseObject({ type: z.string(), why: z.string(), citation: CitationSchema.nullable().default(null) }))
+      .default([]),
+    checklist: z
+      .array(
+        z.looseObject({
+          id: z.string(),
+          item: z.string(),
+          status: z.enum(CHECKLIST_STATUSES),
+          source: z.string().nullable().default(null),
+          note: z.string().nullable().default(null),
+          citation: CitationSchema.nullable().default(null),
+        }),
+      )
+      .default([]),
+    fees_estimate: z
+      .looseObject({ low: nullableNum, likely: nullableNum, high: nullableNum, assumption_ids: z.array(z.string()).default([]) })
+      .nullable()
+      .default(null),
+    site_plan_pdf: z.string().nullable().default(null),
+    ...confidenceFields,
+    citations: citationList,
+    caveats: stringList,
+  })
+  .transform(withLabel);
+
 // ---------- report ----------
 
 export const OVERLAY_TYPES = [
@@ -220,6 +308,9 @@ export const LotReportSchema = z.looseObject({
     where: WhereAnswerSchema,
     cost: CostAnswerSchema,
     earnings: EarningsAnswerSchema,
+    // v1.1: optional/nullable so reports from before the scope change still validate.
+    best_use: BestUseAnswerSchema.nullish().transform((v) => v ?? null),
+    permit_readiness: PermitReadinessSchema.nullish().transform((v) => v ?? null),
   }),
   warnings: stringList,
   disclaimer: z.string(),
@@ -232,6 +323,10 @@ export type CanIAnswer = LotReport["answers"]["can_i"];
 export type WhereAnswer = LotReport["answers"]["where"];
 export type CostAnswer = LotReport["answers"]["cost"];
 export type EarningsAnswer = LotReport["answers"]["earnings"];
+export type BestUseAnswer = NonNullable<LotReport["answers"]["best_use"]>;
+export type PermitReadiness = NonNullable<LotReport["answers"]["permit_readiness"]>;
+export type PermitStatus = (typeof PERMIT_STATUSES)[number];
+export type ChecklistStatus = (typeof CHECKLIST_STATUSES)[number];
 export type Overlay = LotReport["overlays"][number];
 export type ExistingBuilding = LotReport["existing_buildings"][number];
 
