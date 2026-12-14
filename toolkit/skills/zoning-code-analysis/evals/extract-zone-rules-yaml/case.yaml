@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: extract-zone-rules-yaml
+expected_outcome: |
+  YAML matching the rules schema with code_section, source_ids, verification, effective_date and notes; nulls for unknowns; conflicts and open questions.

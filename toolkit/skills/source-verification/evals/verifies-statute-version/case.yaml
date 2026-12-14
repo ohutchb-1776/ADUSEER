@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: verifies-statute-version
+expected_outcome: |
+  Traces to 30-A M.R.S. §4364-A, notes conflict versions and differing application dates by municipality type, labels effective date conflicting if unresolved, records blocked hosts if any.

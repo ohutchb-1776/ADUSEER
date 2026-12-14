@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: does-adu-pencil
+expected_outcome: |
+  Assumption register, low/likely/high scenarios, NPV/IRR/payback via the script, sensitivity drivers, verdict with confidence.

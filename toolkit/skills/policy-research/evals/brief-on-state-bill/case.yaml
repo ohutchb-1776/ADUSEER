@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: brief-on-state-bill
+expected_outcome: |
+  Brief following the template: bottom line, status with P.L. chapter and dates, provisions table with verification levels, timeline, stakeholders, gaps incl. blocked hosts.

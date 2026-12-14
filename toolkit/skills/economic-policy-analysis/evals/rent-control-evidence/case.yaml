@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: rent-control-evidence
+expected_outcome: |
+  Mechanisms, evidence table ranked by design, incidence by group short/long run, value judgments clearly labelled, uncertainty.

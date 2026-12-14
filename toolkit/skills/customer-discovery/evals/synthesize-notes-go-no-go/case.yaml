@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: synthesize-notes-go-no-go
+expected_outcome: |
+  Synthesis by codes, distinguishes compliments from commitments, compares to pre-set go/no-go criteria, recommends decision/pivot and next experiment.
