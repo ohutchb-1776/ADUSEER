@@ -125,6 +125,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="write site plan PDFs (auto = yes for --addresses, no for --all)")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    logging.getLogger("fontTools").setLevel(logging.WARNING)
+    logging.getLogger("matplotlib").setLevel(logging.WARNING)
     generated_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     problems: list[str] = []
     with connect() as conn:
