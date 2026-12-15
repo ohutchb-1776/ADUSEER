@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CanIAnswerRow, Citations, CostAnswerRow, EarningsAnswerRow, WhereAnswerRow } from "@/components/answers";
+import { BestUseRow, PermitReadinessRow } from "@/components/builder-answers";
 import LotPlan from "@/components/LotPlan";
+import ShareButton from "@/components/ShareButton";
 import ReportRequestForm from "@/components/ReportRequestForm";
 import AddressSearch from "@/components/AddressSearch";
-import { loadLotReport } from "@/lib/data";
+import { loadLotReport, publicDataFileExists } from "@/lib/data";
 import { sqft } from "@/lib/format";
 import { buildPlan } from "@/lib/plan";
 
@@ -60,7 +62,10 @@ export default async function LotPage({ params }: PageProps<"/lot/[lotId]">) {
 
   const r = res.report;
   const plan = buildPlan(r);
-  const { can_i, where, cost, earnings } = r.answers;
+  const { can_i, where, cost, earnings, best_use, permit_readiness } = r.answers;
+  // The site plan PDF is made by another workstream; link it only once the file exists.
+  const pdf = permit_readiness?.site_plan_pdf ?? null;
+  const sitePlanUrl = pdf && (await publicDataFileExists(pdf)) ? pdf : null;
 
   return (
     <>
@@ -103,6 +108,7 @@ export default async function LotPage({ params }: PageProps<"/lot/[lotId]">) {
               Inspections office before you plan, buy or build. They make the final decision.
             </p>
           </div>
+          <ShareButton />
         </div>
 
         <LotPlan plan={plan} buildableSqft={where.buildable_area_sqft} maxHeightFt={where.max_height_ft} />
@@ -125,6 +131,13 @@ export default async function LotPage({ params }: PageProps<"/lot/[lotId]">) {
           <WhereAnswerRow a={where} />
           <CostAnswerRow a={cost} />
           <EarningsAnswerRow a={earnings} />
+        </section>
+
+        <section className="answers" aria-labelledby="builder-title">
+          <h2 id="builder-title">Best use and permit readiness</h2>
+          <p>What a builder needs before a site visit: the options for the whole lot, and what stands between it and a permit.</p>
+          <BestUseRow a={best_use} />
+          <PermitReadinessRow a={permit_readiness} lotId={r.lot_id} sitePlanUrl={sitePlanUrl} />
         </section>
 
         {r.overlays.length > 0 && (
