@@ -170,10 +170,13 @@ def test_flood_lot(results):
     steps = {s["key"]: s["removed_sqft"] for s in w["removed_by_step"]}
     assert steps.get("flood_hazard", 0) > 0
     assert any("flood" in c.lower() for c in res.report["answers"]["can_i"]["caveats"])
-    # can_i is "can't tell" (shoreland), so the drawn area must be flagged unconfirmed and never misleadingly large
+    # drawn area never misleadingly confident: unconfirmed when can_i can't tell; otherwise the ADU spot is
+    # outside the shoreland part, and the shoreland part is flagged for review
     if res.report["answers"]["can_i"]["adu_allowed"] is None:
         assert w["buildable_area_status"] == "unconfirmed" and w["summary"].startswith("Unconfirmed")
-        assert w["buildable_area_sqft"] <= lot.area_sqft - sum(o.sqft for o in lot.overlays if o.type in ("flood", "shoreland")) + 1
+    elif lot.overlay("shoreland"):
+        assert w["proposed_adu"]["in_shoreland"] is False and w["shoreland_review_area"] is not None
+    assert w["buildable_area_sqft"] <= lot.area_sqft - lot.overlay_sqft("flood") + 1
     assert res.report["answers"]["permit_readiness"]["status"] == "needs_info"
 
 

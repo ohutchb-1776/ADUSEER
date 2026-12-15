@@ -26,17 +26,42 @@ def test_flood_area_is_subtracted_from_drawn_area(ctx):
     assert any(o["type"] == "flood" for o in r["overlays"])  # still drawn as an overlay
 
 
-def test_shoreland_without_water_line_is_left_out_and_unconfirmed(ctx):
-    lot = make_lot(w=100, d=200)
-    shore = box(X0, Y0 + 100, X0 + 100, Y0 + 200)
+def test_partial_shoreland_is_flagged_not_subtracted_and_adu_placed_outside(ctx):
+    """Validation fix 2: the shoreland part is marked 'needs shoreland review', not subtracted; when the ADU spot
+    is outside it, the unresolved shoreland per-unit rule does not make can_i 'can't tell'."""
+    base = evaluate(make_lot(w=100, d=250), ctx).report
+    lot = make_lot(w=100, d=250)
+    shore = box(X0, Y0 + 200, X0 + 100, Y0 + 250)
     lot.overlays = [OverlayHit("shoreland", "Shoreland Zone", shore.area, shore)]
     r = evaluate(lot, ctx).report
     w = where(r)
-    steps = {s["key"]: s["removed_sqft"] for s in w["removed_by_step"]}
-    assert steps.get("shoreland_unconfirmed", 0) > 0
-    if r["answers"]["can_i"]["adu_allowed"] is None:
+    assert "shoreland_unconfirmed" not in [s["key"] for s in w["removed_by_step"]]
+    assert w["buildable_area_sqft"] == where(base)["buildable_area_sqft"]
+    assert w["shoreland_review_area"] is not None and w["shoreland_review_sqft"] > 0
+    assert w["proposed_adu"]["in_shoreland"] is False
+    can = r["answers"]["can_i"]
+    assert can["adu_allowed"] is True and can["confidence_label"] != "high"
+    assert any("shoreland" in c.lower() for c in can["caveats"])
+
+
+def test_all_shoreland_lot_stays_cant_tell_and_unconfirmed(ctx):
+    lot = make_lot(w=100, d=200)
+    lot.overlays = [OverlayHit("shoreland", "Shoreland Zone", lot.area_sqft, lot.geom)]
+    r = evaluate(lot, ctx).report
+    if ctx.book.value("shoreland_per_unit_lot_area_frontage") is None:
+        assert r["answers"]["can_i"]["adu_allowed"] is None
+        w = where(r)
         assert w["buildable_area_status"] == "unconfirmed"
         assert w["summary"].startswith("Unconfirmed") and w["confidence"] <= 0.25
+
+
+def test_odd_assessor_class_with_living_units_is_residential(ctx):
+    r = evaluate(make_lot(land_use="BENEVOLENT & CHARITABLE", units=2), ctx).report
+    can = r["answers"]["can_i"]
+    assert can["adu_allowed"] is True and can["principal_structure"] == "two"
+    assert any("living unit" in c for c in can["caveats"]) and can["confidence_label"] != "high"
+    r2 = evaluate(make_lot(land_use="RETAIL SERVICES", units=0), ctx).report
+    assert r2["answers"]["can_i"]["adu_allowed"] is None
 
 
 def test_proposed_adu_is_close_to_house_and_behind_it(ctx):

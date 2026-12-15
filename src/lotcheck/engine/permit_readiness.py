@@ -98,14 +98,10 @@ def answer_permit_readiness(report: dict, lc, ctx) -> dict:
     if "sprinkler" in (focus.get("reviews_triggered") or []):
         reviews.append({"type": "sprinkler", "why": "The planned unit is in or attached to a structure with more than "
                         "2 dwelling units, so state law requires a fire sprinkler.", "citation": cit("state_adu_sprinklers")})
+    # Spec FR-G4: planning_board is never emitted; the checklist says it is not required (with the effective date).
     pb = _in_effect(book, "state_no_planning_board_adu", on)
-    if pb is False:
-        reviews.append({"type": "planning_board", "why": "The state bar on Planning Board review for ADUs is not yet in "
-                        "effect on the report date; ask Permitting & Inspections.", "citation": cit("state_no_planning_board_adu")})
-    elif pb:
-        caveats.append("No Planning Board review: state law (in effect since "
-                       f"{book.get('state_no_planning_board_adu').raw.get('effective_date')}) bars it for ADUs and 4-or-fewer-unit "
-                       "projects; Portland permits ADUs with a building permit.")
+    if book.verification("state_no_planning_board_adu") == "conflicting":
+        caveats.append("Sources disagree on the state bar on Planning Board review; confirm with the city.")
 
     # ------------------------------------------------------------------ permit path
     path = [{"step": "Pre-application zoning check (confirm ADU rules, setbacks, separation and size cap for this lot)",
@@ -159,57 +155,94 @@ def answer_permit_readiness(report: dict, lc, ctx) -> dict:
     allowed = can.get("adu_allowed")
     zone_status = ("have" if allowed and can.get("confidence", 0) >= 0.5 else
                    "blocker" if allowed is False else "unknown")
-    cl = [item("zoning_allows_adu", "Zoning allows an ADU on this lot", zone_status, "rule",
+    ov_names = ", ".join(sorted({o["type"] for o in report.get("overlays") or []})) or "none"
+    bsq = where.get("buildable_area_sqft") or 0
+    gfa_known = bool(where.get("max_adu_size_sqft"))
+    sewer_status = "unknown" if (lot.is_island and not lc.public_sewer) else "needed"
+    cl = [item("zone_confirmed", "Zoning allows an ADU on this lot (zone " + str(lot.zone_code) + ")", zone_status, "rule",
                can.get("summary", ""), (can.get("citations") or [{}])[0].get("rule_id") or "city_adu_allowed_lots"),
-          item("lot_survey", "Boundary survey (lot lines, existing buildings, setbacks)", "needed", "builder",
-               "Our lot lines come from the city parcel map, which is not a survey.", "city_adu_detached_setbacks"),
-          item("existing_floor_area", "Existing building gross floor area (sets the 2/3 ADU size cap)", "unknown", "owner",
+          item("overlays_checked", "Overlays checked (historic, shoreland, flood, island)", "have", "data",
+               f"Found: {ov_names}. From city/FEMA layers; wetlands and streams are not mapped in our data.",
+               "shoreland_extent"),
+          item("buildable_area", "Buildable area for the planned unit",
+               "have" if (bsq > 0 and where.get("buildable_area_status") == "estimated") else
+               ("unknown" if bsq > 0 else ("needed" if focus.get("id") in ("adu_attached_or_internal", "convert_to_duplex") else "blocker")),
+               "data", where.get("summary", ""), "city_adu_detached_setbacks"),
+          item("principal_gfa", "Existing building gross floor area (sets the 2/3 ADU size cap)", "unknown", "owner",
                ("We estimated it from footprint x stories; the assessor's floor area was not in our data."
-                if where.get("max_adu_size_sqft") else "No floor-area data for this lot."), "city_adu_max_size"),
+                if gfa_known else "No floor-area data for this lot."), "city_adu_max_size"),
+          item("existing_units", "Existing dwelling units", "have" if lc.existing_units is not None else "unknown", "data",
+               f"Assessor: {lc.existing_units} unit(s), land use '{(lot.land_use or 'unknown').lower()}'.",
+               "city_zone_max_units_per_lot"),
+          item("street_access", "Frontage on an accepted street of adequate width", "unknown", "data",
+               "Accepted-street status is not in our data.", "city_adu_street_access"),
+          item("sewer_available", "Sewer available (capacity + connection), written verification before the CO",
+               sewer_status, "owner", "Public sewer not confirmed on this island lot: septic design needed."
+               if sewer_status == "unknown" else "Mainland lots are assumed sewered; the city may require a new lateral.",
+               "state_adu_water_wastewater"),
+          item("water_service", "Water service (Portland Water District) or a well test",
+               "unknown" if (lot.is_island and not lc.public_water) else "needed", "owner",
+               "Public water is not mapped for this island lot." if (lot.is_island and not lc.public_water) else
+               "Branch or new service; check PWD fees.", "state_adu_water_wastewater"),
+          item("boundary_survey", "Boundary survey (lot lines, existing buildings, setbacks)", "needed", "builder",
+               "Our lot lines come from the city parcel map, which is not a survey.", "city_adu_detached_setbacks"),
+          item("site_plan_preliminary", "Preliminary site plan (PDF)", "needed", "data",
+               "Generated by Lot Check at export; becomes 'have' once the PDF exists.", None),
+          item("floor_plans_elevations", "Floor plans and elevations", "needed", "builder", "Designer/builder.", "city_adu_permit"),
+          item("owner_authorization", "Owner authorization to apply", "needed", "owner", "", "city_adu_permit"),
           item("owner_occupancy", "Owner occupancy", "have", "rule",
                "Not required: state law bars an owner-occupancy requirement for ADUs, and Portland has none.",
                "state_adu_no_owner_occupancy"),
           item("building_separation", "Required separation between the ADU and the house", "unknown", "rule",
-               "No zoning separation found; we used a 10 ft planning assumption. Ask at the pre-application meeting.",
-               "city_adu_separation_from_principal"),
-          item("street_access", "Frontage on an accepted street of adequate width", "unknown", "data",
-               "Accepted-street status is not in our data.", "city_adu_street_access")]
+               f"No zoning separation found; we used a {ctx.plan('planning_min_building_separation_ft') or 0:g} ft planning "
+               "assumption (built ADUs in Portland sit 2.7-6 ft from other buildings). Ask at the pre-application meeting.",
+               "city_adu_separation_from_principal")]
+    pbr = book.get("state_no_planning_board_adu")
+    if pbr is not None:
+        eff = pbr.raw.get("effective_date")
+        cl.append(item("planning_board_not_required", "Planning Board review not required", "have", "rule",
+                       f"State law bars Planning Board review for ADUs and for 4 or fewer units in one structure (in effect "
+                       f"{eff}; the c.733 ADU-specific wording applies from 2027-07-01). Portland permits ADUs with a "
+                       "building permit." + ("" if pb else " Effective date is after the report date; ask the city."),
+                       "state_no_planning_board_adu"))
     ledge = (a.get("cost") or {}).get("ledge", {}).get("risk")
-    if focus.get("id") not in ("adu_attached_or_internal", "convert_to_duplex"):
-        cl.append(item("ledge_test_pit", "Test pit for ledge (bedrock) at the ADU spot",
+    if focus.get("id") in ("adu_attached_or_internal", "convert_to_duplex"):
+        cl.append(item("ledge", "Ledge (bedrock) at the building spot", "have", "data",
+                       "Not applicable: the planned unit is inside or attached to the existing house (an attached addition "
+                       "still needs footings; check ledge if you add on).", None))
+        cl.append(item("crane_access", "Crane/truck access to the building spot (modular)", "have", "data",
+                       "Not applicable: no modular box is set for an interior/attached unit.", None))
+    else:
+        cl.append(item("ledge", "Ledge (bedrock) at the building spot",
                        "have" if ledge == "low" else "needed", "builder",
-                       f"Soil-map ledge risk: {ledge}.",
+                       f"Soil-map ledge risk: {ledge}." + ("" if ledge == "low" else " A test pit is advised."),
                        {"rule_id": "data_ssurgo_depth_to_bedrock", "code_section": "USDA NRCS SSURGO depth to bedrock (1:24,000)",
                         "source_url": "https://sdmdataaccess.nrcs.usda.gov/", "verification": "data"}))
         crane = ((a.get("cost") or {}).get("access") or {}).get("crane_ok")
-        cl.append(item("crane_access", "Crane/truck access to the ADU spot (modular)",
+        cl.append(item("crane_access", "Crane/truck access to the building spot (modular)",
                        "have" if crane else ("needed" if crane is False else "unknown"), "data",
                        "From our clear-path and crane-reach check; overhead wires and trees not checked.",
                        {"rule_id": "planning_access_max_crane_reach_ft", "code_section": "Planning assumption (not a code rule)",
                         "source_url": "", "verification": "unverified"}))
-    cl.append(item("utility_capacity", "Written verification of sewer capacity/connection and water supply", "needed",
-                   "owner", "Required before the certificate of occupancy.", "state_adu_water_wastewater"))
     if historic:
-        cl.append(item("historic_coa", "Certificate of Appropriateness drawings (massing, materials, windows)", "needed",
-                       "builder", "", "historic_approval_required"))
+        cl.append(item("historic_coa_application", "Certificate of Appropriateness application (massing, materials, windows)",
+                       "needed", "builder", "Interior-only work not visible from a public way is exempt.",
+                       "historic_approval_required"))
     if shoreland:
-        cl.append(item("shoreland_line", "Surveyed high-water line / wetland edge and shoreland per-unit standard",
+        cl.append(item("shoreland_permit", "Shoreland review: surveyed high-water line / wetland edge and per-unit standard",
                        "unknown", "rule",
                        "Portland's per-unit lot area/shore frontage rule in the shoreland zone is unresolved.",
                        "shoreland_per_unit_lot_area_frontage"))
     if flood:
-        cl.append(item("base_flood_elevation", "Base flood elevation and elevation certificate",
+        cl.append(item("flood_permit_and_elevation_certificate", "Flood Hazard Development Permit and elevation certificate",
                        "needed", "builder", "Needed for any structure in the flood zone; also confirms the ADU spot is outside it.",
-                       "flood_residential_elevation"))
+                       "flood_permit_required"))
     if island_septic:
         cl.append(item("septic_design", "Septic design by a licensed site evaluator (public sewer not confirmed)",
                        "needed", "builder", "", "state_adu_water_wastewater"))
-    if island_well:
-        cl.append(item("well_test", "Potable water: public water connection or a well test", "unknown", "data",
-                       "Public water is not mapped for this island lot.", "state_adu_water_wastewater"))
     if lc.principal_kind == "condo":
-        cl.append(item("condo_approval", "Condominium association approval and declaration amendment", "blocker", "owner",
-                       "", "city_adu_allowed_lots"))
+        cl.append(item("condo_association_approval", "Condominium association approval and declaration amendment",
+                       "blocker", "owner", "", "city_adu_allowed_lots"))
     if any("nonconforming" in w for w in report.get("warnings") or []):
         cl.append(item("nonconformity", "Show the ADU does not increase the lot's nonconformity", "needed", "builder",
                        "Nonconforming lot (size or frontage).", "state_adu_nonconforming_lot"))
@@ -235,14 +268,21 @@ def answer_permit_readiness(report: dict, lc, ctx) -> dict:
         gaps.append("nonconforming lot (the city must agree the project does not increase the nonconformity)")
     if not rec:
         gaps.append("no option is confident enough to recommend")
-    if all_false or no_adu:
+    blockers_cl = [c for c in cl if c["status"] == "blocker" and c["id"] != "buildable_area"]
+    if all_false or no_adu or blockers_cl:
         status = "likely_blocked"
-        why = ("Neither a detached nor an attached/internal ADU looks possible here"
-               + (": " + "; ".join((det.get("blockers") or [])[:1] + (att.get("blockers") or [])[:1]) if det or att else "")
-               + ". Talk to Permitting & Inspections before paying for design.")
+        if blockers_cl and not (all_false or no_adu):
+            why = ("Likely blocked: " + "; ".join(c["item"].lower() for c in blockers_cl)
+                   + ". Resolve this before paying for design.")
+        else:
+            why = ("Neither a detached nor an attached/internal ADU looks possible here"
+                   + (": " + "; ".join((det.get("blockers") or [])[:1] + (att.get("blockers") or [])[:1]) if det or att else "")
+                   + ". Talk to Permitting & Inspections before paying for design.")
     elif gaps:
         status = "needs_info"
         why = "Needs info before design: " + "; ".join(gaps) + "."
+        if not rec:
+            why += " (Checklist and fees shown for a detached ADU.)"
     else:
         status = "ready_to_design"
         why = (f"Ready to design: the recommended option ({rec['label'][0].lower() + rec['label'][1:]}) is allowed and fits by our analysis. "
@@ -255,10 +295,14 @@ def answer_permit_readiness(report: dict, lc, ctx) -> dict:
         caveats.append("Fees: building permit (2014 Portland fee formula, inflated) plus impact/connection fees "
                        "(2018 base amounts; whether an ADU pays them is an open question). Estimates.")
     caveats.append("Typical durations are planning estimates, not published city review times.")
-    conf = float(can.get("confidence") or 0.0)
+    # spec FR-G8: min(evaluated option confidence, rules behind triggered reviews); not-ready statuses capped low
+    conf = float(focus.get("confidence") if focus.get("confidence") is not None else (can.get("confidence") or 0.0))
+    for r in reviews:
+        rid = (r.get("citation") or {}).get("rule_id")
+        if rid and book.get(rid) is not None:
+            conf = min(conf, book.conf(rid))
     if status != "ready_to_design":
         conf = min(conf, 0.49)
-    conf = min(conf, float(bu.get("confidence") or conf)) if status == "ready_to_design" else conf
     return {
         "summary": why,
         "status": status,

@@ -164,6 +164,7 @@ class LotContext:
     public_sewer: bool | None
     dq: dict[str, float]
     warnings: list[str]
+    land_use_note: str | None = None  # v1.1: principal kind inferred from living units (odd assessor class)
 
 
 def _principal_kind(lot: LotFacts) -> tuple[str, int | None]:
@@ -187,6 +188,16 @@ def build_lot_context(lot: LotFacts, ctx: EngineContext) -> LotContext:
     book = ctx.book
     warnings: list[str] = []
     kind, units = _principal_kind(lot)
+    land_use_note = None
+    if kind == "nonresidential" and units and units > 0:
+        # Assessor classes such as BENEVOLENT & CHARITABLE (a tax-exempt owner class) or RETAIL SERVICES on a
+        # mixed-use building say little about the use; living units on record mean there is a residential use.
+        n = int(units)
+        kind = {1: "single", 2: "two", 3: "three", 4: "four"}.get(n, "multi")
+        land_use_note = (f"The assessor lists this lot as '{(lot.land_use or '').lower()}' but records {n} living unit"
+                         f"{'s' if n != 1 else ''}; we treated it as a {n}-unit residential lot. Confirm the legal use "
+                         "with the city.")
+        warnings.append(land_use_note)
     zone = lot.zone_code
     small = False
     variant = None
@@ -256,7 +267,7 @@ def build_lot_context(lot: LotFacts, ctx: EngineContext) -> LotContext:
         warnings.append("No street address on record for this parcel.")
     return LotContext(lot=lot, zone=zone, variant=variant, island_small_lot=small, principal_kind=kind,
                       existing_units=units, public_water=public_water, public_sewer=public_sewer, dq=dq,
-                      warnings=warnings)
+                      warnings=warnings, land_use_note=land_use_note)
 
 
 def _dq(lc: LotContext, *keys: str) -> float:
@@ -322,7 +333,9 @@ def build_overlays(lc: LotContext, ctx: EngineContext) -> list[dict]:
 # --------------------------------------------------------------------------- (a) can I build?
 
 
-def answer_can_i(lc: LotContext, ctx: EngineContext) -> dict:
+def answer_can_i(lc: LotContext, ctx: EngineContext, shoreland_site_clear: bool = False) -> dict:
+    """shoreland_site_clear: the suggested detached-ADU spot lies outside the shoreland/RP part of the lot (from
+    answer_where); then the unresolved shoreland per-unit question does not block the answer (validation fix 2)."""
     book, lot = ctx.book, lc.lot
     t = Tracker(book)
     zone = lc.zone
@@ -355,6 +368,9 @@ def answer_can_i(lc: LotContext, ctx: EngineContext) -> dict:
         summary = (f"We can't tell yet: ADUs are accessory to a legal residential use, and the assessor lists this "
                    f"lot as '{(lot.land_use or 'unknown use').lower()}'.")
     else:
+        if lc.land_use_note:
+            t.caveat(lc.land_use_note)
+            t.cap(0.74, "land use inferred from living units")
         # --- city ADU rules
         allowed_rule = book.value("city_adu_allowed_lots")
         t.use("city_adu_allowed_lots", True)
@@ -408,7 +424,13 @@ def answer_can_i(lc: LotContext, ctx: EngineContext) -> dict:
         # --- nonconforming lot (EC-4)
         _nonconforming(lc, ctx, t)
         # --- shoreland per-unit rule (EC-3)
-        if lot.overlay("shoreland") or lot.overlay("resource_protection"):
+        if (lot.overlay("shoreland") or lot.overlay("resource_protection")) and shoreland_site_clear:
+            t.use("state_adu_shoreland")
+            t.cap(0.74, "shoreland lot")
+            t.caveat("Part of the lot is in the shoreland zone. The suggested ADU spot is outside it, so the unresolved "
+                     "shoreland per-unit lot area/frontage question (rules oq_10) should not apply; an ADU inside the "
+                     "shoreland part would need that answered first.")
+        elif lot.overlay("shoreland") or lot.overlay("resource_protection"):
             t.use("state_adu_shoreland")
             r = book.get("shoreland_per_unit_lot_area_frontage")
             t.promote("shoreland_per_unit_lot_area_frontage")
@@ -673,16 +695,12 @@ def answer_where(lc: LotContext, ctx: EngineContext, can_i: dict) -> tuple[dict,
             t.caveat(f"Shoreland setback ({float(ssb):g} ft) measured from an approximate water line (soil-survey water "
                      "polygons / island coastline), not a surveyed high-water line or wetland edge.")
         elif ssb:
-            # v1.1: the setback line can't be drawn, so the whole shoreland part of the lot is left out of the drawn
-            # area (it may be partly buildable once a surveyor locates the high-water line / wetland edge).
-            shore = unary_union([o.geom for o in lot.overlay("shoreland") if o.geom is not None])
-            constraints.append(Constraint("shoreland_unconfirmed",
-                                          "shoreland overlay (setback line unknown; left out until surveyed)",
-                                          shore, STEP_RULES["shoreland_unconfirmed"]))
+            # The setback line can't be drawn. The shoreland part is NOT subtracted (validation: approved ADUs sit
+            # there); it is flagged as 'needs shoreland review' and the ADU is placed outside it when possible.
             t.use("shoreland_structure_setback_ft")
             t.caveat(f"Shoreland lot: a {float(ssb):g} ft setback from the high-water line / wetland edge applies, but "
-                     "no water line was found near this lot in our data, so the whole shoreland part of the lot is left "
-                     "out of the drawn area until a surveyor locates that line.")
+                     "no water line was found near this lot in our data. The shoreland part of the buildable area is "
+                     "marked 'needs shoreland review' (a surveyor must locate that line).")
     if lot.overlay("flood"):
         fl = unary_union([o.geom for o in lot.overlay("flood") if o.geom is not None])
         constraints.append(Constraint("flood_hazard", "FEMA flood zone (left out of the drawn area)", fl,
@@ -790,8 +808,19 @@ def answer_where(lc: LotContext, ctx: EngineContext, can_i: dict) -> tuple[dict,
     ref = ctx.plan("planning_reference_adu_sqft") or 600
     fronts_line = unary_union([e.geom for e in edges if e.kind == "front"]) if any(e.kind == "front" for e in edges) else None
     placement = None
+    shore = unary_union([o.geom for o in lot.overlay("shoreland") + lot.overlay("resource_protection")
+                         if o.geom is not None]) if (lot.overlay("shoreland") or lot.overlay("resource_protection")) else None
+    in_shore = None
     if res.area_sqft > 0 and max_fp and min_sqft and max_fp >= min_sqft:
-        placement = place_adu(res.area, principal, fronts_line, min(float(max_fp), ref), min_w or 12.0, min_sqft)
+        size = min(float(max_fp), ref)
+        if shore is not None and not shore.is_empty:
+            outside = as_polygonal(res.area.difference(shore.buffer(0.5)))
+            placement = place_adu(outside, principal, fronts_line, size, min_w or 12.0, min_sqft) if outside.area >= (min_sqft or 0) else None
+            in_shore = False if placement is not None else None
+        if placement is None:
+            placement = place_adu(res.area, principal, fronts_line, size, min_w or 12.0, min_sqft)
+            if placement is not None and shore is not None:
+                in_shore = placement.geom.intersection(shore).area > 1.0
     proposed = None
     if placement is not None:
         proposed = {
@@ -801,6 +830,7 @@ def answer_where(lc: LotContext, ctx: EngineContext, can_i: dict) -> tuple[dict,
             "distance_to_house_ft": placement.distance_to_house_ft,
             "distance_to_front_line_ft": placement.distance_to_front_ft,
             "behind_house": placement.behind_house,
+            "in_shoreland": in_shore,
             "utility_run_ft": placement.distance_to_house_ft,
             "method": ("Planning sketch, not a design: a rectangle (about 1:1.5) inside the buildable area, behind the "
                        "house where possible and as close to it as the separation allows, to keep the utility trench "
@@ -823,6 +853,11 @@ def answer_where(lc: LotContext, ctx: EngineContext, can_i: dict) -> tuple[dict,
         out = [s_["label"] for s_ in res.steps if s_["key"] in ("flood_hazard", "shoreland_unconfirmed", "shoreland_setback",
                                                                  "resource_protection") and s_["removed_sqft"] > 1]
         excl = f" Left out of the drawn area: {', '.join(out)}." if out else ""
+        if shore is not None and res.area_sqft > 0:
+            sh = intersection(res.area, shore).area
+            if sh > 1:
+                excl += (f" About {sh:,.0f} sq ft of it is in the shoreland zone and needs shoreland review"
+                         + ("; the suggested ADU spot is outside it." if in_shore is False else "."))
         if status == "unconfirmed":
             summary = (f"Unconfirmed: if an ADU is allowed here at all (we can't tell yet), about {res.area_sqft:,.0f} sq ft "
                        f"of the lot could be buildable for a detached ADU{fp}.{excl}")
@@ -845,6 +880,9 @@ def answer_where(lc: LotContext, ctx: EngineContext, can_i: dict) -> tuple[dict,
         "front_street": front_street,
         "front_exclusion_area": to_geojson(fx) if fx is not None and not fx.is_empty else None,
         "buildable_area_status": status,
+        "shoreland_review_area": (to_geojson(intersection(res.area, shore)) if shore is not None and res.area_sqft > 0
+                                  and intersection(res.area, shore).area > 1 else None),
+        "shoreland_review_sqft": (_r(intersection(res.area, shore).area) if shore is not None and res.area_sqft > 0 else None),
         "proposed_adu": proposed,
         "confidence": conf,
         "confidence_label": confidence_label(conf),
@@ -992,6 +1030,10 @@ def evaluate(lot: LotFacts, ctx: EngineContext, generated_at: str | None = None)
     lc = build_lot_context(lot, ctx)
     can_i = answer_can_i(lc, ctx)
     where, res, lim, principal, access = answer_where(lc, ctx, can_i)
+    if can_i["adu_allowed"] is None and (lot.overlay("shoreland") or lot.overlay("resource_protection")) \
+            and (where.get("proposed_adu") or {}).get("in_shoreland") is False:
+        can_i = answer_can_i(lc, ctx, shoreland_site_clear=True)
+        where, res, lim, principal, access = answer_where(lc, ctx, can_i)
     cost, earnings = answer_cost_and_earnings(lc, ctx, where, access)
     if can_i["adu_allowed"] is False:
         cost["caveats"].insert(0, "An ADU is likely not allowed here; costs are for reference only.")

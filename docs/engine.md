@@ -87,9 +87,9 @@ is limiting if the area changes by more than 1 sq ft. Citations list limiting ru
   principal setbacks. Corner side = `city_zone_corner_side_setback_ft`; if null for the zone, the front setback is used
   with the caveat "corner-lot rule not verified". Front-yard averaging is not modelled.
 - **Subtractions, in order:** setback strips (flat-capped buffers) → existing buildings buffered by the separation
-  (rule null → planning 10 ft, capped low) → front-yard exclusion (footprint swept perpendicular to each front line;
+  (rule null → planning **6 ft** since v1.1, from validation: built ADUs sit 2.7–6 ft from other buildings; still an assumption pending oq_7, capped low) → front-yard exclusion (footprint swept perpendicular to each front line;
   through lots: both fronts) → Resource Protection area → shoreland setback from the water-line proxy → minimum width
-  opening (12 ft) → drop parts < `state_adu_min_size`. Flood areas are hatched (overlay geometry), not subtracted.
+  opening (12 ft) → drop parts < `state_adu_min_size`. v1.1: the FEMA SFHA is subtracted (step `flood_hazard`). Shoreland with no mapped water line is **not** subtracted; it is returned as `shoreland_review_area` / `shoreland_review_sqft` with a "needs shoreland review" caveat. If `can_i` is unknown, `buildable_area_status` = `unconfirmed` (confidence ≤ 0.25).
 - **Shown, not drawn:** `max_height_ft` = `city_adu_detached_max_height.default_ft`; `max_lot_coverage_pct` (with
   `max_lot_coverage_applies_to_adu: false` because of `city_adu_coverage_density_exempt`); `max_adu_size_sqft` =
   `city_adu_max_size` ratio × estimated largest-unit floor area (largest footprint × stories ÷ units), capped by
@@ -116,7 +116,80 @@ Earnings `rules_notes` come from the YAML with code sections and verification la
 - Voucher: oq_17.
 - Owner swap: state no-owner-occupancy rule.
 
-## Results for the 10 test lots (2026-12-14)
+## v1.1 (2026-12-15)
+
+**New answers**:
+- `answers.best_use` (`engine/best_use.py`) compares 6 options:
+  - `adu_detached`
+  - `adu_attached_or_internal` (blended interior/addition cost)
+  - `two_adus`
+  - `convert_to_duplex`
+  - `second_principal`
+  - `max_units`
+
+  Each option has allowed, blockers, size, cost, fees, rent, value added (long-term NOI ÷ cap rate − cost), reviews and
+  confidence. The recommendation goes to the highest likely value added among options that are allowed with confidence
+  ≥ 0.5. Ties go to fewer reviews, then fewer units. With no recommendation, the summary says "Needs info" and
+  confidence ≤ 0.25. The summary states "N of 6 options are allowed".
+- `answers.permit_readiness` (`engine/permit_readiness.py`) has:
+  - `reviews_triggered`: historic_coa (admin vs board by the 500 sq ft rule), shoreland, flood, site_plan,
+    sewer_connection, sprinkler. Per FR-G4, `planning_board` is never emitted.
+  - A permit path with estimated durations (`planning_permit_durations`).
+  - A checklist with the spec's minimum ids plus extras (owner_occupancy, building_separation, septic_design,
+    nonconformity). `planning_board_not_required` carries the state rule and its effective date.
+  - Fees.
+  - `site_plan_pdf`: the export writes `web/public/data/plans/<lot_id>.pdf` through `lotcheck.siteplan` and marks
+    `site_plan_preliminary` as have. With no buildable area and no allowed option, there is no PDF and the item is a
+    blocker (FR-G7).
+- Status rules:
+  - `likely_blocked`: every option is disallowed, both ADU types are disallowed, or any checklist item is a blocker
+    (e.g. condo).
+  - `needs_info`: open data or rule gaps (can_i unknown or weak, shoreland, flood, historic, island septic/well,
+    nonconforming lot, no recommendation).
+  - `ready_to_design`: everything else.
+
+  Spec divergence: FR-G1 read literally would make every lot `needs_info`, because `principal_gfa` is always unknown.
+  We treat GFA as a design-time item, not a status gap.
+
+**`where.proposed_adu`**: a grid search places the ADU footprint in the buildable area. It prefers spots behind the
+house and outside shoreland, then the shortest distance to the house; the size shrinks toward a 144 sq ft floor.
+`utility_run_ft` (the distance to the house) feeds the cost model's trench item.
+
+**Fixes**:
+- `can_i` raises a shoreland "can't tell" only when the ADU site intersects shoreland. Otherwise the answer is capped
+  at 0.74 with a caveat.
+- An unusual assessor class with living units > 0 is read as residential, with a caveat.
+- Corner fallback from street centrelines (`centerline_fronts`). Edges more than 50% shared with neighbours, or not
+  parallel, are rejected. This affects T03 (St Jude St note).
+- Clearer wording on principal homes vs ADUs (T08).
+- `lot_lines` carry geometry (4326), `is_street` and `street_source`.
+- The cost model receives site premiums (island, septic, well, historic, flood).
+
+**47 Bailey Ave** (flag-lot front check): the lot meets Bailey Ave with 60 ft, split into two 30 ft segments, so the
+front is real. No front line longer than 35 ft exists to prefer. No change was made; the footprint misses come from
+setbacks.
+
+**Validation** (`validation/run_validation.py`, 38 permits): ADU-allowed agreement 37/38 = 97% (95% CI 87–100%; v1 87%).
+For new detached ADUs, 6/10 footprints are ≥ 95% inside the buildable area (v1 4/10); conversions 4/8.
+
+## Results for the 10 test lots (2026-12-15, v1.1)
+| ID | Address | Recommended best use | Permit status | Detached ADU likely cost |
+|---|---|---|---|---|
+| T01 | 46 Birchvale Dr | attached/internal ADU (~$221k) | ready_to_design | ~$263k |
+| T02 | 83 Columbia Rd | attached/internal (~$221k) | ready_to_design | ~$200k |
+| T03 | 37 Berkshire Rd | attached/internal (~$221k) | ready_to_design | ~$263k |
+| T04 | 29 Bowdoin St (historic) | attached/internal (~$230k) | needs_info (CoA) | ~$257k |
+| T05 | 3 Helene St (shoreland) | none (needs info) | needs_info | ~$263k |
+| T06 | 16 Ponce St (966 sq ft) | none | needs_info (nonconforming) | — (no room) |
+| T07 | 1563 Westbrook St | attached/internal (~$221k) | ready_to_design | ~$263k |
+| T08 | 46 Carriage Ln (2-family) | attached/internal (~$241k, sprinkler) | ready_to_design | ~$277k |
+| T09 | 16 Levia St (flood + shoreland) | attached/internal (~$221k) | needs_info | ~$263k |
+| T10 | 13 Elizabeth St, Peaks | none | needs_info (septic/well) | — |
+
+Attached/internal wins on value added because its blended cost (interior conversion to addition) is lower. That blend
+is an estimate; whether the house layout allows an interior unit is unknown.
+
+### v1 results (2026-12-14)
 | ID | Address | Zone | ADU allowed? | Buildable sq ft | Max footprint | can_i / where confidence |
 |---|---|---|---|---|---|---|
 | T01 | 46 Birchvale Dr | RN-1 | yes (2 ADUs, 6 total) | 3,516 | 1,582 (size cap) | medium / low |
@@ -136,11 +209,10 @@ front setback rule is `conflicting`. That is honest, and it is the first thing t
 ## Known gaps / next steps
 1. **Separation rule** (oq_7) and **front-setback averaging** (oq_5) decide most buildable areas; both are unknown.
 2. **Floor area** is estimated from footprint × stories (no GFA in the data). The 2/3 size cap is often the limiting term.
-3. **Corner detection** relies on the ROW polygon. T03 is not detected as a corner (no ROW between the lot and
-   St Jude St in the parcel fabric).
+3. **Corner detection** relies on the ROW polygon plus a centreline fallback (v1.1). T03 stays a non-corner: St Jude St
+   is not parallel and adjacent to a lot edge, and the edge is mostly shared with neighbours.
 4. **Shoreland setback** uses a water-line proxy. No wetlands/streams layer, and no shore frontage per unit.
-5. **No cost line items** yet for island barge/septic/well, historic design review or flood construction (caveats
-   only; the cost model has no assumptions for them).
+5. Island, historic and flood cost premiums exist since v1.1, but they are estimates.
 6. Front-yard exclusion for irregular lots uses a convex sweep (conservative). The city's interpretation is oq_6.
 7. Not built: "ADUs on your street" (permits layer), slope/DEM, accepted-street status, front-setback averaging,
-   `best_use`, `permit_readiness`.
+   shoreland per-unit lot area/frontage rule.

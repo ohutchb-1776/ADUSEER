@@ -456,7 +456,9 @@ def answer_best_use(report: dict, lc, ctx, res, access: dict, principal) -> dict
     # ---------------------------------------------------------------- recommendation
     ok = [o for o in options if o["allowed"] is True and o["confidence"] >= RECOMMEND_MIN_CONF
           and o["value_added_estimate"] is not None]
-    rec = max(ok, key=lambda o: (o["value_added_estimate"]["likely"], -o["est_cost"]["likely"])) if ok else None
+    # spec FR-F6: highest likely value added; ties -> fewer reviews, then fewer units
+    rec = max(ok, key=lambda o: (o["value_added_estimate"]["likely"], -len(o["reviews_triggered"]), -o["units_added"])) if ok else None
+    n_allowed = sum(1 for o in options if o["allowed"] is True)
     caveats = [
         "Value added = long-term rent NOI / cap rate - project cost. The cap rate (5-7%) comes from secondary sources "
         "on Portland small multifamily; 1-4 unit homes usually sell on comparable sales, so treat it as a rough guide.",
@@ -478,13 +480,17 @@ def answer_best_use(report: dict, lc, ctx, res, access: dict, principal) -> dict
             o2 = others[0]
             summary += (f" Runner-up: {o2['label'][0].lower() + o2['label'][1:]} (about ${o2['est_cost']['likely']:,.0f}, "
                         f"value added about {_money(o2['value_added_estimate']['likely'])}).")
+        summary += f" {n_allowed} of {len(options)} options are allowed."
         conf = rec["confidence"]
     else:
         unknown = [o["label"][0].lower() + o["label"][1:] for o in options if o["allowed"] is None]
         summary = ("Needs info: no option is both clearly allowed and confident enough to recommend"
+                   + (f" (open questions: {', '.join(unknown[:3])})" if unknown else "")
+                   + f". {n_allowed} of {len(options)} options are allowed by our analysis, but with low confidence"
+                   " (layout of the existing house, size cap or site data unknown)." if n_allowed else
+                   "Needs info: no option is both clearly allowed and confident enough to recommend"
                    + (f" (open questions: {', '.join(unknown[:3])})" if unknown else "") + ".")
-        conf = round(max((o["confidence"] for o in options), default=0.0), 2)
-        conf = min(conf, 0.49)
+        conf = min(round(max((o["confidence"] for o in options), default=0.0), 2), 0.25)
     return {
         "summary": summary,
         "recommended_option_id": rec["id"] if rec else None,

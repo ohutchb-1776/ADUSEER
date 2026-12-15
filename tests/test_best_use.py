@@ -122,3 +122,18 @@ def test_no_room_outside_prices_interior_conversion_only(ctx):
 def test_vacant_lot_has_no_attached_option(ctx):
     r = evaluate(make_lot(land_use="VACANT LAND", units=0, house=False), ctx).report
     assert opt(r, "adu_attached_or_internal")["allowed"] is False
+
+
+def test_summary_counts_allowed_options_and_low_conf_when_none(ctx):
+    # spec FR-F7
+    from lotcheck.engine.engine import evaluate as ev
+    r = ev(make_lot(w=100, d=200), ctx).report
+    bu = r["answers"]["best_use"]
+    n = sum(1 for o in bu["options"] if o["allowed"] is True)
+    if bu["recommended_option_id"]:
+        assert f"{n} of 6 options are allowed" in bu["summary"]
+    lot = make_lot(w=100, d=200)
+    lot.overlays = [OverlayHit("shoreland", "Shoreland Zone", lot.area_sqft, lot.geom)]
+    r2 = ev(lot, ctx).report
+    if r2["answers"]["best_use"]["recommended_option_id"] is None:
+        assert r2["answers"]["best_use"]["confidence"] <= 0.25

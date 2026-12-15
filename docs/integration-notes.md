@@ -110,3 +110,45 @@ Requests to other workstreams (nothing edited outside my paths):
   - (4) On flag lots, the short pole-end segments become front lines (47 Bailey Ave).
 - **Pipeline/data:** the buildings layer has 320 `proposed` footprints (new ADUs among them) that `lc.buildings` drops. 5 detached ADUs from 2024–25 have no footprint at all. 7 lots in the 2023 assessor snapshot already count the ADU as a unit.
 - **Regression:** run `uv run python validation/run_validation.py` (about 2 min) after rule or engine changes. `tests/test_validation_smoke.py` is marked `db`.
+
+## 2026-12-15: Engine v1.1 (best_use, permit_readiness, cost recalibration)
+
+### Blocked hosts
+`www.pressherald.com`, `greatlakestinyhome.com` and `www.zookcabins.com` did not resolve from the sandbox. The v1.1 cost calibration uses search-engine summaries of these pages and is labelled that way in `config/cost_assumptions.yaml`.
+
+### New report keys
+All keys are in `lot_report.schema.json`.
+
+- `answers.best_use`:
+  - 6 options;
+  - `recommended_option_id`, `recommend_min_confidence`;
+  - per-option `fees_estimate` and `value_added_estimate`.
+- `answers.permit_readiness`:
+  - `reviews_triggered`, `permit_path`, `checklist`;
+  - `fees_estimate`, `fees_for_option`;
+  - `site_plan_pdf` (`/data/plans/<lot_id>.pdf`).
+- `answers.where`:
+  - `proposed_adu`: geometry, footprint, distances, `behind_house`, `in_shoreland`, `utility_run_ft`;
+  - `shoreland_review_area` and `shoreland_review_sqft`;
+  - `buildable_area_status`.
+- `answers.can_i`: `max_principal_units`, `additional_principal_units`, `additional_adus`.
+- `lot_lines[]`: `geometry` (EPSG:4326), `is_street`, `street_source`.
+- `lot.corner_notes`.
+
+### Site plans
+The export calls `lotcheck.siteplan.generate_site_plan` (`--plans auto|yes|no`; `auto` means yes when `--addresses` is used). When the PDF exists, the checklist item `site_plan_preliminary` is set to `have`. When the lot has no buildable area and no allowed option, the export writes no PDF and sets that item to `blocker`.
+
+### Validation follow-ups
+These are folded into the engine:
+- the separation default is 6 ft (still pending oq_7);
+- shoreland "can't tell" applies only when the ADU site is in shoreland, with no wholesale subtraction;
+- an unusual assessor class with units > 0 is treated as residential.
+
+On 47 Bailey Ave, no flag-lot bug was found: the lot has 60 ft on Bailey Ave in two 30 ft segments, so the front lines are correct.
+
+Validation result: 37/38 (97%) agreement; detached_new ≥95% inside 6/10.
+
+### Spec divergences (docs/spec.md, re-read 2026-12-15)
+- **FR-G1:** an unknown `principal_gfa` alone does not make a lot `needs_info`. Otherwise every lot would be needs_info.
+- **Checklist:** extra items beyond the minimum set are kept: `owner_occupancy`, `building_separation`, `septic_design`, `nonconformity`.
+- **Ledge and crane access:** for interior or attached focus options, these items are `have` with a "not applicable" note.

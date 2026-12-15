@@ -4,13 +4,14 @@
 # Owner: pipeline + engine workstream. Edit freely; no code changes needed.
 
 - id: planning_min_building_separation_ft
-  value: 10
+  value: 6
   unit: ft
   used_when: "rule city_adu_separation_from_principal is null"
   rationale: >-
-    No zoning separation found (rules oq_7). 10 ft = two 5 ft fire separation distances to an imaginary
-    line between buildings on the same lot (IRC R302.1 style), below which walls need fire-rated
-    construction. A planning default only; ask Permitting & Inspections.
+    No zoning separation found (rules oq_7). Changed 10 -> 6 ft on 2026-12-15 after the permit validation
+    (docs/validation.md): built ADUs approved by the city sit 2.7-6 ft from other buildings, so 10 ft (two 5 ft
+    IRC R302.1 fire separation distances) was stricter than real approvals. Below ~10 ft the facing walls likely
+    need fire-rated construction. A planning default only, pending the city's answer to oq_7.
 
 - id: planning_min_adu_width_ft
   value: 12

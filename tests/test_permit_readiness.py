@@ -32,8 +32,13 @@ def test_plain_large_lot_is_ready_to_design(ctx):
     assert "Pre-application" in steps and "Building permit" in steps and "Certificate of occupancy" in steps
     assert all("(estimate)" in s["typical_duration"] for s in p["permit_path"])
     assert "planning_board" not in types(r) and "historic_coa" not in types(r)
-    assert check(r, "lot_survey")["status"] == "needed"
-    assert check(r, "existing_floor_area")["status"] == "unknown"
+    assert check(r, "boundary_survey")["status"] == "needed"
+    assert check(r, "principal_gfa")["status"] == "unknown"
+    spec_min = {"zone_confirmed", "overlays_checked", "buildable_area", "principal_gfa", "existing_units",
+                "street_access", "sewer_available", "water_service", "ledge", "crane_access", "boundary_survey",
+                "site_plan_preliminary", "floor_plans_elevations", "owner_authorization", "planning_board_not_required"}
+    ids = [c["id"] for c in p["checklist"]]
+    assert spec_min <= set(ids) and len(ids) == len(set(ids))
     oo = check(r, "owner_occupancy")
     assert oo["status"] == "have" and "Not required" in oo["note"]
     assert oo["citation"]["rule_id"] == "state_adu_no_owner_occupancy"
@@ -66,13 +71,13 @@ def test_island_without_sewer_lists_septic(ctx):
     p = pr(r)
     assert p["status"] == "needs_info"
     assert any("site evaluator" in s["who"] or "Septic" in s["step"] for s in p["permit_path"])
-    assert check(r, "septic_design")["status"] == "needed"
+    assert check(r, "septic_design")["status"] == "needed" and check(r, "sewer_available")["status"] == "unknown"
 
 
 def test_condo_is_blocked_or_needs_info(ctx):
     r = evaluate(make_lot(land_use="CONDOMINIUMS"), ctx).report
-    assert pr(r)["status"] in ("needs_info", "likely_blocked")
-    assert check(r, "condo_approval")["status"] == "blocker"
+    assert pr(r)["status"] == "likely_blocked"  # spec FR-G1: any checklist blocker
+    assert check(r, "condo_association_approval")["status"] == "blocker"
 
 
 def test_no_adu_type_possible_is_likely_blocked(ctx, rules_dict):
@@ -85,15 +90,19 @@ def test_no_adu_type_possible_is_likely_blocked(ctx, rules_dict):
     assert pr(r)["status"] == "likely_blocked"
 
 
-def test_planning_board_review_listed_only_before_state_rule_takes_effect(ctx, rules_dict):
+def test_planning_board_never_a_review_but_checklist_says_not_required(ctx, rules_dict):
+    # spec FR-G4: planning_board is never emitted; the checklist carries the state rule and its effective date
     rd = copy.deepcopy(rules_dict)
     for rule in rd["rules"]:
         if rule["id"] == "state_no_planning_board_adu":
             rule["effective_date"] = "2099-01-01"
     r = evaluate(make_lot(w=100, d=200), ctx_with(ctx, rd), generated_at="2026-12-15T00:00:00+00:00").report
-    assert "planning_board" in types(r)
+    assert "planning_board" not in types(r)
+    assert "after the report date" in check(r, "planning_board_not_required")["note"]
     r2 = evaluate(make_lot(w=100, d=200), ctx, generated_at="2026-12-15T00:00:00+00:00").report
+    pb = check(r2, "planning_board_not_required")
     assert "planning_board" not in types(r2)
+    assert pb["status"] == "have" and pb["citation"]["rule_id"] == "state_no_planning_board_adu"
 
 
 def test_sprinkler_review_follows_recommended_option(ctx):

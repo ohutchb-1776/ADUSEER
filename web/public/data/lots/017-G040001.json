@@ -256,7 +256,7 @@
    ]
   },
   "where": {
-   "summary": "We found no spot for a detached ADU that meets the setbacks and rules; the biggest constraint is existing buildings + 10 ft separation. An attached or internal ADU may still be possible: ask the city.",
+   "summary": "We found no spot for a detached ADU that meets the setbacks and rules; the biggest constraint is existing buildings + 6 ft separation. An attached or internal ADU may still be possible: ask the city.",
    "buildable_area": null,
    "buildable_area_sqft": 0,
    "max_adu_footprint_sqft": 0,
@@ -295,7 +295,7 @@
     },
     {
      "key": "building_separation",
-     "label": "existing buildings + 10 ft separation",
+     "label": "existing buildings + 6 ft separation",
      "removed_sqft": 536.0,
      "rule_ids": [
       "city_adu_separation_from_principal"
@@ -377,6 +377,8 @@
     ]
    },
    "buildable_area_status": "estimated",
+   "shoreland_review_area": null,
+   "shoreland_review_sqft": null,
    "proposed_adu": null,
    "confidence": 0.25,
    "confidence_label": "low",
@@ -462,7 +464,7 @@
     }
    ],
    "caveats": [
-    "Building separation of 10 ft is a planning assumption, not a code rule (the city's required separation is unknown; rules oq_7).",
+    "Building separation of 6 ft is a planning assumption, not a code rule (the city's required separation is unknown; rules oq_7).",
     "Parts narrower than 12 ft are dropped (planning assumption, not a code rule).",
     "The area between the house and the front lot line is excluded (Sec. 6.6.2(A)(9)); exactly how the city draws 'between' is an open question (rules oq_6).",
     "ADU size cap = 0.67 x the largest home's floor area. We estimated that floor area as 1,428 sq ft (footprint x 2 stories); the assessor's real floor area may differ."
@@ -1472,7 +1474,7 @@
    ]
   },
   "best_use": {
-   "summary": "Needs info: no option is both clearly allowed and confident enough to recommend.",
+   "summary": "Needs info: no option is both clearly allowed and confident enough to recommend. 2 of 6 options are allowed by our analysis, but with low confidence (layout of the existing house, size cap or site data unknown).",
    "recommended_option_id": null,
    "options": [
     {
@@ -1765,7 +1767,7 @@
      "notes": []
     }
    ],
-   "confidence": 0.45,
+   "confidence": 0.25,
    "confidence_label": "low",
    "caveats": [
     "Value added = long-term rent NOI / cap rate - project cost. The cap rate (5-7%) comes from secondary sources on Portland small multifamily; 1-4 unit homes usually sell on comparable sales, so treat it as a rough guide.",
@@ -1779,7 +1781,7 @@
    "recommend_min_confidence": 0.5
   },
   "permit_readiness": {
-   "summary": "Needs info before design: nonconforming lot (the city must agree the project does not increase the nonconformity); no option is confident enough to recommend.",
+   "summary": "Needs info before design: nonconforming lot (the city must agree the project does not increase the nonconformity); no option is confident enough to recommend. (Checklist and fees shown for a detached ADU.)",
    "status": "needs_info",
    "permit_path": [
     {
@@ -1863,8 +1865,8 @@
    ],
    "checklist": [
     {
-     "id": "zoning_allows_adu",
-     "item": "Zoning allows an ADU on this lot",
+     "id": "zone_confirmed",
+     "item": "Zoning allows an ADU on this lot (zone RN-4)",
      "status": "have",
      "source": "rule",
      "note": "Yes, your lot likely allows 1–2 ADUs. The lot is capped at 4 principal homes (ADUs are not counted); with 1 on record, that means up to 3 more principal homes plus up to 2 ADUs (6 homes in total).",
@@ -1876,7 +1878,98 @@
      }
     },
     {
-     "id": "lot_survey",
+     "id": "overlays_checked",
+     "item": "Overlays checked (historic, shoreland, flood, island)",
+     "status": "have",
+     "source": "data",
+     "note": "Found: none. From city/FEMA layers; wetlands and streams are not mapped in our data.",
+     "citation": {
+      "rule_id": "shoreland_extent",
+      "code_section": "Ch. 14, Sec. 11.2; Sec. 5.2.2(B) (measured distance controls over map)",
+      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+      "verification": "primary_text"
+     }
+    },
+    {
+     "id": "buildable_area",
+     "item": "Buildable area for the planned unit",
+     "status": "blocker",
+     "source": "data",
+     "note": "We found no spot for a detached ADU that meets the setbacks and rules; the biggest constraint is existing buildings + 6 ft separation. An attached or internal ADU may still be possible: ask the city.",
+     "citation": {
+      "rule_id": "city_adu_detached_setbacks",
+      "code_section": "Ch. 14, Sec. 6.6.2(A)(8)",
+      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+      "verification": "primary_text"
+     }
+    },
+    {
+     "id": "principal_gfa",
+     "item": "Existing building gross floor area (sets the 2/3 ADU size cap)",
+     "status": "unknown",
+     "source": "owner",
+     "note": "We estimated it from footprint x stories; the assessor's floor area was not in our data.",
+     "citation": {
+      "rule_id": "city_adu_max_size",
+      "code_section": "Ch. 14, Sec. 6.6.2(A)(5)",
+      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+      "verification": "primary_text"
+     }
+    },
+    {
+     "id": "existing_units",
+     "item": "Existing dwelling units",
+     "status": "have",
+     "source": "data",
+     "note": "Assessor: 1 unit(s), land use 'single family'.",
+     "citation": {
+      "rule_id": "city_zone_max_units_per_lot",
+      "code_section": "Ch. 14, Sec. 6.2.3(B)",
+      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+      "verification": "primary_text"
+     }
+    },
+    {
+     "id": "street_access",
+     "item": "Frontage on an accepted street of adequate width",
+     "status": "unknown",
+     "source": "data",
+     "note": "Accepted-street status is not in our data.",
+     "citation": {
+      "rule_id": "city_adu_street_access",
+      "code_section": "Ch. 14, Sec. 6.4.1(A), (C)(2)",
+      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+      "verification": "primary_text"
+     }
+    },
+    {
+     "id": "sewer_available",
+     "item": "Sewer available (capacity + connection), written verification before the CO",
+     "status": "needed",
+     "source": "owner",
+     "note": "Mainland lots are assumed sewered; the city may require a new lateral.",
+     "citation": {
+      "rule_id": "state_adu_water_wastewater",
+      "code_section": "30-A M.R.S. sec. 4364-B(7); sec. 4364-A(4)",
+      "source_url": "https://legislature.maine.gov/statutes/30-A/title30-Asec4364-B.html",
+      "verification": "primary_text"
+     }
+    },
+    {
+     "id": "water_service",
+     "item": "Water service (Portland Water District) or a well test",
+     "status": "needed",
+     "source": "owner",
+     "note": "Branch or new service; check PWD fees.",
+     "citation": {
+      "rule_id": "state_adu_water_wastewater",
+      "code_section": "30-A M.R.S. sec. 4364-B(7); sec. 4364-A(4)",
+      "source_url": "https://legislature.maine.gov/statutes/30-A/title30-Asec4364-B.html",
+      "verification": "primary_text"
+     }
+    },
+    {
+     "id": "boundary_survey",
      "item": "Boundary survey (lot lines, existing buildings, setbacks)",
      "status": "needed",
      "source": "builder",
@@ -1889,16 +1982,37 @@
      }
     },
     {
-     "id": "existing_floor_area",
-     "item": "Existing building gross floor area (sets the 2/3 ADU size cap)",
-     "status": "unknown",
-     "source": "owner",
-     "note": "We estimated it from footprint x stories; the assessor's floor area was not in our data.",
+     "id": "site_plan_preliminary",
+     "item": "Preliminary site plan (PDF)",
+     "status": "have",
+     "source": "data",
+     "note": "Preliminary site plan generated by Lot Check (not a survey): /data/plans/017-G040001.pdf",
+     "citation": null
+    },
+    {
+     "id": "floor_plans_elevations",
+     "item": "Floor plans and elevations",
+     "status": "needed",
+     "source": "builder",
+     "note": "Designer/builder.",
      "citation": {
-      "rule_id": "city_adu_max_size",
-      "code_section": "Ch. 14, Sec. 6.6.2(A)(5)",
-      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
-      "verification": "primary_text"
+      "rule_id": "city_adu_permit",
+      "code_section": "P&I Zoning FAQ (1-10-25); Ch. 14 Art. 15 (impact fees)",
+      "source_url": "https://content.civicplus.com/api/assets/fcb2e759-20c5-4180-8874-466da55bfebf",
+      "verification": "primary_snippet"
+     }
+    },
+    {
+     "id": "owner_authorization",
+     "item": "Owner authorization to apply",
+     "status": "needed",
+     "source": "owner",
+     "note": "",
+     "citation": {
+      "rule_id": "city_adu_permit",
+      "code_section": "P&I Zoning FAQ (1-10-25); Ch. 14 Art. 15 (impact fees)",
+      "source_url": "https://content.civicplus.com/api/assets/fcb2e759-20c5-4180-8874-466da55bfebf",
+      "verification": "primary_snippet"
      }
     },
     {
@@ -1919,7 +2033,7 @@
      "item": "Required separation between the ADU and the house",
      "status": "unknown",
      "source": "rule",
-     "note": "No zoning separation found; we used a 10 ft planning assumption. Ask at the pre-application meeting.",
+     "note": "No zoning separation found; we used a 6 ft planning assumption (built ADUs in Portland sit 2.7-6 ft from other buildings). Ask at the pre-application meeting.",
      "citation": {
       "rule_id": "city_adu_separation_from_principal",
       "code_section": "",
@@ -1928,24 +2042,24 @@
      }
     },
     {
-     "id": "street_access",
-     "item": "Frontage on an accepted street of adequate width",
-     "status": "unknown",
-     "source": "data",
-     "note": "Accepted-street status is not in our data.",
+     "id": "planning_board_not_required",
+     "item": "Planning Board review not required",
+     "status": "have",
+     "source": "rule",
+     "note": "State law bars Planning Board review for ADUs and for 4 or fewer units in one structure (in effect 2026-07-01; the c.733 ADU-specific wording applies from 2027-07-01). Portland permits ADUs with a building permit.",
      "citation": {
-      "rule_id": "city_adu_street_access",
-      "code_section": "Ch. 14, Sec. 6.4.1(A), (C)(2)",
-      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+      "rule_id": "state_no_planning_board_adu",
+      "code_section": "30-A M.R.S. sec. 4364-A(5-A); sec. 4364-B(8)(A) (repealed by c.733 sec.19)",
+      "source_url": "https://legislature.maine.gov/statutes/30-A/title30-Asec4364-A-2.html",
       "verification": "primary_text"
      }
     },
     {
-     "id": "ledge_test_pit",
-     "item": "Test pit for ledge (bedrock) at the ADU spot",
+     "id": "ledge",
+     "item": "Ledge (bedrock) at the building spot",
      "status": "needed",
      "source": "builder",
-     "note": "Soil-map ledge risk: unknown.",
+     "note": "Soil-map ledge risk: unknown. A test pit is advised.",
      "citation": {
       "rule_id": "data_ssurgo_depth_to_bedrock",
       "code_section": "USDA NRCS SSURGO depth to bedrock (1:24,000)",
@@ -1955,7 +2069,7 @@
     },
     {
      "id": "crane_access",
-     "item": "Crane/truck access to the ADU spot (modular)",
+     "item": "Crane/truck access to the building spot (modular)",
      "status": "unknown",
      "source": "data",
      "note": "From our clear-path and crane-reach check; overhead wires and trees not checked.",
@@ -1964,19 +2078,6 @@
       "code_section": "Planning assumption (not a code rule)",
       "source_url": "",
       "verification": "unverified"
-     }
-    },
-    {
-     "id": "utility_capacity",
-     "item": "Written verification of sewer capacity/connection and water supply",
-     "status": "needed",
-     "source": "owner",
-     "note": "Required before the certificate of occupancy.",
-     "citation": {
-      "rule_id": "state_adu_water_wastewater",
-      "code_section": "30-A M.R.S. sec. 4364-B(7); sec. 4364-A(4)",
-      "source_url": "https://legislature.maine.gov/statutes/30-A/title30-Asec4364-B.html",
-      "verification": "primary_text"
      }
     },
     {
@@ -2005,10 +2106,9 @@
    },
    "fees_for_option": "adu_detached",
    "site_plan_pdf": "/data/plans/017-G040001.pdf",
-   "confidence": 0.49,
+   "confidence": 0.0,
    "confidence_label": "low",
    "caveats": [
-    "No Planning Board review: state law (in effect since 2026-07-01) bars it for ADUs and 4-or-fewer-unit projects; Portland permits ADUs with a building permit.",
     "Fees: building permit (2014 Portland fee formula, inflated) plus impact/connection fees (2018 base amounts; whether an ADU pays them is an open question). Estimates.",
     "Typical durations are planning estimates, not published city review times."
    ]
@@ -2018,7 +2118,7 @@
   "nonconforming lot: lot area 966 sq ft is below the zone minimum of 2,000 sq ft; street frontage 20 ft is below the zone minimum of 20 ft."
  ],
  "disclaimer": "Estimate only. Verify with the City of Portland Permitting & Inspections office before building.",
- "generated_at": "2026-12-15T04:17:04+00:00",
+ "generated_at": "2026-12-15T04:27:44+00:00",
  "data_versions": {
   "portland_address_points": "2026-12-14",
   "portland_assessor_2023": "2026-12-14",
