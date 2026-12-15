@@ -1,11 +1,8 @@
-/**
- * v1.1 answers for builders: "Best use of this lot" and "Permit readiness".
- * Same ruled-row layout (question on the left, confidence under it) as the four answers.
- */
+/** Builder answers: best use and permit readiness. */
 import { AnswerRow, Citations } from "@/components/answers";
 import SitePlanButton from "@/components/SitePlanButton";
 import type { SitePlanInput } from "@/lib/site-plan-pdf";
-import { money, sqft, years } from "@/lib/format";
+import { kmoney, money, sqft, years } from "@/lib/format";
 import type { BestUseAnswer, BestUseOption, ChecklistStatus, Citation, PermitReadiness } from "@/lib/lot-report";
 import { PERMIT_STATUS_TEXT } from "@/lib/lot-summary";
 
@@ -19,12 +16,12 @@ const allowedText = (v: boolean | null) => (v === true ? "Allowed" : v === false
 export function BestUseRow({ a }: { a: BestUseAnswer | null }) {
   if (!a) {
     return (
-      <NotAssessed id="best-use" question="Best use of this lot" text="Best-use options for this lot haven’t been worked out yet." />
+      <NotAssessed id="best-use" question="Best use" text="Not assessed." />
     );
   }
   const citations = [...a.citations, ...a.options.flatMap((o) => o.citations)];
   return (
-    <AnswerRow id="best-use" question="Best use of this lot" summary={a.summary} label={a.confidence_label} caveats={a.caveats}>
+    <AnswerRow id="best-use" question="Best use" headline={bestUseHeadline(a)} label={a.confidence_label} caveats={a.caveats}>
       <ul className="options-compare" aria-label="Options compared">
         {a.options.map((o) => (
           <OptionColumn key={o.id} o={o} recommended={o.id === a.recommended_option_id} siteVisit={o.id === a.site_visit_option_id} />
@@ -40,7 +37,7 @@ function OptionColumn({ o, recommended, siteVisit = false }: { o: BestUseOption;
   return (
     <li className={`option${recommended ? " recommended" : ""}${off ? " off" : ""}`} data-option={o.id}>
       {/* Six fixed children so the columns line up row by row (CSS subgrid). */}
-      <p className="option-tag">{recommended ? "Recommended" : siteVisit ? "Worth checking on the site visit" : ""}</p>
+      <p className="option-tag">{recommended ? "Recommended" : siteVisit ? "Check on site" : ""}</p>
       <h4>{o.label}</h4>
       <p className={`option-allowed ${o.allowed === true ? "yes" : o.allowed === false ? "no" : "unclear"}`}>
         {allowedText(o.allowed)}
@@ -51,7 +48,7 @@ function OptionColumn({ o, recommended, siteVisit = false }: { o: BestUseOption;
           <dd>{o.units_added ?? "Not known"}</dd>
         </div>
         <div>
-          <dt>Footprint that fits</dt>
+          <dt>Footprint</dt>
           <dd>{sqft(o.buildable_footprint_sqft)}</dd>
         </div>
         <div>
@@ -59,11 +56,11 @@ function OptionColumn({ o, recommended, siteVisit = false }: { o: BestUseOption;
           <dd>{off ? "n/a" : rangeText(o.est_cost)}</dd>
         </div>
         <div>
-          <dt>Monthly rent</dt>
+          <dt>Rent / mo</dt>
           <dd>{off ? "n/a" : money(o.est_monthly_income)}</dd>
         </div>
         <div>
-          <dt>Pays back in</dt>
+          <dt>Payback</dt>
           <dd>{off ? "n/a" : years(o.payback_years)}</dd>
         </div>
         <div>
@@ -72,7 +69,7 @@ function OptionColumn({ o, recommended, siteVisit = false }: { o: BestUseOption;
         </div>
       </dl>
       {o.blockers.length + o.reviews_triggered.length === 0 ? (
-        <p className="option-notes none">No blockers found</p>
+        <p className="option-notes none">No blockers</p>
       ) : (
         <ul className="option-notes">
           {o.blockers.map((b, i) => (
@@ -115,7 +112,7 @@ export function PermitReadinessRow({ a, lotId, sitePlanUrl, sitePlanInput }: {
   sitePlanInput?: Omit<SitePlanInput, "url">;
 }) {
   if (!a) {
-    return <NotAssessed id="permit" question="Permit readiness" text="Permit readiness for this lot hasn’t been worked out yet." />;
+    return <NotAssessed id="permit" question="Permit readiness" text="Not assessed." />;
   }
   const citations = dedupe([
     ...a.citations,
@@ -127,7 +124,7 @@ export function PermitReadinessRow({ a, lotId, sitePlanUrl, sitePlanInput }: {
     <AnswerRow
       id="permit"
       question="Permit readiness"
-      summary={a.summary}
+      headline={permitHeadline(a)}
       label={a.confidence_label}
       caveats={a.caveats}
       before={
@@ -138,7 +135,7 @@ export function PermitReadinessRow({ a, lotId, sitePlanUrl, sitePlanInput }: {
     >
       {a.checklist.length > 0 && (
         <div className="block">
-          <h4>What’s in hand and what’s missing</h4>
+          <h4>Checklist</h4>
           <ul className="checklist">
             {a.checklist.map((c) => (
               <li key={c.id} data-status={c.status}>
@@ -147,7 +144,7 @@ export function PermitReadinessRow({ a, lotId, sitePlanUrl, sitePlanInput }: {
                   <strong>{c.item}</strong>
                   <span className="check-state">
                     {CHECK_TEXT[c.status]}
-                    {c.source ? `, from ${c.source === "data" ? "public data" : c.source === "rule" ? "the code" : `the ${c.source}`}` : ""}
+                    {c.source ? ` (${c.source === "data" ? "public data" : c.source === "rule" ? "code" : c.source})` : ""}
                   </span>
                   {c.note && <p>{c.note}</p>}
                 </div>
@@ -159,7 +156,7 @@ export function PermitReadinessRow({ a, lotId, sitePlanUrl, sitePlanInput }: {
 
       {a.reviews_triggered.length > 0 && (
         <div className="block">
-          <h4>Reviews this project triggers</h4>
+          <h4>Reviews triggered</h4>
           <ul className="reviews">
             {a.reviews_triggered.map((r, i) => (
               <li key={i}>
@@ -187,7 +184,7 @@ export function PermitReadinessRow({ a, lotId, sitePlanUrl, sitePlanInput }: {
 
       <dl className="figures">
         <div>
-          <dt>City fees, likely</dt>
+          <dt>City fees</dt>
           <dd>{money(a.fees_estimate?.likely)}</dd>
         </div>
         <div>
@@ -205,15 +202,36 @@ export function PermitReadinessRow({ a, lotId, sitePlanUrl, sitePlanInput }: {
           <SitePlanButton input={sitePlanInput} />
         ) : (
           <p className="plan-note" data-testid="site-plan-missing">
-            No printable PDF for this lot yet. <a href="#get-report">Request the full packet</a> for one.
+            No PDF for this lot. <a href="#get-report">Request the packet</a>.
           </p>
         )}
-        <p className="plan-note">Preliminary, not for construction. Verify with a survey and Portland Permitting &amp; Inspections.</p>
+        <p className="plan-note">Preliminary. Not for construction.</p>
       </div>
 
       <Citations citations={citations} />
     </AnswerRow>
   );
+}
+
+function bestUseHeadline(a: BestUseAnswer): string {
+  const rec = a.options.find((o) => o.id === a.recommended_option_id);
+  if (!rec) return `${a.options.length} options compared.`;
+  const parts = [`${rec.label}.`];
+  if (rec.est_cost?.likely != null) parts.push(`${kmoney(rec.est_cost.likely)} build`);
+  if (rec.est_monthly_income != null) parts.push(`${money(rec.est_monthly_income)}/mo rent`);
+  return parts.length > 1 ? `${parts[0]} ${parts.slice(1).join(", ")}.` : parts[0];
+}
+
+function permitHeadline(a: PermitReadiness): string {
+  const need = a.checklist.filter((c) => c.status === "needed" || c.status === "unknown").length;
+  const block = a.checklist.filter((c) => c.status === "blocker").length;
+  const bits = [
+    `${a.reviews_triggered.length} review${a.reviews_triggered.length === 1 ? "" : "s"} triggered`,
+    `${need} item${need === 1 ? "" : "s"} to gather`,
+  ];
+  if (block) bits.push(`${block} blocker${block === 1 ? "" : "s"}`);
+  if (a.fees_estimate?.likely != null) bits.push(`about ${money(a.fees_estimate.likely)} in city fees`);
+  return `${bits.join(", ")}.`.replace(/^./, (c) => c.toUpperCase());
 }
 
 function NotAssessed({ id, question, text }: { id: string; question: string; text: string }) {

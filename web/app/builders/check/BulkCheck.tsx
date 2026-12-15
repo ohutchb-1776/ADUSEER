@@ -25,7 +25,7 @@ export default function BulkCheck() {
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (lines.length === 0) return setState({ step: "idle", error: "Paste at least one address." });
-    if (tooMany) return setState({ step: "idle", error: `Paste ${MAX_ADDRESSES} addresses or fewer. Split longer lists into batches.` });
+    if (tooMany) return setState({ step: "idle", error: `Limit ${MAX_ADDRESSES} addresses per batch.` });
     setState({ step: "checking" });
     try {
       // NFR-4 / AC-46: match in the browser; only lot ids (never address text) go over the network.
@@ -41,7 +41,7 @@ export default function BulkCheck() {
       );
       setState({ step: "done", rows });
     } catch {
-      setState({ step: "idle", error: "The check didn’t run. Check your connection and try again." });
+      setState({ step: "idle", error: "Check failed. Check the connection and retry." });
     }
   };
 
@@ -96,7 +96,7 @@ export default function BulkCheck() {
               Export CSV
             </button>
           </div>
-          {matched.length > 0 && <PrecheckTable rows={matched} caption="Open a lot for the full pre-check, site plan and share link." />}
+          {matched.length > 0 && <PrecheckTable rows={matched} caption="Open a lot for the full report and site plan." />}
 
           {unmatched.length > 0 && (
             <div className="search-empty" role="note">
@@ -107,8 +107,8 @@ export default function BulkCheck() {
                 ))}
               </ul>
               <p>
-                We match on house number and street, like “29 Bowdoin St”. Check the spelling and make
-                sure the lot is in the city of Portland (not South Portland or Westbrook). Our list covers residential lots only.
+                Matched on number and street (“29 Bowdoin St”). City of Portland residential lots only, not South
+                Portland or Westbrook.
               </p>
             </div>
           )}

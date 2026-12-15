@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CONFIDENCE_TEXT, LEDGE_TEXT, feet, money, sqft, verificationText, years } from "@/lib/format";
+import { CONFIDENCE_TEXT, LEDGE_TEXT, feet, kmoney, money, sqft, verificationText, years } from "@/lib/format";
 import type {
   CanIAnswer,
   Citation,
@@ -27,12 +27,12 @@ export function Confidence({ label }: { label: ConfidenceLabel }) {
 
 const WEAK = new Set(["secondary", "conflicting", "unverified"]);
 
-export function Citations({ citations, label = "code sections" }: { citations: Citation[]; label?: string }) {
+export function Citations({ citations, label = "Sources" }: { citations: Citation[]; label?: string }) {
   if (citations.length === 0) return null;
   return (
     <details className="sources">
       <summary>
-        Show {citations.length} {citations.length === 1 ? label.replace(/s$/, "") : label}
+        {label} ({citations.length})
       </summary>
       <ul>
         {citations.map((c, i) => (
@@ -55,28 +55,27 @@ export function Citations({ citations, label = "code sections" }: { citations: C
   );
 }
 
-export function Caveats({ caveats, label }: { caveats: string[]; label: ConfidenceLabel }) {
-  if (label !== "low" && caveats.length === 0) return null;
+/** Engine notes and assumptions, collapsed. */
+export function Notes({ notes, label = "Notes and assumptions" }: { notes: string[]; label?: string }) {
+  if (notes.length === 0) return null;
   return (
-    <div className={`caution ${label}`}>
-      <strong>{label === "low" ? "Check this with the city before relying on it" : "Keep in mind"}</strong>
-      {caveats.length > 0 ? (
-        <ul>
-          {caveats.map((c, i) => (
-            <li key={i}>{c}</li>
-          ))}
-        </ul>
-      ) : (
-        <p style={{ margin: 0 }}>Our sources for this answer are thin or disagree.</p>
-      )}
-    </div>
+    <details className="sources notes">
+      <summary>
+        {label} ({notes.length})
+      </summary>
+      <ul>
+        {notes.map((c, i) => (
+          <li key={i}>{c}</li>
+        ))}
+      </ul>
+    </details>
   );
 }
 
 export function AnswerRow({
   id,
   question,
-  summary,
+  headline,
   label,
   caveats,
   before,
@@ -84,24 +83,25 @@ export function AnswerRow({
 }: {
   id: string;
   question: string;
-  summary: string;
+  /** One line of figures, built from the data. */
+  headline: ReactNode;
   label: ConfidenceLabel;
   caveats: string[];
-  /** Shown above the summary (e.g. a status badge). */
+  /** Shown above the headline (e.g. a status badge). */
   before?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <article className="answer" aria-labelledby={`${id}-q`} data-testid={`answer-${id}`}>
+    <article className="answer" id={id} aria-labelledby={`${id}-q`} data-testid={`answer-${id}`}>
       <div className="answer-q">
         <h3 id={`${id}-q`}>{question}</h3>
         <Confidence label={label} />
       </div>
-      <div>
+      <div className="answer-body">
         {before}
-        <p className="answer-summary">{summary}</p>
-        <Caveats caveats={caveats} label={label} />
+        <p className="answer-summary">{headline}</p>
         {children}
+        <Notes notes={caveats} />
       </div>
     </article>
   );
@@ -110,20 +110,30 @@ export function AnswerRow({
 const allowedText = (v: boolean | null) => (v === true ? "Yes" : v === false ? "No" : "Unclear");
 
 export function CanIAnswerRow({ a }: { a: CanIAnswer }) {
+  const headline =
+    a.adu_allowed === true
+      ? `ADU allowed. Up to ${a.max_adus ?? "?"} ADU${a.max_adus === 1 ? "" : "s"}, ${a.max_total_units ?? "?"} homes total on the lot.`
+      : a.adu_allowed === false
+        ? "ADU not allowed in this zone."
+        : "ADU status unclear for this lot.";
   return (
-    <AnswerRow id="can-i" question="Can I build an ADU?" summary={a.summary} label={a.confidence_label} caveats={a.caveats}>
+    <AnswerRow id="allowed" question="ADU allowed" headline={headline} label={a.confidence_label} caveats={a.caveats}>
       <dl className="figures">
         <div>
           <dt>ADU allowed</dt>
           <dd>{allowedText(a.adu_allowed)}</dd>
         </div>
         <div>
-          <dt>ADUs on this lot</dt>
+          <dt>ADUs</dt>
           <dd>{a.max_adus ?? "Not known"}</dd>
         </div>
         <div>
-          <dt>Homes on the lot in total</dt>
+          <dt>Homes in total</dt>
           <dd>{a.max_total_units ?? "Not known"}</dd>
+        </div>
+        <div>
+          <dt>Homes on record</dt>
+          <dd>{(a as { existing_units?: number | null }).existing_units ?? "Not known"}</dd>
         </div>
       </dl>
       <Citations citations={a.citations} />
@@ -133,19 +143,22 @@ export function CanIAnswerRow({ a }: { a: CanIAnswer }) {
 
 export function WhereAnswerRow({ a }: { a: WhereAnswer }) {
   const s = a.setbacks_ft;
+  const headline = a.buildable_area
+    ? `${sqft(a.buildable_area_sqft)} buildable. Largest ADU footprint ${sqft(a.max_adu_footprint_sqft)}.`
+    : "No buildable area for a detached ADU.";
   return (
-    <AnswerRow id="where" question="Where would it go?" summary={a.summary} label={a.confidence_label} caveats={a.caveats}>
+    <AnswerRow id="placement" question="Placement" headline={headline} label={a.confidence_label} caveats={a.caveats}>
       <dl className="figures">
         <div>
           <dt>Buildable area</dt>
-          <dd>{a.buildable_area ? sqft(a.buildable_area_sqft) : "None found"}</dd>
+          <dd>{a.buildable_area ? sqft(a.buildable_area_sqft) : "None"}</dd>
         </div>
         <div>
-          <dt>Largest ADU footprint</dt>
+          <dt>Max footprint</dt>
           <dd>{sqft(a.max_adu_footprint_sqft)}</dd>
         </div>
         <div>
-          <dt>Largest ADU floor area</dt>
+          <dt>Max floor area</dt>
           <dd>{sqft(a.max_adu_size_sqft)}</dd>
         </div>
         <div>
@@ -153,9 +166,9 @@ export function WhereAnswerRow({ a }: { a: WhereAnswer }) {
           <dd>{feet(a.max_height_ft)}</dd>
         </div>
         <div>
-          <dt>Setbacks (front, side, rear)</dt>
+          <dt>Setbacks F / S / R</dt>
           <dd>
-            {feet(s.front)}, {feet(s.side)}, {feet(s.rear)}
+            {feet(s.front)} / {feet(s.side)} / {feet(s.rear)}
           </dd>
         </div>
         <div>
@@ -172,8 +185,16 @@ export function CostAnswerRow({ a }: { a: CostAnswer }) {
   const hasRange = a.low != null && a.likely != null && a.high != null && a.high > a.low;
   const pos = hasRange ? ((a.likely! - a.low!) / (a.high! - a.low!)) * 100 : 50;
   const depthFt = a.ledge.depth_to_bedrock_in == null ? null : a.ledge.depth_to_bedrock_in / 12;
+  const ref = (a as { reference_adu_sqft?: number | null }).reference_adu_sqft;
+  const build = a.build_type === "modular" ? "modular" : a.build_type === "site_built" ? "site-built" : a.build_type;
   return (
-    <AnswerRow id="cost" question="What would it cost?" summary={a.summary} label={a.confidence_label} caveats={a.caveats}>
+    <AnswerRow
+      id="cost"
+      question="Cost"
+      headline={`${kmoney(a.likely)} likely, ${kmoney(a.low)} to ${kmoney(a.high)}. ${ref ? `${Math.round(ref)} sq ft` : "Reference"} ${build} detached ADU.`}
+      label={a.confidence_label}
+      caveats={[...(a.access.note ? [a.access.note] : []), ...a.caveats]}
+    >
       <dl className="cost-range">
         <div className="numbers">
           <div>
@@ -202,86 +223,102 @@ export function CostAnswerRow({ a }: { a: CostAnswer }) {
         </div>
         <div>
           <dt>Depth to bedrock</dt>
-          <dd>{depthFt == null ? "Not known" : `About ${depthFt.toFixed(1)} ft`}</dd>
+          <dd>{depthFt == null ? "Not known" : `${depthFt.toFixed(1)} ft`}</dd>
         </div>
         <div>
           <dt>Crane or truck access</dt>
-          <dd>{a.access.crane_ok === true ? "Looks OK" : a.access.crane_ok === false ? "Tight" : "Not known"}</dd>
+          <dd>{a.access.crane_ok === true ? "OK" : a.access.crane_ok === false ? "Tight" : "Not known"}</dd>
         </div>
         <div>
-          <dt>Build type assumed</dt>
-          <dd>{a.build_type === "modular" ? "Modular" : a.build_type === "site_built" ? "Built on site" : a.build_type}</dd>
+          <dt>Build type</dt>
+          <dd>{a.build_type === "modular" ? "Modular" : a.build_type === "site_built" ? "Site-built" : a.build_type}</dd>
         </div>
       </dl>
-      {a.access.note && <p>{a.access.note}</p>}
-      {a.ledge.source && (
-        <p className="plan-note" style={{ marginTop: "-0.5rem", marginBottom: "1.25rem" }}>
-          Ledge estimate from {a.ledge.source} soil survey data.
-        </p>
-      )}
       {a.line_items.length > 0 && (
-        <div className="table-scroll">
-          <table className="data">
-            <caption>What goes into the cost</caption>
-            <thead>
-              <tr>
-                <th scope="col">Item</th>
-                <th scope="col" className="num">Low</th>
-                <th scope="col" className="num">Likely</th>
-                <th scope="col" className="num">High</th>
-              </tr>
-            </thead>
-            <tbody>
-              {a.line_items.map((li) => (
-                <tr key={li.name}>
-                  <th scope="row" style={{ fontWeight: 400 }}>{li.name}</th>
-                  <td className="num">{money(li.low)}</td>
-                  <td className="num">{money(li.likely)}</td>
-                  <td className="num">{money(li.high)}</td>
+        <details className="sources">
+          <summary>Line items ({a.line_items.length})</summary>
+          <div className="table-scroll">
+            <table className="data">
+              <thead>
+                <tr>
+                  <th scope="col">Item</th>
+                  <th scope="col" className="num">Low</th>
+                  <th scope="col" className="num">Likely</th>
+                  <th scope="col" className="num">High</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {a.line_items.map((li) => (
+                  <tr key={li.name}>
+                    <th scope="row" style={{ fontWeight: 400 }}>{li.name}</th>
+                    <td className="num">{money(li.low)}</td>
+                    <td className="num">{money(li.likely)}</td>
+                    <td className="num">{money(li.high)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
       )}
       <Citations citations={a.citations} />
     </AnswerRow>
   );
 }
 
+const SCENARIO_SHORT: Record<string, string> = {
+  long_term: "Long-term lease",
+  mid_term: "Furnished mid-term",
+  voucher: "Housing voucher",
+  owner_swap: "Owner moves into ADU",
+};
+
 export function EarningsAnswerRow({ a }: { a: EarningsAnswer }) {
+  const lt = a.scenarios.find((s) => s.id === "long_term") ?? a.scenarios[0];
+  const notes = [...a.caveats, ...[...new Set(a.scenarios.flatMap((s) => s.rules_notes))]];
   return (
-    <AnswerRow id="earnings" question="What could it earn?" summary={a.summary} label={a.confidence_label} caveats={a.caveats}>
-      <ul className="scenarios">
-        {a.scenarios.map((s) => (
-          <li key={s.id} data-scenario={s.id}>
-            <h4>{s.label}</h4>
-            <dl>
-              <div>
-                <dt>{s.id === "owner_swap" ? "Rent from the main house" : "Monthly rent"}</dt>
-                <dd>{money(s.monthly_income)}</dd>
-              </div>
-              <div>
-                <dt>Yearly cash flow after costs</dt>
-                <dd>{money(s.annual_net_cash_flow)}</dd>
-              </div>
-              <div>
-                <dt>Time to pay back the build</dt>
-                <dd>{years(s.payback_years)}</dd>
-              </div>
-            </dl>
-            {s.rules_notes.length > 0 && (
-              <ul>
-                {s.rules_notes.map((n, i) => (
-                  <li key={i}>{n}</li>
-                ))}
-              </ul>
-            )}
-            <Citations citations={s.citations} label="rule sources" />
-          </li>
-        ))}
-      </ul>
-      <Citations citations={a.citations} />
+    <AnswerRow
+      id="income"
+      question="Income"
+      headline={lt ? `${money(lt.monthly_income)}/mo long-term rent. Payback ${years(lt.payback_years)}.` : "No rent estimate."}
+      label={a.confidence_label}
+      caveats={notes}
+    >
+      <div className="table-scroll">
+        <table className="data scenarios-table">
+          <thead>
+            <tr>
+              <th scope="col">Use</th>
+              <th scope="col" className="num">Rent / mo</th>
+              <th scope="col" className="num">Net / yr</th>
+              <th scope="col" className="num">Payback</th>
+            </tr>
+          </thead>
+          <tbody>
+            {a.scenarios.map((s) => (
+              <tr key={s.id} data-scenario={s.id}>
+                <th scope="row" title={s.label}>
+                  {SCENARIO_SHORT[s.id] ?? s.label}
+                </th>
+                <td className="num">{money(s.monthly_income)}</td>
+                <td className="num">{money(s.annual_net_cash_flow)}</td>
+                <td className="num">{years(s.payback_years)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <Citations citations={dedupeCitations([...a.citations, ...a.scenarios.flatMap((s) => s.citations)])} />
     </AnswerRow>
   );
+}
+
+function dedupeCitations(list: Citation[]): Citation[] {
+  const seen = new Set<string>();
+  return list.filter((c) => {
+    const k = `${c.rule_id}|${c.code_section}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
 }

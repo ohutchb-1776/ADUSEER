@@ -21,9 +21,9 @@ export async function postRequest(body: Record<string, string | boolean>): Promi
     });
     if (res.ok) return { ok: true };
     const data = (await res.json().catch(() => ({}))) as { error?: string; fieldErrors?: Record<string, string> };
-    return { ok: false, fieldErrors: data.fieldErrors ?? {}, message: data.error ?? "Your request was not sent." };
+    return { ok: false, fieldErrors: data.fieldErrors ?? {}, message: data.error ?? "Not sent." };
   } catch {
-    return { ok: false, fieldErrors: {}, message: "Your request was not sent. Check your connection and try again." };
+    return { ok: false, fieldErrors: {}, message: "Not sent. Check the connection and retry." };
   }
 }
 

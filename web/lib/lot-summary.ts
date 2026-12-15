@@ -56,7 +56,7 @@ const yesNo = (v: boolean | null) => (v === true ? "Yes" : v === false ? "No" : 
 
 /** CSV with one line per pasted address, in the order pasted. `origin` makes the lot links absolute. */
 export function rowsToCsv(rows: CheckRow[], origin: string): string {
-  const header = ["Address you entered", "Matched address", "Zone", "ADU allowed", "Best use", "Permit status", "Confidence", "Lot page"];
+  const header = ["Input address", "Matched address", "Zone", "ADU allowed", "Best use", "Permit status", "Confidence", "Lot page"];
   const lines = rows.map((r) => {
     if (r.status === "unmatched") return [r.input, "No match", "", "", "", "", "", ""];
     if (r.status === "unreadable") return [r.input, r.address, "", "", "", "Report couldn't be read", "", `${origin}/lot/${r.lot_id}`];

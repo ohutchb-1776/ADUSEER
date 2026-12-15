@@ -64,8 +64,8 @@ export const ReportRequestInputSchema = z.preprocess(
     z.object({ kind: z.literal("builder_match"), ...lotRequest }),
     z.object({
       kind: z.literal("builder_signup"),
-      name: z.string().trim().min(1, { error: "Enter your name." }).max(120),
-      company: z.string().trim().min(1, { error: "Enter your company name." }).max(160),
+      name: z.string().trim().min(1, { error: "Name required." }).max(120),
+      company: z.string().trim().min(1, { error: "Company required." }).max(160),
       builder_type: z.preprocess(blankToUndefined, z.enum(BUILDER_TYPES).optional()),
       email,
       phone,

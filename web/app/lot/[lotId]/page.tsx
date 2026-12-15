@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CanIAnswerRow, Citations, CostAnswerRow, EarningsAnswerRow, WhereAnswerRow } from "@/components/answers";
+import { CanIAnswerRow, Citations, Notes, CostAnswerRow, EarningsAnswerRow, WhereAnswerRow } from "@/components/answers";
 import { BestUseRow, PermitReadinessRow, REVIEW_NAMES } from "@/components/builder-answers";
 import LotPlan from "@/components/LotPlan";
 import ShareButton from "@/components/ShareButton";
@@ -40,17 +40,14 @@ export default async function LotPage({ params }: PageProps<"/lot/[lotId]">) {
   if (res.status === "invalid") {
     return (
       <div className="wrap error-state">
-        <h1>This lot report couldn’t be read</h1>
-        <p>
-          The data for this lot is incomplete, so we are not showing an answer rather than risk showing a wrong one.
-          Try again later, or contact the City of Portland Permitting &amp; Inspections office directly.
-        </p>
+        <h1>Report unreadable</h1>
+        <p>Data for this lot is incomplete. No answer shown.</p>
         <details>
           <summary>Technical details</summary>
           <pre>{res.issues.join("\n")}</pre>
         </details>
         <p>
-          <Link href="/">Check another address</Link>
+          <Link href="/">Look up another address</Link>
         </p>
       </div>
     );
@@ -79,67 +76,103 @@ export default async function LotPage({ params }: PageProps<"/lot/[lotId]">) {
     generatedAt: r.generated_at,
   };
 
+  const slope = r.site?.slope ?? null;
+  const SLOPE_WORD: Record<string, string> = { flat: "Flat", gentle: "Gentle", moderate: "Moderate", steep: "Steep" };
+  const sections: [string, string][] = [
+    ["plan", "Plan"],
+    ["allowed", "Allowed"],
+    ["placement", "Placement"],
+    ["cost", "Cost"],
+    ["income", "Income"],
+    ["best-use", "Best use"],
+    ["permit", "Permit"],
+    ...(r.permit_benchmarks ? ([["timeline", "Timeline"]] as [string, string][]) : []),
+    ...(r.neighborhood ? ([["area", "Nearby"]] as [string, string][]) : []),
+    ["get-report", "Request"],
+  ];
+
   return (
     <>
       {r.fixture && (
         <div className="fixture-banner" role="note">
           <div className="wrap">
-            <p>Sample data. This is a made-up lot used for testing, not a real Portland address or a real result.</p>
+            <p>Sample data. Test lot, not a real Portland address.</p>
           </div>
         </div>
       )}
-      <div className="wrap">
-        <div className="lot-title">
-          <h1>{r.address}</h1>
-          <dl className="facts">
+      <div className="lot-head">
+        <div className="wrap">
+          <div className="lot-head-row">
+            <h1>{r.address}</h1>
+            <ShareButton />
+          </div>
+          <dl className="stat-strip">
             <div>
               <dt>Zone</dt>
-              <dd>
-                {r.zone.code}
-                {r.zone.name && r.zone.name !== r.zone.code ? `, ${r.zone.name}` : ""}
-              </dd>
+              <dd title={r.zone.name ?? undefined}>{r.zone.code}</dd>
             </div>
             <div>
-              <dt>Lot size</dt>
+              <dt>Lot</dt>
               <dd>{sqft(r.lot.area_sqft)}</dd>
             </div>
             <div>
-              <dt>Street frontage</dt>
+              <dt>Frontage</dt>
               <dd>{r.lot.frontage_ft == null ? "Not known" : `${r.lot.frontage_ft} ft`}</dd>
             </div>
+            <div>
+              <dt>Buildable</dt>
+              <dd>{sqft(where.buildable_area_sqft)}</dd>
+            </div>
+            {slope && (
+              <div>
+                <dt>Slope</dt>
+                <dd>
+                  {SLOPE_WORD[slope.risk] ?? slope.risk}
+                  {slope.grade_pct != null ? `, ${Math.round(slope.grade_pct)}%` : ""}
+                </dd>
+              </div>
+            )}
             {r.lot.is_corner && (
               <div>
-                <dt>Corner lot</dt>
+                <dt>Corner</dt>
                 <dd>Yes</dd>
               </div>
             )}
+            {permit_readiness && (
+              <div>
+                <dt>Permit</dt>
+                <dd>
+                  <span className={`status-dot ${permit_readiness.status}`} aria-hidden="true" />
+                  {PERMIT_STATUS_TEXT[permit_readiness.status]}
+                </dd>
+              </div>
+            )}
           </dl>
-          <div className="verify" role="note">
-            <p>
-              <strong>This is an estimate.</strong> Verify every answer with the City of Portland Permitting &amp;
-              Inspections office before you plan, buy or build. They make the final decision.
-            </p>
-          </div>
-          <ShareButton />
+          {r.zone.name && r.zone.name !== r.zone.code && <p className="lot-head-sub">{r.zone.name}</p>}
         </div>
+      </div>
+      <nav className="section-bar" aria-label="Report sections">
+        <div className="wrap">
+          {sections.map(([id, label]) => (
+            <a key={id} href={`#${id}`}>
+              {label}
+            </a>
+          ))}
+        </div>
+      </nav>
+      <div className="wrap lot-body">
+        <p className="estimate-line" role="note">
+          Estimate from public data. Confirm with Portland Permitting &amp; Inspections.
+        </p>
 
-        <LotPlan plan={plan} buildableSqft={where.buildable_area_sqft} maxHeightFt={where.max_height_ft} />
-        {r.site?.slope && <SlopeNote s={r.site.slope} />}
-
-        {r.warnings.length > 0 && (
-          <div className="caution" style={{ marginTop: "2rem" }} role="note">
-            <strong>Notes about this lot’s data</strong>
-            <ul>
-              {r.warnings.map((w, i) => (
-                <li key={i}>{w}</li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <section id="plan" className="plan-section" aria-label="Lot plan">
+          <LotPlan plan={plan} buildableSqft={where.buildable_area_sqft} maxHeightFt={where.max_height_ft} />
+          {slope && <SlopeNote s={slope} />}
+          {r.warnings.length > 0 && <Notes notes={r.warnings} label="Data notes" />}
+        </section>
 
         <section className="answers" aria-labelledby="answers-title">
-          <h2 id="answers-title">Your four answers</h2>
-          <p>Each answer says how sure we are. Open the code sections to see where it comes from.</p>
+          <h2 id="answers-title">ADU</h2>
           <CanIAnswerRow a={can_i} />
           <WhereAnswerRow a={where} />
           <CostAnswerRow a={cost} />
@@ -147,8 +180,7 @@ export default async function LotPage({ params }: PageProps<"/lot/[lotId]">) {
         </section>
 
         <section className="answers" aria-labelledby="builder-title">
-          <h2 id="builder-title">Best use and permit readiness</h2>
-          <p>What a builder needs before a site visit: the options for the whole lot, and what stands between it and a permit.</p>
+          <h2 id="builder-title">Whole lot and permit</h2>
           <BestUseRow a={best_use} />
           <PermitReadinessRow a={permit_readiness} lotId={r.lot_id} sitePlanUrl={sitePlanUrl} sitePlanInput={sitePlanInput} />
         </section>
@@ -159,7 +191,7 @@ export default async function LotPage({ params }: PageProps<"/lot/[lotId]">) {
 
         {r.overlays.length > 0 && (
           <section className="section" aria-labelledby="overlays-title">
-            <h2 id="overlays-title">Special rules that apply here</h2>
+            <h2 id="overlays-title">Overlays</h2>
             <ul className="overlays">
               {r.overlays.map((o, i) => (
                 <li key={i}>
@@ -180,7 +212,7 @@ export default async function LotPage({ params }: PageProps<"/lot/[lotId]">) {
         />
 
         <p className="plan-note" style={{ marginTop: "3rem" }}>
-          {r.disclaimer} Report generated {r.generated_at.slice(0, 10)}.
+          {r.disclaimer} Generated {r.generated_at.slice(0, 10)}.
         </p>
       </div>
     </>

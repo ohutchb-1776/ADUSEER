@@ -2,26 +2,26 @@ import { expect, test } from "@playwright/test";
 
 test("search, open a lot, see the answers, request the full report", async ({ page }) => {
   await page.goto("/");
-  const input = page.getByRole("combobox", { name: "Your Portland street address" });
+  const input = page.getByRole("combobox", { name: "Street address, Portland" });
   await input.fill("46 birchvale");
   await page.getByRole("option", { name: /46 Birchvale Dr/ }).click();
 
   await expect(page).toHaveURL(/\/lot\/272-O006001$/);
   await expect(page.getByRole("heading", { level: 1, name: /46 Birchvale Dr/ })).toBeVisible();
-  await expect(page.getByText(/Verify every answer with the City of Portland Permitting/)).toBeVisible();
-  for (const q of ["Can I build an ADU?", "Where would it go?", "What would it cost?", "What could it earn?"]) {
-    await expect(page.getByRole("heading", { name: q })).toBeVisible();
+  await expect(page.getByText(/Confirm with Portland Permitting/).first()).toBeVisible();
+  for (const q of ["ADU allowed", "Placement", "Cost", "Income"]) {
+    await expect(page.getByRole("heading", { name: q, exact: true })).toBeVisible();
   }
 
   // v1.1 builder sections
-  await expect(page.getByRole("heading", { name: "Best use of this lot" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Best use", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Permit readiness", exact: true })).toBeVisible();
   await expect(page.getByTestId("permit-status")).toHaveText("Ready to design");
   await expect(page.locator(".option.recommended")).toContainText("Recommended");
   await expect(page.locator('.option[data-option="adu_detached"]')).toHaveClass(/recommended/);
-  await expect(page.locator('.option[data-option="adu_attached_or_internal"]')).toContainText("Worth checking on the site visit");
+  await expect(page.locator('.option[data-option="adu_attached_or_internal"]')).toContainText("Check on site");
   await expect(page.locator('.option[data-option="adu_attached_or_internal"]')).toContainText("Interior layout unknown");
-  await expect(page.getByRole("button", { name: "Share with homeowner" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Copy link" })).toBeVisible();
   // Real lot: the site plan PDF exists and downloads.
   const plan = page.getByRole("link", { name: "Download site plan PDF" });
   await expect(plan).toBeVisible();
@@ -29,8 +29,8 @@ test("search, open a lot, see the answers, request the full report", async ({ pa
   expect(res.status()).toBe(200);
   expect(res.headers()["content-type"]).toContain("pdf");
 
-  await expect(page.getByRole("button", { name: "Get matched with a local builder" })).toBeVisible();
-  await page.getByRole("button", { name: "Get the full report" }).click();
+  await expect(page.getByRole("button", { name: "Builder match" })).toBeVisible();
+  await page.getByRole("button", { name: "Full report" }).click();
   await page.getByLabel("Email", { exact: true }).fill("smoke-test@example.com");
   await page.getByRole("button", { name: "Send request" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Request sent" })).toBeVisible();
@@ -55,7 +55,7 @@ test("fixture lots are hidden in production by default", async ({ page }) => {
   await page.getByRole("combobox").fill("FIXTURE 1");
   await expect(page.getByText("No matching addresses.")).toBeAttached();
   await page.goto("/lot/fixture-001");
-  await expect(page.getByRole("heading", { level: 1, name: "We don’t have a report for that lot" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "No report for that lot" })).toBeVisible();
 });
 
 const TEST_LOTS = ["272-O006001", "181-F004001", "425-G009001", "069-C012001", "433-D001001", "017-G040001",
@@ -71,7 +71,7 @@ test("every residential lot is indexed; test lots are searchable, with no addres
   const urls: string[] = [];
   page.on("request", (r) => urls.push(decodeURIComponent(r.url()) + " " + (r.postData() ?? "")));
   await page.goto("/");
-  const input = page.getByRole("combobox", { name: "Your Portland street address" });
+  const input = page.getByRole("combobox", { name: "Street address, Portland" });
   for (const e of index) {
     await input.fill(e.address);
     await expect(page.getByRole("option", { name: e.address }).first()).toBeVisible();
@@ -81,7 +81,7 @@ test("every residential lot is indexed; test lots are searchable, with no addres
   // AC-26 / NFR-4: no request carries the typed address text
   for (const e of index) expect(urls.filter((u) => u.toLowerCase().includes(e.address.toLowerCase()))).toEqual([]);
   await page.goto(`/lot/${index[0].lot_id}`);
-  await expect(page.getByRole("heading", { name: "Best use of this lot" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Best use", exact: true })).toBeVisible();
 });
 
 test("a lot outside the test set opens with neighborhood context", async ({ page, request }) => {
@@ -93,10 +93,10 @@ test("a lot outside the test set opens with neighborhood context", async ({ page
   expect((await request.get("/api/lot/999-Z999999")).status()).toBe(404);
   await page.goto(`/lot/${other.lot_id}`);
   await expect(page.getByRole("heading", { level: 1, name: other.address })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "How this lot compares" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "ADUs permitted nearby" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Nearby", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "ADU permits nearby" })).toBeVisible();
   await expect(page.getByTestId("slope-note")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "How long ADU permits take in Portland" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Permit timeline" })).toBeVisible();
   // Lots without a pre-rendered PDF get one drawn in the browser.
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download site plan PDF" }).click();
@@ -109,8 +109,8 @@ test("a lot outside the test set opens with neighborhood context", async ({ page
 
 test("homeowner can ask to be matched with a builder", async ({ page }) => {
   await page.goto("/lot/272-O006001");
-  await page.getByRole("button", { name: "Get matched with a local builder" }).click();
-  const consent = page.getByRole("checkbox", { name: /send my email/ });
+  await page.getByRole("button", { name: "Builder match" }).click();
+  const consent = page.getByRole("checkbox", { name: /Share my email/ });
   await expect(consent).not.toBeChecked(); // FR-X5 / AC-48
   await consent.check();
   await page.getByLabel("Email", { exact: true }).fill("smoke-test@example.com");
@@ -120,7 +120,7 @@ test("homeowner can ask to be matched with a builder", async ({ page }) => {
 
 test("builder pre-check: paste addresses, get rows, export CSV", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "For builders" }).click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Builders", exact: true }).click();
   await expect(page).toHaveURL(/\/builders$/);
   await page.getByRole("link", { name: "Pre-check addresses" }).click();
 
@@ -131,7 +131,7 @@ test("builder pre-check: paste addresses, get rows, export CSV", async ({ page }
   await expect(page.getByTestId("precheck-row")).toHaveCount(2);
   await expect(page.getByRole("heading", { name: "2 of 3 addresses matched" })).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: "999 Nowhere Rd" })).toBeVisible();
-  await expect(page.getByText(/Verify every answer with the City of Portland Permitting/)).toBeVisible();
+  await expect(page.getByText(/Confirm with Portland Permitting/).first()).toBeVisible();
 
   // AC-46 / NFR-4: the pasted addresses never appear in any request
   expect(urls.filter((u) => /birchvale|bowdoin|nowhere/i.test(u))).toEqual([]);
@@ -146,7 +146,7 @@ test("builder signup saves a trial request", async ({ page }) => {
   await page.getByLabel("Your name").fill("Smoke Test");
   await page.getByLabel("Company").fill("Example Modular");
   await page.getByLabel("Work email").fill("smoke-test@example.com");
-  await page.getByRole("button", { name: "Start my free trial" }).click();
+  await page.getByRole("button", { name: "Start free trial" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Trial started" })).toBeVisible();
 });
 

@@ -25,7 +25,7 @@ export default function PrecheckTable({ rows, caption }: { rows: { input?: strin
             <tr key={`${s.lot_id}-${i}`} data-testid="precheck-row">
               <th scope="row">
                 <Link href={`/lot/${s.lot_id}`}>{s.address}</Link>
-                {input && input.trim().toLowerCase() !== s.address.toLowerCase() && <span className="sub">You entered: {input}</span>}
+                {input && input.trim().toLowerCase() !== s.address.toLowerCase() && <span className="sub">Input: {input}</span>}
               </th>
               <td data-label="Zone">{s.zone}</td>
               <td data-label="ADU allowed?">{yesNo(s.adu_allowed)}</td>

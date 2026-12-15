@@ -4,16 +4,12 @@ import { sqft } from "@/lib/format";
 const int = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 
 function distance(ft: number): string {
-  return ft < 1000 ? `${int.format(ft)} ft away` : `${(ft / 5280).toFixed(1)} mi away`;
+  return ft < 1000 ? `${int.format(ft)} ft` : `${(ft / 5280).toFixed(1)} mi`;
 }
 
 function compare(pct: number | null): string | null {
   if (pct == null) return null;
-  if (pct >= 90) return "one of the largest on the street";
-  if (pct >= 60) return "larger than most on the street";
-  if (pct > 40) return "about average for the street";
-  if (pct > 10) return "smaller than most on the street";
-  return "one of the smallest on the street";
+  return `${Math.round(pct)}th percentile`;
 }
 
 /** Street comparison and nearby ADU permits (context only; it never changes the answers). */
@@ -22,8 +18,8 @@ export function NeighborhoodSection({ n }: { n: Neighborhood }) {
   const near = n.nearby_adus;
   const area = s ? compare(s.buildable_area_percentile) : null;
   return (
-    <section className="section" aria-labelledby="hood-title">
-      <h2 id="hood-title">How this lot compares</h2>
+    <section className="section" id="area" aria-labelledby="hood-title">
+      <h2 id="hood-title">Nearby</h2>
       <div className="hood">
         {s && s.residential_lots > 1 && (
           <div className="hood-card">
@@ -31,16 +27,16 @@ export function NeighborhoodSection({ n }: { n: Neighborhood }) {
             <p className="hood-big">
               {int.format(s.lots_where_detached_adu_fits)} <span>of {int.format(s.residential_lots)} lots</span>
             </p>
-            <p>likely fit a detached ADU, by the same check as this report.</p>
+            <p>fit a detached ADU (same check).</p>
             {area && (
               <p>
-                This lot’s buildable area is <strong>{area}</strong> (street median {sqft(s.median_buildable_area_sqft)}).
+                Buildable area: <strong>{area}</strong> on the street. Street median {sqft(s.median_buildable_area_sqft)}.
               </p>
             )}
           </div>
         )}
         <div className="hood-card">
-          <h3>ADUs permitted nearby</h3>
+          <h3>ADU permits nearby</h3>
           <p className="hood-big">
             {int.format(near.count)} <span>within {near.radius_ft === 2640 ? "half a mile" : `${int.format(near.radius_ft)} ft`}</span>
           </p>
@@ -53,17 +49,17 @@ export function NeighborhoodSection({ n }: { n: Neighborhood }) {
                     {[
                       p.year ? `${p.year_kind === "approved" ? "approved" : "completed"} ${p.year}` : null,
                       p.sqft ? sqft(p.sqft) : null,
-                      p.permit_days != null ? `permit in ${p.permit_days} days` : null,
+                      p.permit_days != null ? `${p.permit_days} days to permit` : null,
                       distance(p.distance_ft),
                     ]
                       .filter(Boolean)
-                      .join(" · ")}
+                      .join(", ")}
                   </span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p>None on record nearby. You could be one of the first.</p>
+            <p>None on record.</p>
           )}
           <p className="plan-note">
             {near.note} Source: {near.source}.

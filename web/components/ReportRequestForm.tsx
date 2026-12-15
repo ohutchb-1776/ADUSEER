@@ -13,16 +13,16 @@ type State =
 
 const COPY: Record<LotKind, { title: string; lead: string; submit: string; sent: (email: string, address: string) => string }> = {
   builder_match: {
-    title: "Get matched with a local builder",
-    lead: "We send this lot’s pre-check to one or two Portland-area ADU builders who work on lots like yours. They contact you to talk through options and pricing.",
+    title: "Builder match",
+    lead: "Sends this pre-check to one or two Portland ADU builders. They reply by email or phone.",
     submit: "Send to builders",
-    sent: (email, address) => `We’ll email ${email} when a builder has looked at ${address}.`,
+    sent: (email, address) => `Sent. Reply to ${email} once a builder has reviewed ${address}.`,
   },
   report_request: {
-    title: "Get the full report",
-    lead: "A person on our team reviews your lot, checks the rules that matter most, and sends you a written report you can bring to the city.",
-    submit: "Send request",
-    sent: (email, address) => `We’ll email ${email} about the full report for ${address}.`,
+    title: "Full report",
+    lead: "Staff-reviewed written report for this lot, formatted for a city pre-application meeting.",
+    submit: "Request report",
+    sent: (email, address) => `Requested. Report for ${address} goes to ${email}.`,
   },
 };
 
@@ -79,11 +79,11 @@ export default function ReportRequestForm({
         {state.step === "closed" && (
           <div className="cta-row">
             <button type="button" className="btn" onClick={() => open("builder_match")}>
-              Get matched with a local builder
+              Builder match
             </button>
             {allowOrder && (
               <button type="button" className="btn secondary" onClick={() => open("report_request")}>
-                Get the full report
+                Full report
               </button>
             )}
           </div>
@@ -110,7 +110,7 @@ export default function ReportRequestForm({
                 aria-describedby={state.errors.email ? `${id}-email-error` : undefined}
               />
             </Field>
-            <Field id={`${id}-phone`} label="Phone (optional)" hint="Only if you’d like a call." error={state.errors.phone}>
+            <Field id={`${id}-phone`} label="Phone (optional)" hint="For a call back." error={state.errors.phone}>
               <input
                 id={`${id}-phone`}
                 name="phone"
@@ -120,7 +120,7 @@ export default function ReportRequestForm({
                 aria-describedby={`${id}-phone-hint${state.errors.phone ? ` ${id}-phone-error` : ""}`}
               />
             </Field>
-            <Field id={`${id}-timeline`} label="When are you thinking of building? (optional)" error={state.errors.timeline}>
+            <Field id={`${id}-timeline`} label="Build timeline (optional)" error={state.errors.timeline}>
               <select id={`${id}-timeline`} name="timeline" defaultValue="">
                 <option value="">Choose one</option>
                 {TIMELINES.map((t) => (
@@ -134,8 +134,8 @@ export default function ReportRequestForm({
               {/* FR-X5: unticked by default; without it the request is stored as "no builder contact". */}
               <input id={`${id}-consent`} name="builder_consent" type="checkbox" defaultChecked={false} />
               <label htmlFor={`${id}-consent`}>
-                Yes, you may send my email, phone and this address to one or two local ADU builders (and, if I ask,
-                lenders) so they can contact me. Without this box ticked we will not share my details with anyone.
+                Share my email, phone and this address with one or two Portland ADU builders (and lenders, if
+                requested). Unticked: details are not shared.
               </label>
             </div>
             {HONEYPOT}

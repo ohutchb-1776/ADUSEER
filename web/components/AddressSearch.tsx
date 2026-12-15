@@ -89,9 +89,9 @@ export default function AddressSearch({ autoFocus = false }: { autoFocus?: boole
 
   return (
     <div className="search">
-      <form onSubmit={onSubmit} role="search" aria-label="Find your lot">
+      <form onSubmit={onSubmit} role="search" aria-label="Address lookup">
         <div className="field">
-          <label htmlFor={`${id}-input`}>Your Portland street address</label>
+          <label htmlFor={`${id}-input`}>Street address, Portland</label>
           <div className="search-row">
             <input
               id={`${id}-input`}
@@ -103,7 +103,7 @@ export default function AddressSearch({ autoFocus = false }: { autoFocus?: boole
               aria-activedescendant={showList && active >= 0 ? `${id}-opt-${active}` : undefined}
               autoComplete="off"
               autoFocus={autoFocus}
-              placeholder="e.g. 1 Example St"
+              placeholder="12 Pine St"
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
@@ -146,24 +146,20 @@ export default function AddressSearch({ autoFocus = false }: { autoFocus?: boole
 
       {status === "error" && (
         <div className="search-empty" role="alert">
-          <h2>The address list did not load</h2>
-          <p>Check your connection and try again. If it keeps happening, the service may be down for a moment.</p>
+          <h2>Address list failed to load</h2>
+          <p>Check the connection and reload.</p>
         </div>
       )}
 
       {notFound && (
         <div className="search-empty" role="status">
           <h2>No Portland address matches “{notFound}”</h2>
-          <p>A few things that usually help:</p>
           <ul>
-            <li>Type the house number and street name only, like “12 Pine St”.</li>
-            <li>Leave out the unit number, city and ZIP code.</li>
-            <li>Try the start of the street name, like “12 Pin”, and pick from the list.</li>
+            <li>Number and street only: “12 Pine St”.</li>
+            <li>No unit, city or ZIP.</li>
+            <li>Partial street names work: “12 Pin”.</li>
           </ul>
-          <p>
-            Lot Check only covers lots in the City of Portland, Maine. For other questions about a property, the City
-            of Portland Permitting &amp; Inspections office can help.
-          </p>
+          <p>Coverage: City of Portland, Maine only.</p>
         </div>
       )}
     </div>

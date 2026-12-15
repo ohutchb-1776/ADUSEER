@@ -88,7 +88,7 @@ export default function LotFinder() {
   if (load.step === "error") {
     return (
       <div className="caution" role="alert">
-        The lot list didn’t load. Check your connection and reload the page.
+        Lot list failed to load. Reload.
       </div>
     );
   }
@@ -211,13 +211,13 @@ export default function LotFinder() {
 
         {load.step === "ready" && matches.length === 0 && (
           <div className="search-empty" role="note">
-            <p>No lots match. Loosen a filter, or clear them all.</p>
+            <p>No matches. Loosen or clear filters.</p>
           </div>
         )}
         {matches.length > 0 && (
           <div className="table-scroll">
             <table className="data precheck finder-table">
-              <caption>Open a lot for the full pre-check, site plan and share link.</caption>
+              <caption>Open a lot for the full report and site plan.</caption>
               <thead>
                 <tr>
                   <th scope="col">Address</th>
@@ -276,8 +276,8 @@ export default function LotFinder() {
         )}
         {load.step === "ready" && (
           <p className="plan-note">
-            Estimates from city and state data, {load.generatedAt.slice(0, 10)}. Costs are for a 600 sq ft one-bedroom
-            detached ADU. Verify every lot with Portland Permitting &amp; Inspections.
+            City and state data, {load.generatedAt.slice(0, 10)}. Costs: 600 sq ft 1-BR detached ADU. Confirm with Portland
+            Permitting &amp; Inspections.
           </p>
         )}
       </section>

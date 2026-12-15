@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
     await getStore().save(record);
   } catch (e) {
     console.error("report request save failed", e);
-    return NextResponse.json({ error: "Your request was not saved. Try again in a minute." }, { status: 500 });
+    return NextResponse.json({ error: "Not saved. Retry in a minute." }, { status: 500 });
   }
   return NextResponse.json({ ok: true, id }, { status: 201 });
 }

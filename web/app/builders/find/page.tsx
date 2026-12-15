@@ -8,13 +8,12 @@ export default function FindPage() {
   return (
     <div className="wrap">
       <section className="lot-title" aria-labelledby="find-title">
-        <h1 id="find-title">Find lots across Portland</h1>
+        <h1 id="find-title">Find lots</h1>
         <p className="lede">
-          Every residential lot in the city, pre-checked. Filter by zone, buildable area, cost and permit status, then
-          open a lot or export the list. Your filters stay in your browser.
+          15,760 residential lots, pre-checked. Filter, map, export CSV. Filters stay in the browser.
         </p>
       </section>
-      <Suspense fallback={<p className="sub">Loading the lot finder…</p>}>
+      <Suspense fallback={<p className="sub">Loading…</p>}>
         <LotFinder />
       </Suspense>
     </div>

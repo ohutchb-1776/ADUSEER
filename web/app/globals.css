@@ -1,22 +1,33 @@
 /*
- * Lot Check Portland. Visual identity follows discovery-kit/landing-page.html:
- * harbor fog page, granite text, spruce for actions, and buoy yellow reserved for the ADU.
- * The page reads like a site plan: ruled rows, a drawn lot, one bright footprint.
+ * Lot Check Portland. A civic data tool in the Maine ADU Guide's register: harbor-navy chrome, pine green for
+ * headings and actions, one signal orange for the main action, white working surfaces with mist panels.
+ * Buoy yellow is reserved for the ADU (map, 3D, PDF). Numbers first, words second.
  */
 :root {
-  --fog: #eef1f2;
+  --harbor: #0f3d4c;
+  --harbor-2: #0b2f3b;
+  --pine: #17795e;
+  --pine-dark: #105a46;
+  --signal: #c2410c;
+  --signal-dark: #9a330a;
+  --mist: #eef4f3;
+  --fog: #ffffff; /* page background (older name) */
   --paper: #ffffff;
-  --granite: #2b3135;
-  --slate: #5e6e78; /* 5.2:1 on fog, 5.7:1 on white */
-  --spruce: #1d4b3c;
-  --spruce-dark: #163b2f;
-  --buoy: #edb22a; /* ADU only (and focus rings, as on the landing page) */
-  --line: #c9d1d5;
+  --granite: #13262d; /* ink (older name) */
+  --slate: #4f646d; /* 5.9:1 on white */
+  --spruce: #17795e; /* older name for pine */
+  --spruce-dark: #105a46;
+  --buoy: #f2b227; /* ADU only (and focus rings) */
+  --line: #d3dee0;
   --building: #c9d1d5;
   --street: #dde3e6;
-  --sans: "Libre Franklin", system-ui, sans-serif;
-  --serif: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;
-  --wrap: 72rem;
+  --ready: #17795e;
+  --needs: #a8670a;
+  --blocked: #b42318;
+  --sans: "Source Sans 3 Variable", "Source Sans 3", system-ui, sans-serif;
+  --display: "Montserrat Variable", "Montserrat", system-ui, sans-serif;
+  --serif: var(--sans); /* the tool uses one text face */
+  --wrap: 76rem;
 }
 
 * {
@@ -27,29 +38,35 @@ html {
 }
 body {
   margin: 0;
-  background: var(--fog);
+  background: var(--paper);
   color: var(--granite);
-  font-family: var(--serif);
-  font-size: 1.1875rem; /* 19px: generous for older readers */
-  line-height: 1.6;
+  font-family: var(--sans);
+  font-size: 1.0625rem; /* 17px */
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
 }
 a {
-  color: var(--spruce);
+  color: var(--pine);
   text-underline-offset: 3px;
 }
 :focus-visible {
   outline: 3px solid var(--buoy);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 h1,
 h2,
 h3 {
-  font-family: var(--sans);
-  color: var(--granite);
+  font-family: var(--display);
+  font-weight: 650;
+  color: var(--harbor);
   text-wrap: balance;
+  letter-spacing: 0.005em;
+}
+h2 {
+  color: var(--pine);
 }
 p {
-  max-width: 40rem;
+  max-width: 44rem;
 }
 
 .wrap {
@@ -1498,4 +1515,511 @@ table.data .sub {
   text-align: center;
   font-size: 0.7rem;
   color: var(--slate);
+}
+.label-3d {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  margin: 0;
+  background: rgba(19, 37, 43, 0.86);
+  color: #fff;
+  font: 600 12px/1.2 var(--sans);
+  padding: 4px 8px;
+  border-radius: 3px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ======================================================================
+ * v2 layout: navy chrome, stat strip, sticky section bar, compact panels.
+ * Later rules here override the earlier ones at equal specificity.
+ * ==================================================================== */
+
+/* header */
+.site-header {
+  background: var(--harbor);
+  color: #fff;
+  padding: 0;
+  border-bottom: 4px solid var(--pine);
+}
+.site-header .wrap {
+  min-height: 4rem;
+}
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: #fff;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: 0;
+}
+.mark-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  color: #fff;
+}
+.site-nav {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.header-link {
+  display: block;
+  color: #dbe8ea;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.98rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+}
+.header-link:hover {
+  color: #fff;
+  background: var(--harbor-2);
+}
+
+/* footer */
+.site-footer {
+  background: var(--mist);
+  border-top: 1px solid var(--line);
+  margin-top: 5rem;
+  font-size: 0.95rem;
+}
+
+/* buttons: pine by default, outline secondary */
+.btn {
+  font-weight: 650;
+  font-size: 1rem;
+  min-height: 2.75rem;
+  padding: 0.6rem 1.15rem;
+  border-radius: 4px;
+  background: var(--pine);
+  border-color: var(--pine);
+}
+.btn:hover {
+  background: var(--pine-dark);
+  border-color: var(--pine-dark);
+}
+.btn.secondary {
+  background: #fff;
+  color: var(--pine-dark);
+  border-color: var(--line);
+}
+.btn.secondary:hover {
+  background: var(--mist);
+  border-color: var(--pine);
+}
+.search .btn {
+  background: var(--signal);
+  border-color: var(--signal);
+}
+.search .btn:hover {
+  background: var(--signal-dark);
+  border-color: var(--signal-dark);
+}
+
+/* ---------- home ---------- */
+.home-hero {
+  display: block;
+  padding: 0;
+  margin: 0;
+  background: var(--harbor);
+  color: #fff;
+}
+.home-hero-inner {
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
+  padding-top: 3.5rem;
+  padding-bottom: 3.5rem;
+}
+@media (min-width: 900px) {
+  .home-hero-inner {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+}
+.home-hero h1 {
+  color: #fff;
+  font-size: clamp(2rem, 4.2vw, 2.9rem);
+  line-height: 1.08;
+  font-weight: 700;
+  margin: 0 0 0.75rem;
+  letter-spacing: -0.01em;
+}
+.home-hero .lede {
+  color: #cfe0e2;
+  font-size: 1.15rem;
+  margin: 0 0 1.75rem;
+}
+.home-hero figure {
+  margin: 0;
+}
+.hero-sketch {
+  display: block;
+  border-radius: 4px;
+  background: #fff;
+}
+.home-hero .search .field > label {
+  color: #fff;
+  font-weight: 600;
+}
+.home-hero .search-row input {
+  border-color: #fff;
+}
+.home-hero .search-empty {
+  background: #fff;
+  color: var(--granite);
+}
+
+.coverage {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+}
+.coverage div {
+  padding: 1.25rem 1rem 1.25rem 0;
+}
+.coverage dt {
+  font-size: 0.92rem;
+  color: var(--slate);
+}
+.coverage dd {
+  margin: 0.15rem 0 0;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.6rem;
+  color: var(--harbor);
+}
+
+.tool-tiles {
+  list-style: none;
+  padding: 0;
+  margin: 2.5rem 0 0;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
+.tile a {
+  display: grid;
+  gap: 0.4rem;
+  height: 100%;
+  padding: 1.25rem 1.35rem 1.4rem;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 4px;
+}
+.tile strong {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+.tile span {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.tile.pine a {
+  background: var(--pine);
+}
+.tile.harbor a {
+  background: var(--harbor);
+}
+.tile.signal a {
+  background: var(--signal);
+}
+.tile a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.home-list {
+  margin-top: 3.5rem;
+}
+.home-list h2 {
+  font-size: 1.5rem;
+  margin: 0 0 1rem;
+}
+.per-lot {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0;
+  margin: 0;
+  border-top: 2px solid var(--harbor);
+}
+.per-lot div {
+  padding: 0.85rem 1rem 0.85rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.per-lot dt {
+  font-weight: 700;
+  color: var(--harbor);
+}
+.per-lot dd {
+  margin: 0.1rem 0 0;
+  color: var(--slate);
+}
+.sources-line {
+  margin-top: 1.25rem;
+  font-size: 0.92rem;
+  color: var(--slate);
+}
+
+/* ---------- lot page ---------- */
+.lot-head {
+  background: var(--mist);
+  border-bottom: 1px solid var(--line);
+  padding: 1.75rem 0 1.25rem;
+}
+.lot-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem 1.5rem;
+}
+.lot-head h1 {
+  margin: 0;
+  font-size: clamp(1.6rem, 3.4vw, 2.3rem);
+  line-height: 1.1;
+  font-weight: 700;
+}
+.lot-head .share {
+  margin: 0;
+}
+.lot-head-sub {
+  margin: 0.6rem 0 0;
+  font-size: 0.92rem;
+  color: var(--slate);
+}
+.stat-strip {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 1.25rem 0 0;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.stat-strip div {
+  padding: 0.65rem 1.1rem;
+  border-right: 1px solid var(--line);
+  min-width: 7rem;
+}
+.stat-strip div:last-child {
+  border-right: 0;
+}
+.stat-strip dt {
+  font-size: 0.85rem;
+  color: var(--slate);
+}
+.stat-strip dd {
+  margin: 0.1rem 0 0;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--granite);
+  white-space: nowrap;
+}
+.status-dot {
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  margin-right: 0.4rem;
+  vertical-align: 0.05em;
+}
+.status-dot.ready_to_design {
+  background: var(--ready);
+}
+.status-dot.needs_info {
+  background: var(--needs);
+}
+.status-dot.likely_blocked {
+  background: var(--blocked);
+}
+
+.section-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--pine);
+}
+.section-bar .wrap {
+  display: flex;
+  gap: 0.1rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.section-bar a {
+  flex: none;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0.7rem 0.8rem;
+}
+.section-bar a:hover {
+  background: var(--pine-dark);
+}
+.lot-body [id] {
+  scroll-margin-top: 3.5rem;
+}
+.estimate-line {
+  margin: 1.25rem 0 0;
+  font-size: 0.92rem;
+  color: var(--slate);
+}
+.plan-section {
+  margin-top: 1.25rem;
+}
+.plan {
+  margin-top: 0;
+}
+.plan-frame {
+  border-radius: 4px;
+}
+.plan-tabs button {
+  border-radius: 4px;
+  font-weight: 650;
+}
+.plan-tabs button[aria-pressed="true"] {
+  background: var(--harbor);
+  border-color: var(--harbor);
+  color: #fff;
+}
+
+/* answer panels */
+.answers {
+  margin-top: 3.5rem;
+}
+.answers > h2,
+.section > h2 {
+  font-weight: 700;
+  font-size: clamp(1.45rem, 2.6vw, 1.8rem);
+  letter-spacing: -0.005em;
+  color: var(--harbor);
+  padding-bottom: 0.5rem;
+  border-bottom: 3px solid var(--pine);
+  margin: 0 0 1rem;
+}
+.answer {
+  padding: 1.5rem 0;
+  gap: 0.75rem 2.5rem;
+}
+.answer:first-of-type {
+  border-top: 0;
+  margin-top: 0;
+}
+@media (min-width: 860px) {
+  .answer {
+    grid-template-columns: 13rem minmax(0, 1fr);
+  }
+}
+.answer-q h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--harbor);
+  margin: 0 0 0.6rem;
+}
+.answer-summary {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 1.15rem;
+  line-height: 1.4;
+  color: var(--granite);
+  margin: 0 0 1rem;
+  max-width: 52rem;
+}
+.confidence {
+  font-size: 0.9rem;
+}
+.confidence strong {
+  font-size: 0.92rem;
+}
+.confidence p {
+  font-size: 0.88rem;
+  margin: 0.1rem 0 0;
+}
+.figures {
+  background: var(--mist);
+  border-radius: 4px;
+  padding: 0.25rem 1rem;
+  gap: 0 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+}
+.figures div {
+  padding: 0.6rem 0;
+}
+.figures dt {
+  font-size: 0.85rem;
+}
+.figures dd {
+  font-size: 1.1rem;
+}
+details.sources {
+  margin-top: 0.75rem;
+}
+details.sources summary {
+  font-size: 0.95rem;
+}
+details.notes summary {
+  color: var(--slate);
+}
+.permit-status {
+  font-size: 1rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 4px;
+}
+
+/* sections */
+.section {
+  margin-top: 3.5rem;
+}
+.hood-card {
+  border-radius: 4px;
+}
+.hood-big {
+  color: var(--harbor);
+}
+.slope-note {
+  margin-top: 1rem;
+}
+
+/* builders and finder */
+.builder-hero h1,
+.lot-title h1 {
+  font-weight: 700;
+  color: var(--harbor);
+}
+.chip {
+  border-radius: 4px;
+}
+
+@media (max-width: 640px) {
+  .stat-strip div {
+    flex: 1 1 45%;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .site-header .wrap {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+  .header-link {
+    padding: 0.4rem 0.5rem;
+    font-size: 0.92rem;
+  }
+}
+details.sources + details.sources {
+  margin-top: 0;
+  border-top: 0;
+}
+.home-list {
+  border-top: 0;
+}
+.home-list h2 {
+  color: var(--harbor);
 }

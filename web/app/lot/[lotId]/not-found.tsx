@@ -3,8 +3,8 @@ import AddressSearch from "@/components/AddressSearch";
 export default function LotNotFound() {
   return (
     <div className="wrap error-state">
-      <h1>We don’t have a report for that lot</h1>
-      <p>The link may be out of date, or this lot isn’t in our list yet. Search for the address again:</p>
+      <h1>No report for that lot</h1>
+      <p>Link out of date or lot not covered. Search again:</p>
       <AddressSearch />
     </div>
   );

@@ -10,17 +10,17 @@ export default function ShareButton() {
     const url = window.location.href.split("#")[0];
     try {
       await navigator.clipboard.writeText(url);
-      setStatus("Link copied. Paste it into an email or text to the homeowner.");
+      setStatus("Link copied.");
     } catch {
       // Clipboard can be blocked (http, permissions); show the link to copy by hand.
-      setStatus(`Copy this link: ${url}`);
+      setStatus(`Link: ${url}`);
     }
   };
 
   return (
     <div className="share">
       <button type="button" className="btn secondary" onClick={copy}>
-        Share with homeowner
+        Copy link
       </button>
       <p className="plan-note" role="status">
         {status}

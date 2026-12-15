@@ -82,7 +82,7 @@ export default function LotMap({ plan, label }: { plan: PlanData; label: string 
     const fallBack = () => {
       if (fellBack) return;
       fellBack = true;
-      setNotice("The street map did not load, so your lot is drawn on a plain background.");
+      setNotice("Street map unavailable. Lot drawn on plain background.");
       map.setStyle(PLAIN_STYLE);
     };
     const timer = setTimeout(() => !styleLoaded && fallBack(), STYLE_TIMEOUT_MS);
@@ -102,7 +102,7 @@ export default function LotMap({ plan, label }: { plan: PlanData; label: string 
       if (!styleLoaded) fallBack();
       else if (sourceId && !["lot", "buildings", "buildable", "adu"].includes(sourceId) && !fellBack) {
         // Basemap tiles failing after the style loaded: the lot layers are still fine.
-        setNotice("Some street map tiles did not load. Your lot drawing is complete.");
+        setNotice("Some map tiles missing. Lot drawing complete.");
       }
     });
 

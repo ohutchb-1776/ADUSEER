@@ -8,13 +8,12 @@ export default function CheckPage() {
     <div className="wrap">
       <section className="lot-title" aria-labelledby="check-title">
         <h1 id="check-title">Pre-check addresses</h1>
-        <p className="lede">Paste up to 25 Portland street addresses, one per line. Unit numbers and “Portland, ME” are fine to leave in.</p>
+        <p className="lede">Up to 25 Portland addresses, one per line. Unit numbers and “Portland, ME” are ignored.</p>
       </section>
       <BulkCheck />
       <div className="verify" role="note" style={{ marginTop: "3rem" }}>
         <p>
-          <strong>Pre-checks are estimates.</strong> Verify every answer with the City of Portland Permitting &amp;
-          Inspections office before you quote, design or build. They make the final decision.
+          Estimates. Confirm with Portland Permitting &amp; Inspections before quoting or building.
         </p>
       </div>
     </div>

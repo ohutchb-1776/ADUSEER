@@ -35,7 +35,7 @@ export default function BuilderSignupForm() {
     return (
       <div className="success" role="status">
         <h3>Trial started</h3>
-        <p>We’ll email {state.sentTo} within one business day to set up your 5 free pre-checks.</p>
+        <p>Trial setup email goes to {state.sentTo} within one business day.</p>
       </div>
     );
   }
@@ -44,13 +44,13 @@ export default function BuilderSignupForm() {
   const described = (name: string) => (err[name] ? `${id}-${name}-error` : undefined);
   return (
     <form className="report-form" onSubmit={onSubmit} noValidate aria-describedby={`${id}-status`}>
-      <Field id={`${id}-name`} label="Your name" error={err.name}>
+      <Field id={`${id}-name`} label="Name" error={err.name}>
         <input ref={firstRef} id={`${id}-name`} name="name" autoComplete="name" required aria-invalid={Boolean(err.name)} aria-describedby={described("name")} />
       </Field>
       <Field id={`${id}-company`} label="Company" error={err.company}>
         <input id={`${id}-company`} name="company" autoComplete="organization" required aria-invalid={Boolean(err.company)} aria-describedby={described("company")} />
       </Field>
-      <Field id={`${id}-builder_type`} label="What do you do? (optional)" error={err.builder_type}>
+      <Field id={`${id}-builder_type`} label="Trade (optional)" error={err.builder_type}>
         <select id={`${id}-builder_type`} name="builder_type" defaultValue="">
           <option value="">Choose one</option>
           {BUILDER_TYPES.map((t) => (
@@ -71,7 +71,7 @@ export default function BuilderSignupForm() {
         {state.message ?? ""}
       </p>
       <button type="submit" className="btn" disabled={state.sending}>
-        {state.sending ? "Starting…" : "Start my free trial"}
+        {state.sending ? "Starting…" : "Start free trial"}
       </button>
     </form>
   );
