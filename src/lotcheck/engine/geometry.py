@@ -28,6 +28,7 @@ class Edge:
     street: str | None = None
     kind: str = "side"  # front | corner_side | rear | side | through_rear
     setback_ft: float | None = None
+    front_source: str | None = None  # None (pipeline ROW test) | "centerline" (v1.1 fallback)
 
 
 @dataclass
@@ -337,3 +338,74 @@ def place_adu(buildable: BaseGeometry, principal: BaseGeometry | None, front_lin
                              distance_to_house_ft=None if principal is None else round(dh, 1),
                              distance_to_front_ft=None if df is None else round(df, 1), behind_house=behind)
     return None
+
+
+# --------------------------------------------------------------------------- v1.1: corner fallback from centerlines
+
+
+def centerline_fronts(lot: BaseGeometry, edges: list[Edge], streets: list[tuple[str, BaseGeometry]],
+                      neighbor_lines: BaseGeometry | None, max_dist_ft: float = 60.0, min_len_ft: float = 15.0,
+                      max_angle_deg: float = 30.0) -> tuple[list[Edge], list[str]]:
+    """Fallback street-line detection for lots whose ROW polygon is missing (paper streets, gaps in the
+    parcel fabric). A non-front lot line becomes a street line ("centerline" source) when
+      - it is at least min_len_ft long,
+      - less than half of it is shared with a neighbouring parcel,
+      - a named street centerline OTHER than the existing front street(s) is within max_dist_ft of its
+        midpoint, on the outside of the lot, and runs within max_angle_deg of parallel to it.
+    Returns (edges, notes). Notes explain nearby streets that were NOT accepted, so a report can say why
+    a lot that looks like a corner on a map is not treated as one."""
+    notes: list[str] = []
+    fronts = {e.street for e in edges if e.is_front and e.street}
+    accepted: set[str] = set()
+    for e in edges:
+        if e.is_front or e.geom.length < min_len_ft:
+            continue
+        if neighbor_lines is not None and not neighbor_lines.is_empty:
+            shared = intersection(e.geom, neighbor_lines.buffer(1.5)).length
+            if shared > 0.5 * e.geom.length:
+                continue
+        mid = e.geom.interpolate(0.5, normalized=True)
+        best = None
+        for name, g in streets:
+            if not name or name in fronts:
+                continue
+            d = g.distance(mid)
+            if d > max_dist_ft:
+                continue
+            _, q = nearest_points(mid, g)
+            if LineString([mid, q]).intersection(lot).length > 1.0:  # street is on the inside: not this edge
+                continue
+            local = intersection(g, mid.buffer(max_dist_ft + 20))
+            parts = [p for p in (local.geoms if hasattr(local, "geoms") else [local]) if p.geom_type == "LineString" and p.length > 0]
+            if not parts:
+                continue
+            piece = max(parts, key=lambda p: p.length)
+            if angle_diff(bearing(piece), bearing(e.geom)) > max_angle_deg:
+                continue
+            if best is None or d < best[0]:
+                best = (d, name)
+        if best:
+            e.is_front, e.street, e.front_source = True, best[1], "centerline"
+            accepted.add(best[1])
+    for name, g in streets:
+        if name and name not in fronts and name not in accepted:
+            d = g.distance(lot)
+            if d <= 120:
+                notes.append(f"{name.title()} is about {d:.0f} ft from the lot, but no lot line faces it (the lines "
+                             "toward it are shared with neighbouring parcels, too far from its centerline or not parallel "
+                             "to it), so it is not treated as a street side.")
+    return edges, notes
+
+
+def corner_from_fronts(edges: list[Edge], min_len_ft: float = 15.0) -> bool:
+    """Corner = two different streets, each with >= min_len_ft of frontage, whose main front lines meet at 45-135 deg."""
+    by: dict[str, list[Edge]] = {}
+    for e in edges:
+        if e.is_front and e.street:
+            by.setdefault(e.street, []).append(e)
+    mains = [max(es, key=lambda e: e.geom.length) for s, es in by.items() if sum(x.geom.length for x in es) >= min_len_ft]
+    for i in range(len(mains)):
+        for j in range(i + 1, len(mains)):
+            if angle_diff(bearing(mains[i].geom), bearing(mains[j].geom)) >= 45:
+                return True
+    return False

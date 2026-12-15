@@ -63,6 +63,10 @@ class LotFacts:
     shoreline: BaseGeometry | None = None  # proxy for normal high-water line near the lot
     lon: float | None = None
     lat: float | None = None
+    # v1.1: named street centerlines within 120 ft and neighbouring parcel boundaries (corner fallback)
+    nearby_streets: list[tuple[str, BaseGeometry]] = field(default_factory=list)
+    neighbor_lines: BaseGeometry | None = None
+    corner_notes: list[str] = field(default_factory=list)
 
     @property
     def street_name(self) -> str | None:
@@ -110,6 +114,15 @@ def load_lot(conn, lot_id: str) -> LotFacts | None:
         "SELECT ST_AsBinary(geom), is_front, street_name FROM lc.lot_edges WHERE lot_id = %s ORDER BY seq", (lid,))]
     lot.buildings = [Building(geom=_geom(b), footprint_sqft=float(a)) for b, a in conn.execute(
         "SELECT ST_AsBinary(geom), footprint_sqft FROM lc.lot_buildings WHERE lot_id = %s ORDER BY footprint_sqft DESC, building_id", (lid,))]
+    # v1.1 corner fallback inputs: built, named centerlines near the lot + neighbouring parcel boundaries
+    lot.nearby_streets = [(n, _geom(g)) for n, g in conn.execute(
+        """SELECT s.name, ST_AsBinary(ST_Union(s.geom)) FROM lc.streets s, lc.parcels p
+           WHERE p.lot_id = %s AND ST_DWithin(s.geom, p.geom, 120) AND coalesce(s.name, '') <> ''
+             AND coalesce(s.not_built, '') = '' GROUP BY s.name ORDER BY s.name""", (lid,))]
+    r = conn.execute(
+        """SELECT ST_AsBinary(ST_Union(ST_Boundary(p2.geom))) FROM lc.parcels p, lc.parcels p2
+           WHERE p.lot_id = %s AND p2.lot_id <> p.lot_id AND ST_DWithin(p2.geom, p.geom, 3)""", (lid,)).fetchone()
+    lot.neighbor_lines = _geom(r[0]) if r and r[0] else None
     # overlay geometries clipped to the lot (for drawing and for subtraction)
     q = {
         "historic_district": "SELECT name, ST_AsBinary(ST_Union(ST_Intersection(h.geom, p.geom))) FROM lc.historic h, lc.parcels p WHERE p.lot_id=%s AND h.kind='district' AND ST_Intersects(h.geom,p.geom) GROUP BY name",

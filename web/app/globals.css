@@ -985,7 +985,7 @@ details.sources li + li {
   font-size: 1.1rem;
   padding: 0.4rem 0.9rem;
   border-radius: 6px;
-  margin: 0 0 1.5rem;
+  margin: 0 0 1rem;
 }
 .permit-status.ready_to_design,
 .status-chip.ready_to_design {
@@ -1244,6 +1244,10 @@ table.data .sub {
 @media (max-width: 640px) {
   table.precheck thead {
     display: none;
+  }
+  table.precheck caption {
+    display: block;
+    width: auto;
   }
   table.precheck,
   table.precheck tbody,

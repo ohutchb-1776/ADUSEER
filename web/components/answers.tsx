@@ -79,6 +79,7 @@ export function AnswerRow({
   summary,
   label,
   caveats,
+  before,
   children,
 }: {
   id: string;
@@ -86,6 +87,8 @@ export function AnswerRow({
   summary: string;
   label: ConfidenceLabel;
   caveats: string[];
+  /** Shown above the summary (e.g. a status badge). */
+  before?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -95,6 +98,7 @@ export function AnswerRow({
         <Confidence label={label} />
       </div>
       <div>
+        {before}
         <p className="answer-summary">{summary}</p>
         <Caveats caveats={caveats} label={label} />
         {children}

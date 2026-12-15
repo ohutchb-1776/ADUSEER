@@ -116,11 +116,18 @@ export function PermitReadinessRow({ a, lotId, sitePlanUrl }: { a: PermitReadine
     ...a.checklist.map((c) => c.citation),
   ]);
   return (
-    <AnswerRow id="permit" question="Permit readiness" summary={a.summary} label={a.confidence_label} caveats={a.caveats}>
-      <p className={`permit-status ${a.status}`} data-testid="permit-status">
-        {PERMIT_STATUS_TEXT[a.status]}
-      </p>
-
+    <AnswerRow
+      id="permit"
+      question="Permit readiness"
+      summary={a.summary}
+      label={a.confidence_label}
+      caveats={a.caveats}
+      before={
+        <p className={`permit-status ${a.status}`} data-testid="permit-status">
+          {PERMIT_STATUS_TEXT[a.status]}
+        </p>
+      }
+    >
       {a.checklist.length > 0 && (
         <div className="block">
           <h4>What’s in hand and what’s missing</h4>

@@ -32,7 +32,8 @@ from lotcheck.costmodel import run as run_costmodel
 
 from .facts import LotFacts
 from .geometry import (Constraint, Edge, as_polygonal, intersection, classify_edges, clear_path_width, compute_buildable,
-                       front_exclusion, largest_component, limiting_keys)
+                       centerline_fronts, corner_from_fronts, front_exclusion, largest_component, limiting_keys,
+                       place_adu)
 from .rules import REPO_ROOT, RuleBook, Tracker, confidence_label
 
 ANALYSIS_SRID = 26856
@@ -58,6 +59,8 @@ STEP_RULES = {
     "front_exclusion": ["city_adu_no_front_placement"],
     "shoreland_setback": ["shoreland_structure_setback_ft"],
     "resource_protection": ["shoreland_extent"],
+    "shoreland_unconfirmed": ["shoreland_structure_setback_ft"],
+    "flood_hazard": ["flood_permit_required", "flood_residential_elevation"],
 }
 
 _to_wgs84 = Transformer.from_crs(ANALYSIS_SRID, 4326, always_xy=True)
@@ -200,6 +203,26 @@ def build_lot_context(lot: LotFacts, ctx: EngineContext) -> LotContext:
     else:
         public_water = True if lot.in_pwd_water_area or lot.in_pwd_water_area is None else lot.in_pwd_water_area
         public_sewer = True  # mainland: city collection system assumed (PWD layer is partial)
+    # v1.1 corner fallback: street lines missed by the ROW-polygon test (paper streets, fabric gaps)
+    if not lot.is_corner and lot.nearby_streets:
+        lot.edges, notes = centerline_fronts(lot.geom, lot.edges, lot.nearby_streets, lot.neighbor_lines)
+        lot.corner_notes = notes
+        added = [e for e in lot.edges if e.front_source == "centerline"]
+        if added:
+            for e in added:
+                lot.frontage_ft += e.geom.length
+            streets = {}
+            for e in lot.edges:
+                if e.is_front and e.street:
+                    streets[e.street] = streets.get(e.street, 0.0) + e.geom.length
+            lot.front_streets = [{"street": k, "frontage_ft": round(v, 1)} for k, v in sorted(streets.items())]
+            if corner_from_fronts(lot.edges):
+                lot.is_corner = True
+                warnings.append("Corner lot inferred from street centerlines (" + ", ".join(sorted({e.street.title() for e in added}))
+                                + " has no mapped right-of-way polygon next to the lot): check which lot line the city "
+                                "treats as the front.")
+            elif len(streets) >= 2:
+                lot.is_through = True
     # data-quality factors (spec 4.2)
     dq = {}
     if lot.assessor_sqft and lot.assessor_sqft > 0:
@@ -443,13 +466,19 @@ def answer_can_i(lc: LotContext, ctx: EngineContext) -> dict:
                 t.use("island_small_lots")
         # --- state flood/no-owner-occupancy notes
         t.use("city_adu_owner_occupancy")
+        principal_cap = int(city_cap) if city_cap is not None else None
         if summary is None:
-            summary = _can_i_summary(lc, adu_allowed, max_adus, max_total, t)
+            summary = _can_i_summary(lc, adu_allowed, max_adus, max_total, t, principal_cap)
 
     existing = lc.existing_units
     additional = None
     if max_total is not None and existing is not None:
         additional = max(0, max_total - existing)
+    if zone is None or kind in ("condo", "nonresidential", "unknown") or permitted is None:
+        principal_cap = None
+    add_principal = None
+    if principal_cap is not None and existing is not None and max_total is not None:
+        add_principal = max(0, principal_cap - existing)
     conf = t.confidence(_dq(lc, "parcel", "zoning", "overlay"))
     if t.unknown and "can't tell" not in summary.lower():
         summary = "We can't tell yet: " + summary[0].lower() + summary[1:]
@@ -460,6 +489,10 @@ def answer_can_i(lc: LotContext, ctx: EngineContext) -> dict:
         "max_total_units": max_total,
         "existing_units": existing,
         "additional_units": additional,
+        # v1.1: split of additional_units (the principal-unit cap excludes ADUs, Sec. 6.2.3(B))
+        "max_principal_units": principal_cap if max_total is not None else None,
+        "additional_principal_units": add_principal,
+        "additional_adus": max_adus if max_total is not None else None,
         "principal_structure": kind,
         "confidence": conf,
         "confidence_label": confidence_label(conf),
@@ -468,7 +501,7 @@ def answer_can_i(lc: LotContext, ctx: EngineContext) -> dict:
     }
 
 
-def _can_i_summary(lc, adu_allowed, max_adus, max_total, t) -> str:
+def _can_i_summary(lc, adu_allowed, max_adus, max_total, t, principal_cap=None) -> str:
     if adu_allowed is None and lc.principal_kind == "vacant" and max_total:
         return (f"This vacant lot likely allows up to {max_total} homes in total, including up to {max_adus} ADUs "
                 "once there is a principal home (estimate).")
@@ -476,13 +509,20 @@ def _can_i_summary(lc, adu_allowed, max_adus, max_total, t) -> str:
         return "We can't tell yet whether an ADU is allowed here."
     if not adu_allowed:
         return "An ADU is likely not allowed on this lot."
-    tot = f" (up to {max_total} homes in total" if max_total else ""
-    if tot and lc.existing_units is not None:
-        add = max(0, max_total - lc.existing_units)
-        tot += f", so about {add} more than the {lc.existing_units} on record)"
-    elif tot:
-        tot += ")"
     rng = f"1–{max_adus} ADUs" if max_adus and max_adus > 1 else "1 ADU"
+    if not max_total:
+        return f"Yes, your lot likely allows {rng}."
+    if principal_cap is not None and lc.existing_units is not None and principal_cap + (max_adus or 0) == max_total:
+        add_p = max(0, principal_cap - lc.existing_units)
+        more = (f"up to {add_p} more principal home{'s' if add_p != 1 else ''} plus " if add_p else "no more principal homes, but ")
+        return (f"Yes, your lot likely allows {rng}. The lot is capped at {principal_cap} principal homes (ADUs are not "
+                f"counted); with {lc.existing_units} on record, that means {more}up to {max_adus} "
+                f"ADU{'s' if (max_adus or 0) != 1 else ''} ({max_total} homes in total).")
+    tot = f" (up to {max_total} homes in total"
+    if lc.existing_units is not None:
+        tot += f", so about {max(0, max_total - lc.existing_units)} more than the {lc.existing_units} on record)"
+    else:
+        tot += ")"
     return f"Yes, your lot likely allows {rng}{tot}."
 
 
@@ -551,7 +591,7 @@ def answer_where(lc: LotContext, ctx: EngineContext, can_i: dict) -> tuple[dict,
     for e in lot.edges:
         if e.is_front and e.street:
             frontage[e.street] = frontage.get(e.street, 0.0) + e.geom.length
-    edges = [Edge(geom=e.geom, is_front=e.is_front, street=e.street) for e in lot.edges]
+    edges = [Edge(geom=e.geom, is_front=e.is_front, street=e.street, front_source=e.front_source) for e in lot.edges]
     edges, front_street = classify_edges(lot.geom, edges, lot.street_name, lot.is_corner, frontage)
     unknown_setbacks = []
     for name in ("front", "side", "rear"):
@@ -633,12 +673,24 @@ def answer_where(lc: LotContext, ctx: EngineContext, can_i: dict) -> tuple[dict,
             t.caveat(f"Shoreland setback ({float(ssb):g} ft) measured from an approximate water line (soil-survey water "
                      "polygons / island coastline), not a surveyed high-water line or wetland edge.")
         elif ssb:
+            # v1.1: the setback line can't be drawn, so the whole shoreland part of the lot is left out of the drawn
+            # area (it may be partly buildable once a surveyor locates the high-water line / wetland edge).
+            shore = unary_union([o.geom for o in lot.overlay("shoreland") if o.geom is not None])
+            constraints.append(Constraint("shoreland_unconfirmed",
+                                          "shoreland overlay (setback line unknown; left out until surveyed)",
+                                          shore, STEP_RULES["shoreland_unconfirmed"]))
             t.use("shoreland_structure_setback_ft")
             t.caveat(f"Shoreland lot: a {float(ssb):g} ft setback from the high-water line / wetland edge applies, but "
-                     "no water line was found near this lot in our data, so it was not drawn.")
+                     "no water line was found near this lot in our data, so the whole shoreland part of the lot is left "
+                     "out of the drawn area until a surveyor locates that line.")
     if lot.overlay("flood"):
-        t.caveat("Flood zone areas are shown hatched and NOT subtracted: building there needs flood-resistant, "
-                 "elevated construction and a Flood Hazard Development Permit.")
+        fl = unary_union([o.geom for o in lot.overlay("flood") if o.geom is not None])
+        constraints.append(Constraint("flood_hazard", "FEMA flood zone (left out of the drawn area)", fl,
+                                      STEP_RULES["flood_hazard"]))
+        t.use("flood_permit_required")
+        t.caveat("FEMA flood-zone areas are left out of the drawn buildable area and shown hatched. Building there is "
+                 "not banned, but needs a Flood Hazard Development Permit and elevated, flood-resistant construction "
+                 "(lowest floor at least 2 ft above base flood elevation).")
     if lot.overlay("historic_district") or lot.overlay("historic_landmark"):
         t.use("historic_approval_required")
         t.caveat("Historic district: placement, size and design need a Certificate of Appropriateness.")
@@ -728,6 +780,32 @@ def answer_where(lc: LotContext, ctx: EngineContext, can_i: dict) -> tuple[dict,
         max_fp = 0
     if t.unknown:
         max_fp = None if max_fp else max_fp
+    # v1.1: the drawn area is only "estimated" when can_i is known; otherwise it is "unconfirmed"
+    status = "unconfirmed" if can_i.get("adu_allowed") is None else "estimated"
+    if status == "unconfirmed":
+        t.cap(0.25, "can_i unknown")
+        t.caveat("We can't tell yet whether an ADU is allowed on this lot at all (see 'Can I build?'), so the drawn area "
+                 "is unconfirmed: it shows where an ADU could go only if the open question is answered favourably.")
+    # v1.1: proposed ADU placement - rear part of the buildable area, as close to the house as allowed
+    ref = ctx.plan("planning_reference_adu_sqft") or 600
+    fronts_line = unary_union([e.geom for e in edges if e.kind == "front"]) if any(e.kind == "front" for e in edges) else None
+    placement = None
+    if res.area_sqft > 0 and max_fp and min_sqft and max_fp >= min_sqft:
+        placement = place_adu(res.area, principal, fronts_line, min(float(max_fp), ref), min_w or 12.0, min_sqft)
+    proposed = None
+    if placement is not None:
+        proposed = {
+            "geometry": to_geojson(placement.geom),
+            "footprint_sqft": _r(placement.footprint_sqft),
+            "width_ft": placement.width_ft, "depth_ft": placement.depth_ft,
+            "distance_to_house_ft": placement.distance_to_house_ft,
+            "distance_to_front_line_ft": placement.distance_to_front_ft,
+            "behind_house": placement.behind_house,
+            "utility_run_ft": placement.distance_to_house_ft,
+            "method": ("Planning sketch, not a design: a rectangle (about 1:1.5) inside the buildable area, behind the "
+                       "house where possible and as close to it as the separation allows, to keep the utility trench "
+                       "short. Utility run = straight-line distance house wall to ADU wall."),
+        }
     dq = _dq(lc, "parcel", "streets", "buildings", "overlay") * (size_dq if limiting_term == "max_adu_size_sqft_one_story" else 1.0)
     conf = t.confidence(dq)
 
@@ -742,7 +820,14 @@ def answer_where(lc: LotContext, ctx: EngineContext, can_i: dict) -> tuple[dict,
                    "open_space_allowance_sqft": "the landscaped open-space minimum",
                    "lot_coverage_allowance_sqft": "lot coverage"}.get(limiting_term, "")
         fp = f"; a one-story ADU footprint of up to about {max_fp:,.0f} sq ft likely fits (limited by {lim_txt})" if max_fp else ""
-        summary = f"About {res.area_sqft:,.0f} sq ft of the lot is likely buildable for a detached ADU{fp}."
+        out = [s_["label"] for s_ in res.steps if s_["key"] in ("flood_hazard", "shoreland_unconfirmed", "shoreland_setback",
+                                                                 "resource_protection") and s_["removed_sqft"] > 1]
+        excl = f" Left out of the drawn area: {', '.join(out)}." if out else ""
+        if status == "unconfirmed":
+            summary = (f"Unconfirmed: if an ADU is allowed here at all (we can't tell yet), about {res.area_sqft:,.0f} sq ft "
+                       f"of the lot could be buildable for a detached ADU{fp}.{excl}")
+        else:
+            summary = f"About {res.area_sqft:,.0f} sq ft of the lot is likely buildable for a detached ADU{fp}.{excl}"
     where = {
         "summary": summary,
         "buildable_area": to_geojson(res.area) if res.area_sqft > 0 else None,
@@ -759,12 +844,16 @@ def answer_where(lc: LotContext, ctx: EngineContext, can_i: dict) -> tuple[dict,
         "limiting_constraints": lim,
         "front_street": front_street,
         "front_exclusion_area": to_geojson(fx) if fx is not None and not fx.is_empty else None,
+        "buildable_area_status": status,
+        "proposed_adu": proposed,
         "confidence": conf,
         "confidence_label": confidence_label(conf),
         "citations": t.citations(),
         "caveats": t.caveats,
     }
     access = _access(lot, edges, res.area, ctx)
+    access["constraints"] = constraints  # reused by best_use (second principal building)
+    access["min_w"], access["min_sqft"] = min_w, min_sqft
     return where, res, lim, principal, access
 
 
@@ -818,6 +907,19 @@ def rules_notes(lc: LotContext, ctx: EngineContext) -> dict[str, list[str]]:
     return notes
 
 
+def site_premiums(lc: LotContext, where: dict | None = None) -> dict:
+    """Cost-model site premium flags from lot facts (v1.1)."""
+    lot = lc.lot
+    flood_build = False
+    if where is not None and lot.overlay("flood"):
+        steps = {s["key"]: s for s in where.get("removed_by_step") or []}
+        flood_build = (where.get("buildable_area_sqft") or 0) <= 0 and (steps.get("flood_hazard", {}).get("removed_sqft") or 0) > 0
+    return dict(island=bool(lot.is_island), island_septic=bool(lot.is_island and not lc.public_sewer),
+                island_well=bool(lot.is_island and not lc.public_water),
+                historic=bool(lot.overlay("historic_district") or lot.overlay("historic_landmark")),
+                flood_zone_build=flood_build)
+
+
 def answer_cost_and_earnings(lc: LotContext, ctx: EngineContext, where: dict, access: dict) -> tuple[dict, dict]:
     ref = ctx.plan("planning_reference_adu_sqft") or 600
     fp = where.get("max_adu_footprint_sqft")
@@ -835,7 +937,10 @@ def answer_cost_and_earnings(lc: LotContext, ctx: EngineContext, where: dict, ac
     nb = rules_notes(lc, ctx)
     common = dict(adu_sqft=sqft, bedrooms=bedrooms, depth_to_bedrock_in=lc.lot.depth_to_bedrock_in,
                   crane_ok=access.get("crane_ok"), side_yard_clearance_ft=access.get("side_yard_clearance_ft"),
-                  sprinkler_required=sprinkler)
+                  sprinkler_required=sprinkler, **site_premiums(lc, where))
+    prop = where.get("proposed_adu") or {}
+    if prop.get("utility_run_ft") is not None:
+        common["utility_run_ft"] = prop["utility_run_ft"]
     runs = {bt: run_costmodel(CostInputs(build_type=bt, **common), ctx.assumptions, rules_notes=nb)
             for bt in ("site_built", "modular")}
     best = min(runs, key=lambda k: runs[k]["cost"]["likely"])
@@ -861,13 +966,17 @@ def answer_cost_and_earnings(lc: LotContext, ctx: EngineContext, where: dict, ac
                            "unknown rather than assume none. A test pit is the best check.")
     lot = lc.lot
     if lot.is_island:
-        caveats.append("Island lot: barge/ferry logistics and, if unsewered, a septic system (and a well if no public "
-                       "water) are NOT in this estimate yet (no cost assumptions for them).")
+        caveats.append("Island lot: barge/ferry logistics" + (", a septic system" if common.get("island_septic") else "")
+                       + (" and a well" if common.get("island_well") else "") + " are included as analyst estimates.")
     if lot.overlay("historic_district") or lot.overlay("historic_landmark"):
-        caveats.append("Historic review (Certificate of Appropriateness) design time and cost are NOT in this estimate yet.")
-    if lot.overlay("flood"):
-        caveats.append("Flood-zone construction (elevation, flood vents, elevation certificate) is NOT in this estimate "
-                       "if the ADU is placed in the hatched flood area.")
+        caveats.append("Historic review (Certificate of Appropriateness) design and materials are included as an analyst "
+                       "estimate; review time is not priced.")
+    if lot.overlay("flood") and not common.get("flood_zone_build"):
+        caveats.append("The ADU is assumed outside the FEMA flood zone (flood areas are left out of the drawn buildable "
+                       "area); building inside it would add elevated, flood-resistant construction.")
+    elif common.get("flood_zone_build"):
+        caveats.append("No buildable area remains outside the FEMA flood zone, so flood-resistant construction is included "
+                       "(analyst estimate).")
     cost["caveats"] = caveats + list(cost.get("caveats", []))
     if caveats and cost.get("confidence") is not None and (lot.is_island or lot.overlay("flood")):
         cost["confidence"] = round(min(cost["confidence"], 0.49), 2)
@@ -895,8 +1004,12 @@ def evaluate(lot: LotFacts, ctx: EngineContext, generated_at: str | None = None)
         "lot": {"geometry": to_geojson(lot.geom), "area_sqft": _r(lot.area_sqft), "frontage_ft": _r(lot.frontage_ft, 1),
                 "is_corner": lot.is_corner, "is_through": lot.is_through, "land_use": lot.land_use,
                 "land_area": lot.land_area, "front_streets": lot.front_streets,
-                "lot_lines": [{"kind": e.kind, "street": e.street, "setback_ft": e.setback_ft, "length_ft": round(e.geom.length, 1)}
-                              for e in res.edges]},
+                "lot_lines": [{"kind": e.kind, "street": e.street, "setback_ft": e.setback_ft, "length_ft": round(e.geom.length, 1),
+                               "is_street": bool(e.is_front), "street_source": ("centerline" if e.front_source == "centerline"
+                                                                               else "row_polygon" if e.is_front else None),
+                               "geometry": to_geojson(e.geom)}
+                              for e in res.edges],
+                "corner_notes": lot.corner_notes},
         "zone": {"code": lot.zone_code, "name": zone_name or (lot.zone_code or "unknown"),
                  "share_of_lot": round(lot.zone_share, 3), "other_zones": [z["code"] for z in lot.zones[1:]],
                  "citation": zone_cit},

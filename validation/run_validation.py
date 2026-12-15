@@ -409,7 +409,11 @@ def evaluate_permit(conn, ctx, pm: Permit, taken: dict[str, set]) -> dict:
     row["adu_type_effective"] = eff_type
     if eff_type.startswith("detached"):
         fp, fp_note = pick_adu_footprint(fps, pm, taken.setdefault(lot_id, set()))
-        if fp is not None:
+        if fp is not None and pm.adu_type == "garage_unclear" and fps and fp["geom"].distance(fps[0]["geom"]) < 1.0:
+            # the "garage" touches the house: it is an attached garage, so no detached footprint test
+            row["adu_type_effective"] = "attached_or_internal"
+            row["fp_note"] = "garage touches the principal building -> attached"
+        elif fp is not None:
             taken[lot_id].add(fp["fid"])
             row.update(fp_sqft=round(fp["sqft"]), fp_status=fp["status"], fp_note=fp_note)
             if shore_u is not None:
@@ -418,7 +422,7 @@ def evaluate_permit(conn, ctx, pm: Permit, taken: dict[str, set]) -> dict:
                 row.update(where_check(conn, ctx, lot, pm, fp))
             except Exception as e:
                 row.update(fp_violations=f"engine_error:{type(e).__name__}: {e}"[:200])
-        else:
+        elif fp is None:
             row.update(fp_note=fp_note)
     return row
 
