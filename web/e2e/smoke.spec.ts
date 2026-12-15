@@ -32,7 +32,7 @@ test("search, open a lot, see the answers, request the full report", async ({ pa
   await expect(page.getByRole("button", { name: "Builder match" })).toBeVisible();
   await page.getByRole("button", { name: "Full report" }).click();
   await page.getByLabel("Email", { exact: true }).fill("smoke-test@example.com");
-  await page.getByRole("button", { name: "Send request" }).click();
+  await page.getByRole("button", { name: "Request report" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Request sent" })).toBeVisible();
 });
 
@@ -143,7 +143,7 @@ test("builder pre-check: paste addresses, get rows, export CSV", async ({ page }
 
 test("builder signup saves a trial request", async ({ page }) => {
   await page.goto("/builders");
-  await page.getByLabel("Your name").fill("Smoke Test");
+  await page.getByLabel("Name", { exact: true }).fill("Smoke Test");
   await page.getByLabel("Company").fill("Example Modular");
   await page.getByLabel("Work email").fill("smoke-test@example.com");
   await page.getByRole("button", { name: "Start free trial" }).click();
