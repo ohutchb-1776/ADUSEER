@@ -558,6 +558,11 @@ def build_plan(report: dict) -> SitePlan:
 
     angle = frame_angle(runs, lot)
     cap = _num(where.get("max_adu_footprint_sqft"))
+    # Audit 2026-12-15: draw the engine's proposed (and priced) ADU size when it exists, not the largest footprint
+    # that fits, so the plan matches the cost estimate. Falls back to the cap for older reports.
+    prop = _num((where.get("proposed_adu") or {}).get("footprint_sqft"))
+    if cap and prop:
+        cap = min(cap, prop)
     adu = None
     adu_note = None
     if buildable is None:

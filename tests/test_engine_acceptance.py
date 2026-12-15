@@ -124,7 +124,8 @@ def test_shoreland_lot(results, ctx):
     row, lot, res = by_cat(results, "shoreland")
     assert any(o["type"] == "shoreland" for o in res.report["overlays"])
     can = res.report["answers"]["can_i"]
-    if ctx.book.value("shoreland_per_unit_lot_area_frontage") is None:
+    if (ctx.book.value("shoreland_per_unit_lot_area_frontage") is None
+            or ctx.book.conflicts_for(["shoreland_per_unit_lot_area_frontage"])):  # null or unresolved -> can't tell
         assert can["adu_allowed"] is None and can["confidence"] <= 0.25
         assert can["citations"][0]["rule_id"] == "shoreland_per_unit_lot_area_frontage"
 

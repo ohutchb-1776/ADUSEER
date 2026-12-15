@@ -27,7 +27,15 @@ const COPY: Record<LotKind, { title: string; lead: string; submit: string; sent:
 };
 
 /** Homeowner call to action on the lot page. Primary: builder match. Secondary: full report. */
-export default function ReportRequestForm({ lotId, address }: { lotId: string; address: string }) {
+export default function ReportRequestForm({
+  lotId,
+  address,
+  allowOrder = true,
+}: {
+  lotId: string;
+  address: string;
+  allowOrder?: boolean;
+}) {
   const id = useId();
   const [state, setState] = useState<State>({ step: "closed" });
   const emailRef = useRef<HTMLInputElement>(null);
@@ -49,6 +57,7 @@ export default function ReportRequestForm({ lotId, address }: { lotId: string; a
       email,
       phone: String(form.get("phone") ?? ""),
       timeline: String(form.get("timeline") ?? ""),
+      builder_consent: form.get("builder_consent") === "on",
       website: String(form.get("website") ?? ""),
     });
     if (res.ok) return setState({ step: "sent", kind, email });
@@ -72,9 +81,11 @@ export default function ReportRequestForm({ lotId, address }: { lotId: string; a
             <button type="button" className="btn" onClick={() => open("builder_match")}>
               Get matched with a local builder
             </button>
-            <button type="button" className="btn secondary" onClick={() => open("report_request")}>
-              Get the full report
-            </button>
+            {allowOrder && (
+              <button type="button" className="btn secondary" onClick={() => open("report_request")}>
+                Get the full report
+              </button>
+            )}
           </div>
         )}
 
@@ -119,6 +130,14 @@ export default function ReportRequestForm({ lotId, address }: { lotId: string; a
                 ))}
               </select>
             </Field>
+            <div className="field consent">
+              {/* FR-X5: unticked by default; without it the request is stored as "no builder contact". */}
+              <input id={`${id}-consent`} name="builder_consent" type="checkbox" defaultChecked={false} />
+              <label htmlFor={`${id}-consent`}>
+                Yes, you may send my email, phone and this address to one or two local ADU builders (and, if I ask,
+                lenders) so they can contact me. Without this box ticked we will not share my details with anyone.
+              </label>
+            </div>
             {HONEYPOT}
             <p id={`${id}-status`} className="field-error" role="alert">
               {state.message ?? ""}

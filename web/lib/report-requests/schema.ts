@@ -47,8 +47,14 @@ const lotRequest = {
   email,
   phone,
   timeline: z.preprocess(blankToUndefined, z.enum(TIMELINES).optional()),
+  // FR-X5 / AC-29 / AC-48 (audit 2026-12-15): explicit, unticked-by-default consent to pass details to builders.
+  builder_consent: z.preprocess((v) => v === true || v === "on" || v === "true", z.boolean()).optional().default(false),
   website,
 };
+
+/** What the founder may do with a lot request: hand it to builders only with explicit consent (FR-X5). */
+export const builderContact = (consent: boolean | undefined): "consented" | "no builder contact" =>
+  consent ? "consented" : "no builder contact";
 
 export const ReportRequestInputSchema = z.preprocess(
   // Requests from before v1.1 have no kind: they are full-report requests.
@@ -73,5 +79,6 @@ export type ReportRequestInput = z.infer<typeof ReportRequestInputSchema>;
 export type ReportRequestRecord = DistributiveOmit<ReportRequestInput, "website"> & {
   id: string;
   created_at: string;
+  builder_contact?: "consented" | "no builder contact";
 };
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;

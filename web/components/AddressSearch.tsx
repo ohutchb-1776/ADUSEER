@@ -2,13 +2,16 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import { getAddressIndex } from "@/lib/client-data";
 import type { AddressIndexEntry } from "@/lib/lot-report";
+import { searchIndex } from "@/lib/search";
 
 type Status = "idle" | "loading" | "ready" | "error";
 
 /**
  * Address autocomplete following the WAI-ARIA 1.2 combobox pattern.
- * Suggestions come from GET /api/addresses, which searches address-index.json.
+ * Suggestions are computed in the browser from the address index (fetched once, no query sent), so the typed
+ * address never leaves the browser (spec NFR-4 / AC-26).
  */
 export default function AddressSearch({ autoFocus = false }: { autoFocus?: boolean }) {
   const router = useRouter();
@@ -28,11 +31,9 @@ export default function AddressSearch({ autoFocus = false }: { autoFocus?: boole
     const seq = ++requestSeq.current;
     const t = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/addresses?q=${encodeURIComponent(q)}`);
-        if (!res.ok) throw new Error(String(res.status));
-        const data = (await res.json()) as { results: AddressIndexEntry[] };
+        const index = await getAddressIndex();
         if (seq !== requestSeq.current) return;
-        setResults(data.results);
+        setResults(searchIndex(index, q, 8));
         setStatus("ready");
       } catch {
         if (seq === requestSeq.current) setStatus("error");

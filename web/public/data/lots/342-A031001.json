@@ -424,6 +424,7 @@
    "max_lot_coverage_applies_to_adu": false,
    "max_height_ft": 18,
    "max_adu_size_sqft": 667,
+   "max_adu_size_is_estimate": true,
    "footprint_terms": {
     "largest_buildable_component_sqft": 10864.4,
     "max_adu_size_sqft_one_story": 667,
@@ -1624,8 +1625,9 @@
    ]
   },
   "best_use": {
-   "summary": "Best use: attached or internal ADU (addition, basement, attic or garage conversion) - about $241,490 for 1 unit, which adds an estimated $9,593 of value at today's rents. Runner-up: two ADUs (one detached + one attached/internal) (about $518,079, value added about -$10,113). 5 of 6 options are allowed.",
-   "recommended_option_id": "adu_attached_or_internal",
+   "summary": "Best use: detached ADU (backyard cottage) - about $276,589 for 1 unit, which is the best of the allowed options, but at today's estimated costs it does not pay for itself on long-term rent alone (about $19,706 short); owner-occupied use or lower builder pricing change this. Runner-up: second principal house on the lot (about $356,393, value added about -$50,193). Worth checking on the site visit: attached or internal ADU (addition, basement, attic or garage conversion) (about $241,490, value added about $9,593) could come out ahead if the house has convertible space, but the interior layout is unknown from our data. 5 of 6 options are allowed.",
+   "recommended_option_id": "adu_detached",
+   "site_visit_option_id": "adu_attached_or_internal",
    "options": [
     {
      "id": "adu_detached",
@@ -1679,6 +1681,7 @@
      "notes": [
       "Uses the drawn buildable area and the cost estimate above (600 sq ft)."
      ],
+     "feasibility_basis": "geometry_and_rules",
      "fees_estimate": {
       "low": 1915,
       "likely": 7154,
@@ -1709,11 +1712,13 @@
       "likely": 9593,
       "high": 289328
      },
-     "blockers": [],
+     "blockers": [
+      "Interior layout unknown — verify on site visit (convertible space, egress, stairs, headroom)."
+     ],
      "reviews_triggered": [
       "sprinkler"
      ],
-     "confidence": 0.55,
+     "confidence": 0.5,
      "confidence_label": "medium",
      "citations": [
       {
@@ -1745,6 +1750,7 @@
       "Priced at 600 sq ft: low = converting existing space ($189,047 likely), high = building an addition ($293,933 likely); likely = the midpoint. Which applies depends on unfinished space in the house, which we cannot see.",
       "The house plus this ADU would have 3 units in one structure, so state law requires a fire sprinkler."
      ],
+     "feasibility_basis": "layout_unverified",
      "size_sqft": 600,
      "cost_variants": {
       "interior_conversion": {
@@ -1788,11 +1794,13 @@
       "likely": -10113,
       "high": 515680
      },
-     "blockers": [],
+     "blockers": [
+      "Interior layout unknown — verify on site visit (convertible space, egress, stairs, headroom)."
+     ],
      "reviews_triggered": [
       "sprinkler"
      ],
-     "confidence": 0.55,
+     "confidence": 0.5,
      "confidence_label": "medium",
      "citations": [
       {
@@ -1811,6 +1819,7 @@
      "notes": [
       "Sum of the detached and the attached/internal options."
      ],
+     "feasibility_basis": "layout_unverified",
      "fees_estimate": {
       "low": 3860,
       "likely": 14294,
@@ -1853,7 +1862,8 @@
        "verification": "primary_text"
       }
      ],
-     "notes": []
+     "notes": [],
+     "feasibility_basis": "layout_unverified"
     },
     {
      "id": "second_principal_building",
@@ -1910,6 +1920,7 @@
       "Priced as a new 1-unit, two-story building (1,000 sq ft per unit, 2BR) placed within principal-building setbacks; about 7,722 sq ft qualifies.",
       "New 1-4 family construction over 1,000 sq ft is a minor site plan reviewed by city staff (Table 13-A), not the Planning Board (state law bars Planning Board review solely for 4 or fewer units)."
      ],
+     "feasibility_basis": "geometry_and_rules",
      "fees_estimate": {
       "low": 2485,
       "likely": 8208,
@@ -2008,6 +2019,7 @@
       "New 1-4 family construction over 1,000 sq ft is a minor site plan reviewed by city staff (Table 13-A), not the Planning Board (state law bars Planning Board review solely for 4 or fewer units).",
       "Plus 2 ADU(s) priced as in the ADU options (if both fit beside the new building)."
      ],
+     "feasibility_basis": "geometry_and_rules",
      "fees_estimate": {
       "low": 3960,
       "likely": 14562,
@@ -2051,12 +2063,13 @@
      }
     }
    ],
-   "confidence": 0.55,
+   "confidence": 0.7,
    "confidence_label": "medium",
    "caveats": [
     "Value added = long-term rent NOI / cap rate - project cost. The cap rate (5-7%) comes from secondary sources on Portland small multifamily; 1-4 unit homes usually sell on comparable sales, so treat it as a rough guide.",
     "Costs are mostly analyst estimates (see the cost section). Get builder quotes before deciding.",
     "Option confidence measures whether the option is allowed and fits, not how precise the dollars are.",
+    "Only options we can check against the map and the rules (a drawn detached ADU, or a new building that passed a footprint check) are recommended. Attached/internal ADUs and duplex conversions depend on the inside of the house, which our data cannot see: verify them on the site visit.",
     "Owner-occupied use (owner moves into the ADU and rents the house) often pays better than long-term rent; see the earnings scenarios."
    ],
    "assumption_ids": [
@@ -2065,7 +2078,7 @@
    "recommend_min_confidence": 0.5
   },
   "permit_readiness": {
-   "summary": "Ready to design: the recommended option (attached or internal ADU (addition, basement, attic or garage conversion)) is allowed and fits by our analysis. Start with a survey and a pre-application check with Permitting & Inspections.",
+   "summary": "Ready to design: the recommended option (detached ADU (backyard cottage)) is allowed and fits by our analysis. Start with a survey and a pre-application check with Permitting & Inspections.",
    "status": "ready_to_design",
    "permit_path": [
     {
@@ -2145,16 +2158,6 @@
       "source_url": "https://legislature.maine.gov/statutes/30-A/title30-Asec4364-B.html",
       "verification": "primary_text"
      }
-    },
-    {
-     "type": "sprinkler",
-     "why": "The planned unit is in or attached to a structure with more than 2 dwelling units, so state law requires a fire sprinkler.",
-     "citation": {
-      "rule_id": "state_adu_sprinklers",
-      "code_section": "25 M.R.S. sec. 2463-B",
-      "source_url": "https://legislature.maine.gov/legis/bills/getPDF.asp?paper=HP1224&item=3&snum=132",
-      "verification": "primary_text"
-     }
     }
    ],
    "checklist": [
@@ -2200,9 +2203,9 @@
     {
      "id": "principal_gfa",
      "item": "Existing building gross floor area (sets the 2/3 ADU size cap)",
-     "status": "unknown",
+     "status": "needed",
      "source": "owner",
-     "note": "We estimated it from footprint x stories; the assessor's floor area was not in our data.",
+     "note": "Owner or builder to measure. Until then the ADU size cap is an ESTIMATE from footprint x stories; the assessor's floor area was not in our data.",
      "citation": {
       "rule_id": "city_adu_max_size",
       "code_section": "Ch. 14, Sec. 6.6.2(A)(5)",
@@ -2351,33 +2354,56 @@
     {
      "id": "ledge",
      "item": "Ledge (bedrock) at the building spot",
-     "status": "have",
-     "source": "data",
-     "note": "Not applicable: the planned unit is inside or attached to the existing house (an attached addition still needs footings; check ledge if you add on).",
-     "citation": null
+     "status": "needed",
+     "source": "builder",
+     "note": "Soil-map ledge risk: high. A test pit is advised.",
+     "citation": {
+      "rule_id": "data_ssurgo_depth_to_bedrock",
+      "code_section": "USDA NRCS SSURGO depth to bedrock (1:24,000)",
+      "source_url": "https://sdmdataaccess.nrcs.usda.gov/",
+      "verification": "data"
+     }
     },
     {
      "id": "crane_access",
      "item": "Crane/truck access to the building spot (modular)",
      "status": "have",
      "source": "data",
-     "note": "Not applicable: no modular box is set for an interior/attached unit.",
-     "citation": null
+     "note": "From our clear-path and crane-reach check; overhead wires and trees not checked.",
+     "citation": {
+      "rule_id": "planning_access_max_crane_reach_ft",
+      "code_section": "Planning assumption (not a code rule)",
+      "source_url": "",
+      "verification": "unverified"
+     }
+    },
+    {
+     "id": "interior_layout_site_visit",
+     "item": "Site visit: check the house for convertible space (basement, attic, garage), egress, stairs and headroom",
+     "status": "needed",
+     "source": "builder",
+     "note": "Our data cannot see inside the house. 'Attached or internal ADU (addition, basement, attic or garage conversion)' may beat the recommendation if the layout works.",
+     "citation": {
+      "rule_id": "city_adu_forms",
+      "code_section": "Ch. 14, Sec. 6.6.2(A)(2); privacy consideration for converted nonconforming structures Sec. 6.6.2(A)(4)",
+      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+      "verification": "primary_text"
+     }
     }
    ],
    "fees_estimate": {
-    "low": 1945,
-    "likely": 7140,
-    "high": 15040,
+    "low": 1915,
+    "likely": 7154,
+    "high": 15300,
     "assumption_ids": [
      "impact_and_connection_fees",
      "permit_fee_per_1000",
      "permit_fixed_fees"
     ]
    },
-   "fees_for_option": "adu_attached_or_internal",
+   "fees_for_option": "adu_detached",
    "site_plan_pdf": "/data/plans/342-A031001.pdf",
-   "confidence": 0.55,
+   "confidence": 0.7,
    "confidence_label": "medium",
    "caveats": [
     "Fees: building permit (2014 Portland fee formula, inflated) plus impact/connection fees (2018 base amounts; whether an ADU pays them is an open question). Estimates.",
@@ -2387,7 +2413,7 @@
  },
  "warnings": [],
  "disclaimer": "Estimate only. Verify with the City of Portland Permitting & Inspections office before building.",
- "generated_at": "2026-12-15T04:27:44+00:00",
+ "generated_at": "2026-12-15T04:51:53+00:00",
  "data_versions": {
   "portland_address_points": "2026-12-14",
   "portland_assessor_2023": "2026-12-14",

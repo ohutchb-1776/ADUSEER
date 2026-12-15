@@ -154,7 +154,7 @@ sources:
     url: "https://legislature.maine.gov/statutes/38/title38sec439-A.html"
     local_copy: docs/research/primary/state/title38sec439-A.html
     publisher: Maine Revisor of Statutes
-    retrieved: 2026-12-14
+    retrieved: 2026-12-15   # local copy saved in the audit (it was listed but missing before); no per-unit standard in it
     type: statute
   - id: dep_ch1000
     title: "06-096 C.M.R. ch. 1000, DEP Guidelines for Municipal Shoreland Zoning Ordinances (NOT retrieved; www.maine.gov returned HTTP 403)"
@@ -1148,19 +1148,27 @@ rules:
     notes: ""
   - id: shoreland_per_unit_lot_area_frontage
     domain: shoreland
-    description: "Minimum lot area and shore frontage PER DWELLING UNIT in shoreland areas (DEP Ch. 1000 baseline: tidal 30,000 sf + 150 ft; non-tidal 40,000 sf + 200 ft)"
-    value: null
+    description: "Minimum lot area and shore frontage PER DWELLING UNIT in shoreland areas (DEP Ch. 1000 sec. 15(A) baseline), counted on the shoreland portion of the lot"
+    value:
+      tidal: {lot_area_sqft_per_unit: 30000, shore_frontage_ft_per_unit: 150}
+      non_tidal: {lot_area_sqft_per_unit: 40000, shore_frontage_ft_per_unit: 200}
     unit: sqft_and_ft_per_unit
     applies_to: {overlays: [shoreland]}
-    code_section: "06-096 C.M.R. ch. 1000 sec. 15 (not retrieved); no equivalent found in Portland Ch. 14 Art. 11"
+    code_section: "06-096 C.M.R. ch. 1000 sec. 15(A) Minimum Lot Standards (secondary: primary text not retrieved); no equivalent found in Portland Ch. 14 Art. 11"
     source_ids: [dep_ch1000, portland_ch14, notes_2026_snippets]
     effective_date: null
     supersedes: null
-    verification: conflicting
+    verification: secondary
     notes: >-
-      Portland's Article 11 (read in full) has no per-dwelling-unit lot area or shore frontage standard. DEP Ch. 1000 sec. 15 figures
-      are from search snippets only (www.maine.gov blocked). Whether Ch. 1000 per-unit minimums apply directly in Portland (via its
-      DEP-approved ordinance) is open question 10. Engine: flag 'shoreland - may need extra lot area per unit; confirm with city'.
+      Audit 2026-12-15: value entered from SECONDARY sources only (search-engine summaries of DEP Ch. 1000 sec. 15(A) and of
+      municipal copies of the state model ordinance; the LII page title confirms sec. 15(A) is "Minimum Lot Standards" per
+      residential dwelling unit). Primary retrieval tried once more and failed: www.maine.gov (096c1000.docx, DEP guidance PDF)
+      HTTP 403; cushing.maine.gov (municipal copy) proxy 403; regulations.justia.com does not resolve. 38 M.R.S. sec. 439-A was
+      read in full on legislature.maine.gov (2026-12-15): it has setback/expansion limits but NO per-unit lot area or frontage
+      standard. Portland's Article 11 (read in full) also has none. Still conflicting in practice: the city issued ADU permits on
+      3 lots inside the shoreland zone (e.g. 6 Samuel Rd, 98% shoreland, 2024) that would fail these minimums, so Portland may not
+      apply them to ADUs. Keep conf_shoreland_per_unit unresolved until the city/DEP answer oq_10. Tidal vs non-tidal is not in our
+      data (most of Portland's shoreland is tidal). Shore frontage per unit cannot be checked (no shoreline frontage data).
 
   # ------------------------------------------------------------------ FLOOD
   - id: flood_permit_required
@@ -1540,8 +1548,8 @@ conflicts:
     resolution: "Use min(base, avg-5) as a low-confidence assumption; confirm (open question 5)."
   - id: conf_shoreland_per_unit
     rule_ids: [shoreland_per_unit_lot_area_frontage]
-    description: "DEP Ch. 1000 sec. 15 per-dwelling-unit lot area/shore frontage (snippet) vs. Portland Art. 11, which contains no per-unit standard."
-    resolution: "Unresolved; DEP rule could not be retrieved (www.maine.gov 403). Flag shoreland lots for manual review."
+    description: "DEP Ch. 1000 sec. 15(A) per-dwelling-unit lot area/shore frontage (secondary: tidal 30,000 sf + 150 ft; non-tidal 40,000 sf + 200 ft) vs. Portland Art. 11, which contains no per-unit standard; the city has issued ADU permits on shoreland lots far below these minimums."
+    resolution: "Unresolved; DEP primary text could not be retrieved (www.maine.gov 403, rechecked 2026-12-15). Engine: a lot whose shoreland area fails the secondary minimum is 'can't tell' (not 'no') while this conflict is open; ask the city (oq_10)."
   - id: conf_ld2173_deadline
     rule_ids: [state_min_units_per_lot, state_lot_size_density_caps, state_adu_required]
     description: "MOCA/news say LD 2173 moved the compliance deadline to 7/1/2027 for all municipalities; earlier notes read the enacted text as 7/1/2026 for Portland."

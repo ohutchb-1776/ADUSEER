@@ -2,7 +2,9 @@
 
 import { useId, useState } from "react";
 import PrecheckTable from "@/components/PrecheckTable";
-import { MAX_ADDRESSES, rowsToCsv, type CheckRow } from "@/lib/lot-summary";
+import { getAddressIndex, getLotReport } from "@/lib/client-data";
+import { MAX_ADDRESSES, rowsToCsv, summarizeLot, type CheckRow } from "@/lib/lot-summary";
+import { matchAddress } from "@/lib/search";
 
 type State =
   | { step: "idle"; error?: string }
@@ -26,14 +28,18 @@ export default function BulkCheck() {
     if (tooMany) return setState({ step: "idle", error: `Paste ${MAX_ADDRESSES} addresses or fewer. Split longer lists into batches.` });
     setState({ step: "checking" });
     try {
-      const res = await fetch("/api/builders/check", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ addresses: lines }),
-      });
-      const data = (await res.json()) as { rows?: CheckRow[]; error?: string };
-      if (!res.ok || !data.rows) return setState({ step: "idle", error: data.error ?? "The check didn’t run. Try again." });
-      setState({ step: "done", rows: data.rows });
+      // NFR-4 / AC-46: match in the browser; only lot ids (never address text) go over the network.
+      const index = await getAddressIndex();
+      const rows: CheckRow[] = await Promise.all(
+        lines.map(async (input): Promise<CheckRow> => {
+          const entry = matchAddress(index, input);
+          if (!entry) return { input, status: "unmatched" };
+          const report = await getLotReport(entry.lot_id);
+          if (!report) return { input, status: "unreadable", lot_id: entry.lot_id, address: entry.address };
+          return { input, status: "matched", summary: summarizeLot(report) };
+        }),
+      );
+      setState({ step: "done", rows });
     } catch {
       setState({ step: "idle", error: "The check didn’t run. Check your connection and try again." });
     }

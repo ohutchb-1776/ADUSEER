@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
-import { ReportRequestInputSchema } from "@/lib/report-requests/schema";
+import { ReportRequestInputSchema, builderContact, type ReportRequestRecord } from "@/lib/report-requests/schema";
 import { getStore } from "@/lib/report-requests/store";
 
 const MAX_BODY_BYTES = 4_000;
@@ -40,7 +40,11 @@ export async function POST(req: NextRequest) {
   if (website) return NextResponse.json({ ok: true, id }, { status: 201 });
 
   try {
-    await getStore().save({ ...data, id, created_at: new Date().toISOString() });
+    // FR-X5 / AC-48: lot requests carry builder_contact; without the ticked box it is "no builder contact".
+    const meta = { id, created_at: new Date().toISOString() };
+    const record: ReportRequestRecord =
+      "lot_id" in data ? { ...data, ...meta, builder_contact: builderContact(data.builder_consent) } : { ...data, ...meta };
+    await getStore().save(record);
   } catch (e) {
     console.error("report request save failed", e);
     return NextResponse.json({ error: "Your request was not saved. Try again in a minute." }, { status: 500 });

@@ -12,7 +12,7 @@ export const HONEYPOT = (
 export type PostResult = { ok: true } | { ok: false; fieldErrors: Record<string, string>; message: string };
 
 /** POST to /api/report-requests (all lead kinds go through the same store). */
-export async function postRequest(body: Record<string, string>): Promise<PostResult> {
+export async function postRequest(body: Record<string, string | boolean>): Promise<PostResult> {
   try {
     const res = await fetch("/api/report-requests", {
       method: "POST",

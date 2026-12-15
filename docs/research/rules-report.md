@@ -182,7 +182,7 @@ Other: setback encroachments (porches 50/250 sf; eaves 2 ft) per 7.6.5(A). Garag
 | Non-vegetated max | 20% of shoreland portion of lot (exempt in listed urban zones) | 11.4.1(C) | 2024-12-04 |
 | Shoreland FFE | 1 ft above 100-yr flood | 11.4.1(B) | 2024-12-04 |
 | Nonconforming expansion | none within 25 ft; under 75 ft ≤1,000 sf or +30%, height ≤20 ft | 11.6.2; 38 M.R.S. §439-A | 2024-12-04 |
-| Per-unit shoreland lot area | DEP Ch. 1000 baseline 30,000 sf + 150 ft tidal (snippet only); none in Portland Art. 11 | Ch. 1000 §15 | **conflicting** |
+| Per-unit shoreland lot area | DEP Ch. 1000 baseline 30,000 sf + 150 ft tidal, 40,000 sf + 200 ft non-tidal (secondary only); none in Portland Art. 11 | Ch. 1000 §15(A) | **secondary**, conflict open (audit 2026-12-15) |
 | Flood permit | Flood Hazard Development Permit | 12.4 | 2024-05-06 |
 | Flood elevation | lowest floor 2 ft above BFE | 12.4.5(H) | 2024-05-06 |
 | VE / Coastal AE | landward of mean high tide; piles/posts; no structural fill | 12.4.5(R) | 2024-05-06 |

@@ -171,7 +171,8 @@ def test_shoreland_null_rule_cant_tell(ctx):
     lot = make_lot()
     lot.overlays = [OverlayHit("shoreland", "Shoreland Zone", lot.area_sqft, lot.geom)]
     can = evaluate(lot, ctx).report["answers"]["can_i"]
-    if ctx.book.value("shoreland_per_unit_lot_area_frontage") is None:
+    if (ctx.book.value("shoreland_per_unit_lot_area_frontage") is None
+            or ctx.book.conflicts_for(["shoreland_per_unit_lot_area_frontage"])):  # null or unresolved -> can't tell
         assert can["adu_allowed"] is None
         assert "can't tell" in can["summary"].lower()
         assert can["confidence"] <= 0.25

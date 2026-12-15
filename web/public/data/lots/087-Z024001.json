@@ -313,6 +313,7 @@
    "max_lot_coverage_applies_to_adu": false,
    "max_height_ft": 18,
    "max_adu_size_sqft": 936,
+   "max_adu_size_is_estimate": true,
    "footprint_terms": {
     "largest_buildable_component_sqft": 0.0,
     "max_adu_size_sqft_one_story": 936,
@@ -1511,8 +1512,9 @@
    ]
   },
   "best_use": {
-   "summary": "Needs info: no option is both clearly allowed and confident enough to recommend. 2 of 6 options are allowed by our analysis, but with low confidence (layout of the existing house, size cap or site data unknown).",
+   "summary": "Needs info: no option is both clearly allowed and confident enough to recommend. 2 of 6 options are allowed by our analysis, but with low confidence (interior layout of the existing house, size cap or site data unknown).",
    "recommended_option_id": null,
+   "site_visit_option_id": null,
    "options": [
     {
      "id": "adu_detached",
@@ -1560,6 +1562,7 @@
      "notes": [
       "Uses the drawn buildable area and the cost estimate above (600 sq ft)."
      ],
+     "feasibility_basis": "geometry_and_rules",
      "fees_estimate": null
     },
     {
@@ -1581,7 +1584,9 @@
       "likely": 99858,
       "high": 313694
      },
-     "blockers": [],
+     "blockers": [
+      "Interior layout unknown — verify on site visit (convertible space, egress, stairs, headroom)."
+     ],
      "reviews_triggered": [],
      "confidence": 0.45,
      "confidence_label": "low",
@@ -1615,6 +1620,7 @@
       "Priced as an interior conversion of 600 sq ft only: no room outside the house meets the setbacks for an addition. Whether the house has convertible space (basement, attic, garage) needs a site visit.",
       "With 2 units in the structure, state law does not require a sprinkler for the ADU."
      ],
+     "feasibility_basis": "layout_unverified",
      "size_sqft": 600,
      "cost_variants": {
       "interior_conversion": {
@@ -1664,7 +1670,8 @@
        "verification": "primary_text"
       }
      ],
-     "notes": []
+     "notes": [],
+     "feasibility_basis": "layout_unverified"
     },
     {
      "id": "convert_to_duplex",
@@ -1685,7 +1692,9 @@
       "likely": 55273,
       "high": 288754
      },
-     "blockers": [],
+     "blockers": [
+      "Interior layout unknown — verify on site visit (convertible space, egress, stairs, headroom)."
+     ],
      "reviews_triggered": [],
      "confidence": 0.45,
      "confidence_label": "low",
@@ -1713,6 +1722,7 @@
       "Second unit priced at 702 sq ft (half the estimated floor area) with fire-rated separation between the units. Unlike an ADU there is no 2/3 size cap, but the unit counts toward the principal-unit cap.",
       "Feasibility depends on the existing layout (separate entrances, egress, stairs), which needs a site visit."
      ],
+     "feasibility_basis": "layout_unverified",
      "size_sqft": 702,
      "fees_estimate": {
       "low": 1448,
@@ -1762,7 +1772,8 @@
        "verification": "primary_text"
       }
      ],
-     "notes": []
+     "notes": [],
+     "feasibility_basis": "geometry_and_rules"
     },
     {
      "id": "max_units",
@@ -1803,7 +1814,8 @@
      ],
      "notes": [
       "Island zones allow only single- and two-family dwelling types, so 3 units need two buildings."
-     ]
+     ],
+     "feasibility_basis": "geometry_and_rules"
     }
    ],
    "confidence": 0.25,
@@ -1812,6 +1824,7 @@
     "Value added = long-term rent NOI / cap rate - project cost. The cap rate (5-7%) comes from secondary sources on Portland small multifamily; 1-4 unit homes usually sell on comparable sales, so treat it as a rough guide.",
     "Costs are mostly analyst estimates (see the cost section). Get builder quotes before deciding.",
     "Option confidence measures whether the option is allowed and fits, not how precise the dollars are.",
+    "Only options we can check against the map and the rules (a drawn detached ADU, or a new building that passed a footprint check) are recommended. Attached/internal ADUs and duplex conversions depend on the inside of the house, which our data cannot see: verify them on the site visit.",
     "Owner-occupied use (owner moves into the ADU and rents the house) often pays better than long-term rent; see the earnings scenarios."
    ],
    "assumption_ids": [
@@ -1945,9 +1958,9 @@
     {
      "id": "principal_gfa",
      "item": "Existing building gross floor area (sets the 2/3 ADU size cap)",
-     "status": "unknown",
+     "status": "needed",
      "source": "owner",
-     "note": "We estimated it from footprint x stories; the assessor's floor area was not in our data.",
+     "note": "Owner or builder to measure. Until then the ADU size cap is an ESTIMATE from footprint x stories; the assessor's floor area was not in our data.",
      "citation": {
       "rule_id": "city_adu_max_size",
       "code_section": "Ch. 14, Sec. 6.6.2(A)(5)",
@@ -2142,7 +2155,7 @@
  },
  "warnings": [],
  "disclaimer": "Estimate only. Verify with the City of Portland Permitting & Inspections office before building.",
- "generated_at": "2026-12-15T04:27:44+00:00",
+ "generated_at": "2026-12-15T04:51:53+00:00",
  "data_versions": {
   "portland_address_points": "2026-12-14",
   "portland_assessor_2023": "2026-12-14",

@@ -8,7 +8,7 @@ description: Lot Check Portland's parcel-to-buildable-area GIS workflow. Covers 
 Normative sources: `CONTRACT.md` (CRS, lot JSON) and `docs/spec.md` §4.2 (dq factors), §6.2 (the buildable-area algorithm, normative) and §9 (edge cases). This skill is the practical guide. For deeper technique, load **geoai:postgis-spatial-sql** (spatial SQL, indexes, PostGIS vs. DuckDB Spatial) and **geoai:geo-data-engineering** (acquisition, CRS, validity repair, repeatable ETL). For map design, use geoai:cartography-geoviz. For DEM or slope work, use geoai:terrain-hydrology.
 
 ## Data catalog
-Raw layers are in `data/raw/<source_id>/` with a `*.meta.json` beside each one: source URL, download time, feature count vs. server count, native wkid, fields. `data/sources.yaml` and `docs/data-sources.md` are the planned catalog (Data sources workstream). They did not exist as of 2026-12-14, so read the meta.json files. Layer-specific facts and gotchas are in `references/layers.md`.
+Raw layers are in `data/raw/<source_id>/` with a `*.meta.json` beside each one: source URL, download time, feature count vs. server count, native wkid, fields. `data/sources.yaml` and `docs/data-sources.md` are the planned catalog (Data sources workstream). Both exist now (2026-12-15); the meta.json files hold per-file download details. Layer-specific facts and gotchas are in `references/layers.md`.
 
 ## CRS rules
 - Analysis and storage: **EPSG:26856, NAD83(HARN) / Maine West (ftUS)**, in US survey feet, with areas in sq ft. Web output is EPSG:4326. This is the coordinator-confirmed project CRS. Portland and Cumberland County are in the Maine **West** state-plane zone, and 26856 is the city's native CRS for its ArcGIS services.
@@ -32,7 +32,7 @@ Raw layers are in `data/raw/<source_id>/` with a `*.meta.json` beside each one: 
 Use the dq table from spec §4.2, applied per lot. A runnable checklist with SQL sketches is in `references/qa-checks.md`: parcel area vs. assessor area (5% / 15% thresholds; the `SQFT` attribute is a **string**), multipart parcels, the zoning attribute join vs. the spatial overlay, footprint count vs. assessor units, footprint age, overlay edge proximity, and `feature_count == server_count` in each meta.json.
 
 ## Testing geometry
-Spec AC-06 to AC-11 and AC-23 are synthetic-geometry tests: a 100×100 lot gives (100−f−r)(100−2s) ± 1 sq ft, the corner lot, the front exclusion, separation ≥ S − 0.5 ft, the empty result, and footprint ≤ min(terms). Write them first (TDD) in `tests/acceptance/`, then run `uv run pytest`. Use a real-lot visual check against aerial imagery for the 10 test addresses (`data/test_addresses.csv`, once it exists).
+Spec AC-06 to AC-11 and AC-23 are synthetic-geometry tests: a 100×100 lot gives (100−f−r)(100−2s) ± 1 sq ft, the corner lot, the front exclusion, separation ≥ S − 0.5 ft, the empty result, and footprint ≤ min(terms). They live in `tests/test_engine_geometry.py` (AC-30 real lots in `tests/test_engine_acceptance.py`); run `uv run pytest`. Use a real-lot visual check against aerial imagery for the 10 test addresses (`data/test_addresses.csv`).
 
 ## References
 - `references/layers.md`: per-layer fields, CRS and gotchas.

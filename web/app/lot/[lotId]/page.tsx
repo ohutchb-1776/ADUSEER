@@ -155,7 +155,12 @@ export default async function LotPage({ params }: PageProps<"/lot/[lotId]">) {
           </section>
         )}
 
-        <ReportRequestForm lotId={r.lot_id} address={r.address} />
+        {/* AC-21 / EC-5: no paid report for condominium parcels (association approval decides first). */}
+        <ReportRequestForm
+          lotId={r.lot_id}
+          address={r.address}
+          allowOrder={(can_i as { principal_structure?: unknown }).principal_structure !== "condo"}
+        />
 
         <p className="plan-note" style={{ marginTop: "3rem" }}>
           {r.disclaimer} Report generated {r.generated_at.slice(0, 10)}.

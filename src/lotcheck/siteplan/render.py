@@ -443,7 +443,8 @@ def _right_panel(fig, plan: SitePlan, report: dict, x, top, w, bottom, fs, scale
     mh = _num(where.get("max_height_ft"))
     p.text(f"Max height (detached ADU): {f'{mh:g} ft' if mh is not None else 'not in report'} — "
            f"{_cite_text(_find_cites(report, 'height'))}")
-    p.text(f"Max ADU size: {_fmt_sf(where.get('max_adu_size_sqft'))} — {_cite_text(_find_cites(report, 'adu_max_size'))}")
+    est = " (estimate: floor area not in our data)" if where.get("max_adu_size_is_estimate") else ""
+    p.text(f"Max ADU size: {_fmt_sf(where.get('max_adu_size_sqft'))}{est} — {_cite_text(_find_cites(report, 'adu_max_size'))}")
     p.text(f"Max ADU footprint that fits: {_fmt_sf(where.get('max_adu_footprint_sqft'))}; buildable area "
            f"{_fmt_sf(where.get('buildable_area_sqft'))}")
     cov = _num(where.get("max_lot_coverage_pct"))

@@ -175,3 +175,22 @@ pipeline and data sources.
   with a footprint check, and a Peaks IR-2 ADU). It also pins 1 known shoreland gap that may improve but must not crash.
 - When the city adds 2026 records to the layer, the issue-date filter picks them up. New permit numbers fall back to
   the regex type classifier, so add them to `ADU_TYPE` after reading their descriptions.
+
+## 7. Status after the integration audit (2026-12-15, latest run)
+
+Source of truth for numbers: `validation/accuracy.md` (regenerated 2026-12-15 after the audit changes).
+
+| Measure | v1 (section 2) | After engine v1.1 + audit |
+|---|---|---|
+| Engine says ADU allowed | 33/38 = 87% | **37/38 = 97% (95% CI 87–100%)** |
+| "No" / "can't tell" | 0 / 5 | 0 / 1 |
+| New detached ADU footprints ≥95% inside buildable area | 4/10 | 6/10 (median 100%) |
+| Conversions ≥95% inside | 2/8 | 4/8 |
+
+Status of the section 5 fixes: **1** partial — the rule now holds secondary DEP values, but the conflict stays open
+because the city approved ADUs on shoreland lots that fail them; 6 Samuel Rd (98% shoreland) is the one remaining
+"can't tell" (category `rule_conflict_shoreland`). **2** done (engine v1.1). **3** done (14 Orchard St and 170 State St
+agree). **4** partial: planning separation lowered to 6 ft; oq_7 still open. **5** no bug found (47 Bailey Ave has two
+real 30 ft front segments). **6** open (oq_4; 170 State St agrees but is capped low). **7–8** open (data requests).
+The v1.1 accuracy rows in spec §13.2 (reviews triggered vs. permit records; fees vs. `fees_estimate`) are **not
+measured yet**: the permit layer has no review or fee fields. That needs the Energov export.

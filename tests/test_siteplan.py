@@ -272,3 +272,17 @@ def test_geometry_roundtrip_sanity():
                      shape(synthetic_report()["lot"]["geometry"]))
     assert back.area == pytest.approx(7200, rel=1e-6)
     assert isinstance(back, Polygon)
+
+
+def test_plan_draws_engine_proposed_adu_size_not_cap(tmp_path):
+    """Audit 2026-12-15: the plan draws the engine's proposed (priced) ADU size, so it matches the cost section,
+    and labels the ADU size cap as an estimate when the engine says so."""
+    report = synthetic_report(60, 120, cap=1500)
+    report["answers"]["where"]["proposed_adu"] = {"footprint_sqft": 400}
+    report["answers"]["where"]["max_adu_size_sqft"] = 1500
+    report["answers"]["where"]["max_adu_size_is_estimate"] = True
+    plan = build_plan(report)
+    assert plan.adu is not None and plan.adu.area_sqft <= 400 + 1e-6
+    out = tmp_path / "p.pdf"
+    generate_site_plan(report, out)
+    assert "estimate" in _pdf_text(out).lower()

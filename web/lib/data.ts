@@ -8,9 +8,22 @@ import "server-only";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { AddressIndexSchema, parseLotReport, type AddressIndexEntry, type LotReport } from "./lot-report";
-import { searchIndex } from "./search";
 
-const DATA_DIR = process.env.LOT_DATA_DIR ?? path.join(process.cwd(), "public", "data");
+// turbopackIgnore: these reads are dynamic, so without the hint Next traces the whole project into the server
+// bundle. The files the server needs (lot JSON, address indexes, plan PDFs for the existence check) are added
+// explicitly with `outputFileTracingIncludes` in next.config.ts, which keeps a Vercel function small.
+const DATA_DIR = process.env.LOT_DATA_DIR ?? path.join(/*turbopackIgnore: true*/ process.cwd(), "public", "data");
+const dataPath = (...parts: string[]) => path.join(/*turbopackIgnore: true*/ DATA_DIR, ...parts);
+
+/**
+ * FIXTURE (sample) lots are shown in development, and in production only when SHOW_FIXTURES=1.
+ * HIDE_FIXTURES=1 still hides them everywhere (older setting).
+ */
+export function showFixtures(): boolean {
+  if (process.env.HIDE_FIXTURES === "1") return false;
+  if (process.env.SHOW_FIXTURES === "1") return true;
+  return process.env.NODE_ENV !== "production";
+}
 const LOT_ID_RE = /^[A-Za-z0-9_.-]{1,128}$/;
 
 export type LotLoad =
@@ -22,7 +35,7 @@ export async function loadLotReport(lotId: string): Promise<LotLoad> {
   if (!LOT_ID_RE.test(lotId) || lotId.includes("..")) return { status: "not_found" };
   let raw: string;
   try {
-    raw = await readFile(path.join(DATA_DIR, "lots", `${lotId}.json`), "utf8");
+    raw = await readFile(dataPath("lots", `${lotId}.json`), "utf8");
   } catch {
     return { status: "not_found" };
   }
@@ -33,6 +46,7 @@ export async function loadLotReport(lotId: string): Promise<LotLoad> {
     return { status: "invalid", issues: [`File is not valid JSON: ${(e as Error).message}`] };
   }
   const parsed = parseLotReport(json);
+  if (parsed.ok && parsed.report.fixture && !showFixtures()) return { status: "not_found" };
   return parsed.ok ? { status: "ok", report: parsed.report } : { status: "invalid", issues: parsed.issues };
 }
 
@@ -40,7 +54,7 @@ export async function loadLotReport(lotId: string): Promise<LotLoad> {
 const cache = new Map<string, { mtimeMs: number; entries: AddressIndexEntry[] }>();
 
 async function readIndex(name: string, optional: boolean): Promise<AddressIndexEntry[]> {
-  const file = path.join(DATA_DIR, name);
+  const file = dataPath(name);
   let mtimeMs: number;
   try {
     ({ mtimeMs } = await stat(file));
@@ -57,11 +71,11 @@ async function readIndex(name: string, optional: boolean): Promise<AddressIndexE
 
 /**
  * address-index.json is the engine's file. The three sample lots live in
- * fixture-address-index.json (written by `npm run fixtures`) and are added unless HIDE_FIXTURES=1.
+ * fixture-address-index.json (written by `npm run fixtures`) and are added only when showFixtures().
  */
 export async function loadAddressIndex(): Promise<AddressIndexEntry[]> {
   const real = await readIndex("address-index.json", false);
-  if (process.env.HIDE_FIXTURES === "1") return real;
+  if (!showFixtures()) return real;
   const fixtures = await readIndex("fixture-address-index.json", true);
   const seen = new Set(real.map((e) => e.lot_id));
   return [...real, ...fixtures.filter((e) => !seen.has(e.lot_id))];
@@ -72,12 +86,8 @@ export async function publicDataFileExists(publicPath: string): Promise<boolean>
   // publicPath looks like "/data/plans/<lot_id>.pdf"; only allow files under DATA_DIR.
   if (!publicPath.startsWith("/data/") || publicPath.includes("..")) return false;
   try {
-    return (await stat(path.join(DATA_DIR, publicPath.slice("/data/".length)))).isFile();
+    return (await stat(dataPath(publicPath.slice("/data/".length)))).isFile();
   } catch {
     return false;
   }
-}
-
-export async function searchAddresses(query: string, limit = 8): Promise<AddressIndexEntry[]> {
-  return searchIndex(await loadAddressIndex(), query, limit);
 }

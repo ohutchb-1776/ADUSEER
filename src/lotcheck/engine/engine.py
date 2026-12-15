@@ -445,8 +445,51 @@ def answer_can_i(lc: LotContext, ctx: EngineContext, shoreland_site_clear: bool 
                     t.caveat("Part of the lot is in the Resource Protection subdistrict, where new structures are "
                              "generally not allowed.")
             else:
-                t.unknown = True
-                t.caveat("A shoreland per-unit rule exists but the engine does not interpret its value shape yet.")
+                # audit 2026-12-15: rule filled from secondary sources ({tidal|non_tidal: {lot_area_sqft_per_unit,
+                # shore_frontage_ft_per_unit}}). Only the lot area on the shoreland portion is checked; tidal vs
+                # non-tidal and shore frontage are not in our data.
+                v = r.value if isinstance(r.value, dict) else {}
+                tid = (v.get("tidal") or {}).get("lot_area_sqft_per_unit")
+                non = (v.get("non_tidal") or {}).get("lot_area_sqft_per_unit") or tid
+                ftid = (v.get("tidal") or {}).get("shore_frontage_ft_per_unit")
+                shore_sqft = sum(o.sqft for o in lot.overlay("shoreland")) or sum(o.sqft for o in lot.overlay("resource_protection"))
+                units_after = (lc.existing_units or 1) + 1
+                conflicted = bool(book.conflicts_for(["shoreland_per_unit_lot_area_frontage"]))
+                vals = (f"{r.code_section}: {tid:,.0f} sq ft and {ftid or 0:g} ft of shore frontage per dwelling unit "
+                        f"next to tidal water ({non:,.0f} sq ft non-tidal), per a secondary source") if tid else ""
+                if tid is None:
+                    adu_allowed, max_adus, max_total = None, None, None
+                    t.unknown = True
+                    t.caveat("A shoreland per-unit rule exists but its value has no lot area per unit.")
+                elif shore_sqft < units_after * tid:
+                    if conflicted:
+                        adu_allowed, max_adus, max_total = None, None, None
+                        t.unknown = True
+                        t.caveat(f"Shoreland lot: {vals}, would need {units_after * tid:,.0f} sq ft in the shoreland zone "
+                                 f"for {units_after} units; this lot has about {shore_sqft:,.0f} sq ft there. But Portland's "
+                                 "own shoreland article (Ch. 14 Art. 11) has no per-unit standard, and the city has issued "
+                                 "ADU permits on shoreland lots this small, so the sources disagree and we can't tell yet "
+                                 "(rules oq_10). State law says ADUs cannot be banned outright in the shoreland zone.")
+                    else:
+                        adu_allowed, max_adus = False, 0
+                        max_total = lc.existing_units
+                        summary = (f"An ADU is likely not allowed here: the shoreland rule ({vals}) needs "
+                                   f"{units_after * tid:,.0f} sq ft of lot inside the shoreland zone for {units_after} "
+                                   f"units, and this lot has about {shore_sqft:,.0f} sq ft. State law bars an outright "
+                                   "ban on shoreland ADUs, but an ADU must still meet the shoreland rules.")
+                elif shore_sqft < units_after * non:
+                    adu_allowed, max_adus, max_total = None, None, None
+                    t.unknown = True
+                    t.caveat(f"Shoreland lot: {vals}. The lot's shoreland area ({shore_sqft:,.0f} sq ft) meets the tidal "
+                             "minimum but not the non-tidal one, and our data can't tell which applies here (rules oq_10).")
+                else:
+                    t.cap(0.74, "shoreland lot")
+                    t.caveat(f"Shoreland lot: the shoreland part ({shore_sqft:,.0f} sq ft) meets the per-unit lot area "
+                             f"minimum ({vals}) for {units_after} units. Shore frontage per unit was not checked (no "
+                             "shoreline frontage data).")
+                if lot.overlay("resource_protection"):
+                    t.caveat("Part of the lot is in the Resource Protection subdistrict, where new structures are "
+                             "generally not allowed.")
         # --- historic (EC-2)
         if lot.overlay("historic_district") or lot.overlay("historic_landmark"):
             t.use("historic_approval_required")
@@ -873,6 +916,8 @@ def answer_where(lc: LotContext, ctx: EngineContext, can_i: dict) -> tuple[dict,
         "max_lot_coverage_applies_to_adu": not cov_exempt,
         "max_height_ft": max_height,
         "max_adu_size_sqft": _r(max_size),
+        # AC-38 decision: floor area is never in our data, so a non-null cap is always an estimate
+        "max_adu_size_is_estimate": max_size is not None,
         "footprint_terms": terms,
         "footprint_limited_by": limiting_term,
         "removed_by_step": res.steps,

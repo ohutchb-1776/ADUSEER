@@ -1,4 +1,8 @@
-# Key sources, verified facts, conflicts (as of 2026-12-14)
+# Key sources, verified facts, conflicts (as of 2026-12-14; audit note 2026-12-15)
+
+> **Audit 2026-12-15:** the rules YAML now exists and is the source of truth for values, verification labels and
+> conflicts. The tables below are the original research pointers; where they differ from the YAML, the YAML wins.
+> Current open conflicts are listed in SKILL.md ("Still open").
 
 ## Local primary documents (docs/research/primary/)
 | File | What | Treat as |
@@ -36,13 +40,13 @@ Before writing these into the YAML, re-open the page and confirm the quote. This
 | Number of mainland RN zones / R→RN crosswalk | The zoning layer has RN-1…RN-6 | read the layer and Art. 7 tables |
 | Per-zone setbacks, lot area, frontage | The P&I table gives accessory rear 5 ft in all zones and accessory side 5 or 3 ft by zone | primary_snippet until checked against Art. 7 |
 | Corner lots, building separation | Not found | null; spec defaults are conservative |
-| Shoreland per-unit area, frontage, setback | DEP Ch. 1000 baseline vs. local | unverified |
+| Shoreland per-unit area, frontage, setback | DEP Ch. 1000 baseline (secondary: tidal 30,000 sf + 150 ft; non-tidal 40,000 sf + 200 ft) vs. Portland Art. 11 (none) | secondary + open conflict `conf_shoreland_per_unit` (setback 75 ft is primary_text) |
 | Island zones IR-1/2/3 | Conflicting snippets (IR-3: 42,500 / 35,000 sq ft / 20 acres) | conflicting |
 | Max units per mainland lot | 12/18/2023 council order: 4 mainland, 3 island | secondary; verify in Table 6-A / Art. 7 |
 | STR new-ADU 5-year exemption | Reported, not confirmed | unverified |
 
 ## Hosts blocked in earlier sessions
-`portlandmaine.gov`, `content.civicplus.com`, `engage.zencity.io`, `portland.civilspace.io`, `legislature.maine.gov`, `www.maine.gov` (403), `www.huduser.gov` (WAF challenge), `porthouse.org`, `pressherald.com`. Ask the user to allow them before relying on search snippets.
+`www.portlandmaine.gov` (TLS chain), `engage.zencity.io`, `portland.civilspace.io`, `www.maine.gov` (403, rechecked 2026-12-15), `cushing.maine.gov`, `regulations.justia.com`, `www.law.cornell.edu`; `legislature.maine.gov` and `content.civicplus.com` WORK, `www.huduser.gov` (WAF challenge), `porthouse.org`, `pressherald.com`. Ask the user to allow them before relying on search snippets.
 
 ## Same-name trap
 Portland, **Oregon** (portland.gov, Title 33.205, "two ADUs with visitability standards", Oregon SDC fee waivers) contaminated many search results. Exclude it.

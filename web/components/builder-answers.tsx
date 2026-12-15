@@ -25,7 +25,7 @@ export function BestUseRow({ a }: { a: BestUseAnswer | null }) {
     <AnswerRow id="best-use" question="Best use of this lot" summary={a.summary} label={a.confidence_label} caveats={a.caveats}>
       <ul className="options-compare" aria-label="Options compared">
         {a.options.map((o) => (
-          <OptionColumn key={o.id} o={o} recommended={o.id === a.recommended_option_id} />
+          <OptionColumn key={o.id} o={o} recommended={o.id === a.recommended_option_id} siteVisit={o.id === a.site_visit_option_id} />
         ))}
       </ul>
       <Citations citations={dedupe(citations)} />
@@ -33,12 +33,12 @@ export function BestUseRow({ a }: { a: BestUseAnswer | null }) {
   );
 }
 
-function OptionColumn({ o, recommended }: { o: BestUseOption; recommended: boolean }) {
+function OptionColumn({ o, recommended, siteVisit = false }: { o: BestUseOption; recommended: boolean; siteVisit?: boolean }) {
   const off = o.allowed === false;
   return (
     <li className={`option${recommended ? " recommended" : ""}${off ? " off" : ""}`} data-option={o.id}>
       {/* Six fixed children so the columns line up row by row (CSS subgrid). */}
-      <p className="option-tag">{recommended ? "Recommended" : ""}</p>
+      <p className="option-tag">{recommended ? "Recommended" : siteVisit ? "Worth checking on the site visit" : ""}</p>
       <h4>{o.label}</h4>
       <p className={`option-allowed ${o.allowed === true ? "yes" : o.allowed === false ? "no" : "unclear"}`}>
         {allowedText(o.allowed)}

@@ -38,12 +38,11 @@ with connect() as c: report = evaluate(load_lot(c, find_lot_id(c, "46 Birchvale 
 | `facts.py` | `LotFacts` dataclass + `load_lot()` from `lc.*` (EPSG:26856 shapely geometries) |
 | `geometry.py` | §6.2 buildable area: lot-line classification, setback strips, front-yard exclusion, min-width opening, per-step area accounting, "limiting" test, access corridor width |
 | `engine.py` | `evaluate()`: answers `can_i`, `where`, `cost`, `earnings`; overlays; warnings; output geometry in EPSG:4326 |
-| `planning_defaults.yaml` | Planning assumptions (not code rules): separation 10 ft, min ADU width 12 ft, reference ADU 600 sq ft, crane reach 60 ft |
+| `planning_defaults.yaml` | Planning assumptions (not code rules): separation 6 ft (10 ft in v1), min ADU width 12 ft, reference ADU 600 sq ft, crane reach 60 ft, permit durations |
+| `best_use.py`, `permit_readiness.py` | v1.1 answers (see below) |
 | `export/` | CLI, JSON schema, validator |
 
-v1.1 answers (`best_use`, `permit_readiness`) are emitted as `null`. Add them as new modules (e.g.
-`engine/best_use.py`, `engine/permit_readiness.py`) that take the finished `report` + `LotContext` and fill their key.
-`evaluate()` already holds everything they need (the trackers, buildable result, cost runs for both build types).
+v1.1 answers (`best_use`, `permit_readiness`) are implemented in `engine/best_use.py` and `engine/permit_readiness.py` (see "v1.1" and "Audit changes" below).
 
 ## Rules → answers
 **No rule value is in code.** Numbers come from `RuleBook.zone_number(rule_id, zone, variant)` or `RuleBook.value()`.
@@ -124,7 +123,7 @@ Earnings `rules_notes` come from the YAML with code sections and verification la
   - `adu_attached_or_internal` (blended interior/addition cost)
   - `two_adus`
   - `convert_to_duplex`
-  - `second_principal`
+  - `second_principal_building`
   - `max_units`
 
   Each option has allowed, blockers, size, cost, fees, rent, value added (long-term NOI ÷ cap rate − cost), reviews and
@@ -172,22 +171,47 @@ setbacks.
 **Validation** (`validation/run_validation.py`, 38 permits): ADU-allowed agreement 37/38 = 97% (95% CI 87–100%; v1 87%).
 For new detached ADUs, 6/10 footprints are ≥ 95% inside the buildable area (v1 4/10); conversions 4/8.
 
-## Results for the 10 test lots (2026-12-15, v1.1)
-| ID | Address | Recommended best use | Permit status | Detached ADU likely cost |
-|---|---|---|---|---|
-| T01 | 46 Birchvale Dr | attached/internal ADU (~$221k) | ready_to_design | ~$263k |
-| T02 | 83 Columbia Rd | attached/internal (~$221k) | ready_to_design | ~$200k |
-| T03 | 37 Berkshire Rd | attached/internal (~$221k) | ready_to_design | ~$263k |
-| T04 | 29 Bowdoin St (historic) | attached/internal (~$230k) | needs_info (CoA) | ~$257k |
-| T05 | 3 Helene St (shoreland) | none (needs info) | needs_info | ~$263k |
-| T06 | 16 Ponce St (966 sq ft) | none | needs_info (nonconforming) | — (no room) |
-| T07 | 1563 Westbrook St | attached/internal (~$221k) | ready_to_design | ~$263k |
-| T08 | 46 Carriage Ln (2-family) | attached/internal (~$241k, sprinkler) | ready_to_design | ~$277k |
-| T09 | 16 Levia St (flood + shoreland) | attached/internal (~$221k) | needs_info | ~$263k |
-| T10 | 13 Elizabeth St, Peaks | none | needs_info (septic/well) | — |
+## Audit changes (2026-12-15, integration workstream)
+- **Best use no longer recommends what the data cannot see.** Only options whose feasibility is confirmed by geometry
+  + rules (`GEOMETRY_CONFIRMED`: `adu_detached`, `second_principal_building`, `max_units`) can be
+  `recommended_option_id`. `adu_attached_or_internal` and `convert_to_duplex` carry the blocker "Interior layout
+  unknown — verify on site visit" (inherited by `two_adus`), the attached cap is 0.5 (was 0.55), and every option has
+  `feasibility_basis` (`geometry_and_rules` | `layout_unverified`). When a layout-unverified option would win on value
+  it is named in `best_use.site_visit_option_id` and the summary says "Worth checking on the site visit: ...";
+  `permit_readiness` adds the checklist item `interior_layout_site_visit` (needed, builder). Tests:
+  `tests/test_best_use.py` (`test_attached_internal_capped_and_flagged`, `test_layout_unverified_option_never_recommended`,
+  `test_site_visit_option_forced`, `test_no_confirmed_option_gives_needs_info_with_site_visit`).
+- **AC-38 decision:** `principal_gfa` is a `needed` owner/builder checklist item, never a status gap;
+  `where.max_adu_size_is_estimate` marks the size cap as an estimate (the site plan prints "(estimate)").
+- **Shoreland per-unit rule** now has secondary DEP values (`{tidal|non_tidal: {lot_area_sqft_per_unit,
+  shore_frontage_ft_per_unit}}`). `answer_can_i` checks the lot area inside the shoreland zone for existing + 1 units,
+  only when the ADU site is in the shoreland part (unchanged gate). Fails tidal minimum: `false` (AC-19) if the conflict
+  is resolved, else "can't tell" naming both values (AC-04) — the current state, because `conf_shoreland_per_unit` is
+  open. Between tidal and non-tidal: can't tell. Passes non-tidal: allowed, capped 0.74, frontage not checked.
+  Tests: `tests/test_shoreland_per_unit.py`.
+- **Site plan** draws the engine's proposed (priced) ADU size instead of the largest footprint that fits.
 
-Attached/internal wins on value added because its blended cost (interior conversion to addition) is lower. That blend
-is an estimate; whether the house layout allows an interior unit is unknown.
+## Results for the 10 test lots (2026-12-15, after the audit)
+| ID | Address | Recommended best use (likely value added) | Worth checking on site visit | Permit status | Detached ADU likely cost |
+|---|---|---|---|---|---|
+| T01 | 46 Birchvale Dr | detached ADU (−$1.5k) | attached/internal (+$39k) | ready_to_design | ~$263k |
+| T02 | 83 Columbia Rd | none: detached fits only tightly (0.45) | attached/internal (+$39k) | needs_info | ~$200k |
+| T03 | 37 Berkshire Rd | detached ADU (−$1.5k) | attached/internal (+$39k) | ready_to_design | ~$263k |
+| T04 | 29 Bowdoin St (historic) | none: detached tight (0.45) | attached/internal (+$27k) | needs_info (CoA) | ~$257k |
+| T05 | 3 Helene St (shoreland) | none (shoreland conflict) | — | needs_info | ~$263k |
+| T06 | 16 Ponce St (966 sq ft) | none (no detached room; attached 0.45) | — | needs_info (nonconforming) | — (no room) |
+| T07 | 1563 Westbrook St | detached ADU (−$2.2k) | attached/internal (+$39k) | ready_to_design | ~$263k |
+| T08 | 46 Carriage Ln (2-family) | detached ADU (−$19.7k) | attached/internal (+$9.6k, sprinkler) | ready_to_design | ~$277k |
+| T09 | 16 Levia St (flood + shoreland) | detached ADU (−$1.5k) | attached/internal (+$39k) | needs_info | ~$263k |
+| T10 | 13 Elizabeth St, Peaks | none | — | needs_info (septic/well) | ~$286k |
+
+A negative value added means the unit does not pay for itself on long-term rent alone at today's estimated costs
+(before owner-occupied use or builder pricing). Validation after the audit: 37/38 (97%) agreement, 0 "no",
+1 "can't tell" (6 Samuel Rd, shoreland conflict); detached_new >=95% inside 6/10.
+
+### Pre-audit v1.1 results (2026-12-15, superseded)
+Attached/internal was recommended on 7 of 10 lots because its blended cost (interior conversion to addition) was
+lower, although the house layout is unknown. The audit removed that.
 
 ### v1 results (2026-12-14)
 | ID | Address | Zone | ADU allowed? | Buildable sq ft | Max footprint | can_i / where confidence |

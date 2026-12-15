@@ -33,7 +33,8 @@ def test_plain_large_lot_is_ready_to_design(ctx):
     assert all("(estimate)" in s["typical_duration"] for s in p["permit_path"])
     assert "planning_board" not in types(r) and "historic_coa" not in types(r)
     assert check(r, "boundary_survey")["status"] == "needed"
-    assert check(r, "principal_gfa")["status"] == "unknown"
+    assert check(r, "principal_gfa")["status"] == "needed"  # AC-38 (v1.1 decision): never a status gap
+    assert check(r, "principal_gfa")["source"] in ("owner", "builder")
     spec_min = {"zone_confirmed", "overlays_checked", "buildable_area", "principal_gfa", "existing_units",
                 "street_access", "sewer_available", "water_service", "ledge", "crane_access", "boundary_survey",
                 "site_plan_preliminary", "floor_plans_elevations", "owner_authorization", "planning_board_not_required"}

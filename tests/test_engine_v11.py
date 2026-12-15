@@ -48,7 +48,8 @@ def test_all_shoreland_lot_stays_cant_tell_and_unconfirmed(ctx):
     lot = make_lot(w=100, d=200)
     lot.overlays = [OverlayHit("shoreland", "Shoreland Zone", lot.area_sqft, lot.geom)]
     r = evaluate(lot, ctx).report
-    if ctx.book.value("shoreland_per_unit_lot_area_frontage") is None:
+    if (ctx.book.value("shoreland_per_unit_lot_area_frontage") is None
+            or ctx.book.conflicts_for(["shoreland_per_unit_lot_area_frontage"])):  # null or unresolved -> can't tell
         assert r["answers"]["can_i"]["adu_allowed"] is None
         w = where(r)
         assert w["buildable_area_status"] == "unconfirmed"

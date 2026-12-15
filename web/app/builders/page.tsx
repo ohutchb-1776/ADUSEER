@@ -2,16 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import BuilderSignupForm from "@/components/BuilderSignupForm";
 import PrecheckTable from "@/components/PrecheckTable";
-import { loadLotReport } from "@/lib/data";
+import { loadLotReport, showFixtures } from "@/lib/data";
 import { summarizeLot } from "@/lib/lot-summary";
 
 export const metadata: Metadata = { title: "For ADU builders" };
 export const dynamic = "force-dynamic";
 
 const SAMPLE_LOTS = ["fixture-001", "fixture-003", "fixture-002"];
+// Real test lots (data/test_addresses.csv) used when fixtures are hidden (production default).
+const REAL_SAMPLE_LOTS = ["272-O006001", "069-C012001", "017-G040001"];
 
 export default async function BuildersPage() {
-  const sample = (await Promise.all(SAMPLE_LOTS.map(loadLotReport)))
+  const fixtures = showFixtures();
+  const sample = (await Promise.all((fixtures ? SAMPLE_LOTS : REAL_SAMPLE_LOTS).map(loadLotReport)))
     .flatMap((r) => (r.status === "ok" ? [{ summary: summarizeLot(r.report) }] : []));
 
   return (
@@ -32,7 +35,8 @@ export default async function BuildersPage() {
         </div>
         {sample.length > 0 && (
           <figure className="sample-table">
-            <PrecheckTable rows={sample} caption="What a pre-check looks like (three sample lots, not real addresses)" />
+            <PrecheckTable rows={sample} caption={fixtures ? "What a pre-check looks like (three sample lots, not real addresses)"
+              : "What a pre-check looks like (three Portland test lots)"} />
           </figure>
         )}
       </section>
@@ -53,7 +57,7 @@ export default async function BuildersPage() {
         </article>
         <article className="answer">
           <div className="answer-q">
-            <h3>A permit-ready packet</h3>
+            <h3>Permit-ready packet (preliminary)</h3>
           </div>
           <div>
             <p className="answer-summary">Start the permit with the checklist already sorted.</p>

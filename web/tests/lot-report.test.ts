@@ -5,7 +5,7 @@ import { AddressIndexSchema, confidenceLabelFor, parseLotReport } from "@/lib/lo
 import { buildPlan } from "@/lib/plan";
 import { matchAddress, searchIndex } from "@/lib/search";
 import { rowsToCsv, summarizeLot } from "@/lib/lot-summary";
-import { ReportRequestInputSchema } from "@/lib/report-requests/schema";
+import { ReportRequestInputSchema, builderContact } from "@/lib/report-requests/schema";
 
 const dataDir = path.join(__dirname, "..", "public", "data");
 const lotFiles = readdirSync(path.join(dataDir, "lots")).filter((f) => f.endsWith(".json"));
@@ -77,6 +77,13 @@ describe("report request validation", () => {
     expect(ReportRequestInputSchema.safeParse({ ...base, kind: "builder_match", email: "a@b.co" }).success).toBe(true);
     expect(ReportRequestInputSchema.safeParse({ ...base, kind: "spam", email: "a@b.co" }).success).toBe(false);
   });
+  it("builder consent defaults to false (FR-X5, AC-29/AC-48)", () => {
+    const r = ReportRequestInputSchema.safeParse({ ...base, kind: "builder_match", email: "a@b.co" });
+    expect(r.success && "builder_consent" in r.data && r.data.builder_consent).toBe(false);
+    const y = ReportRequestInputSchema.safeParse({ ...base, kind: "builder_match", email: "a@b.co", builder_consent: true });
+    expect(y.success && "builder_consent" in y.data && y.data.builder_consent).toBe(true);
+    expect(builderContact(false)).toBe("no builder contact");
+  });
   it("validates builder signups", () => {
     const ok = { kind: "builder_signup", name: "Pat", company: "Casco Modular", email: "pat@example.com", builder_type: "" };
     expect(ReportRequestInputSchema.safeParse(ok).success).toBe(true);
@@ -91,6 +98,20 @@ describe("v1.1 best use and permit readiness", () => {
     if (!res.ok) throw new Error(res.issues.join("\n"));
     return res.report;
   };
+
+  it("real engine lots never recommend a layout-unverified option (audit 2026-12-15)", () => {
+    const real = lotFiles.filter((f) => !f.startsWith("fixture"));
+    expect(real.length).toBe(10);
+    for (const f of real) {
+      const res = parseLotReport(load(f));
+      if (!res.ok) throw new Error(res.issues.join("\n"));
+      const bu = res.report.answers.best_use;
+      expect(bu).not.toBeNull();
+      expect(["adu_attached_or_internal", "convert_to_duplex", "two_adus"]).not.toContain(bu?.recommended_option_id);
+      if (bu?.site_visit_option_id) expect(bu.summary).toMatch(/Worth checking on the site visit/);
+      expect(res.report.answers.permit_readiness?.site_plan_pdf).toBe(`/data/plans/${res.report.lot_id}.pdf`);
+    }
+  });
 
   it("fixtures cover the three permit statuses", () => {
     expect(fixture(1).answers.permit_readiness?.status).toBe("ready_to_design");

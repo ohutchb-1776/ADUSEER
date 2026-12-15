@@ -13,8 +13,13 @@ Option confidence measures "is this option allowed and does it physically fit", 
 (costs are mostly estimates and carry their own ranges). It is min(can_i confidence, a feasibility
 cap per option) - the caps are documented in FEASIBILITY below and in docs/engine.md.
 
-Recommendation: the allowed option (allowed is True) with confidence >= 0.5 and the highest likely
-value added. If none qualifies: summary "needs info", recommended_option_id = null.
+Recommendation (audit 2026-12-15): only options whose feasibility is confirmed by geometry + rules
+(GEOMETRY_CONFIRMED: the drawn detached ADU, and new principal buildings that passed a footprint check) can be
+recommended: allowed is True, confidence >= 0.5, highest likely value added. Options that depend on the inside of the
+existing house (attached/internal ADU, two ADUs, duplex conversion) carry the blocker LAYOUT_BLOCKER and a confidence
+cap of 0.5 at most; if one of them would beat the recommendation on value it is surfaced as
+`site_visit_option_id` ("worth checking on the site visit"), never as the recommendation. If no confirmed option
+qualifies: summary "Needs info", recommended_option_id = null.
 No rule value is hard-coded: zone types, unit caps, ADU counts and the sprinkler trigger come from the YAML.
 """
 
@@ -34,7 +39,8 @@ RECOMMEND_MIN_CONF = 0.5
 FEASIBILITY = {
     "adu_detached_roomy": 0.7,      # buildable area >= 2x the footprint: the unknown separation rule is unlikely to matter
     "adu_detached_tight": 0.45,     # it fits, but only just: separation/setback interpretation can flip it
-    "attached_known_size": 0.55,    # addition or conversion; floor area estimated from footprint x stories
+    "attached_known_size": 0.5,     # addition or conversion; floor area estimated from footprint x stories. Interior
+                                    # layout is never known from our data, so this stays at the medium floor (audit)
     "attached_unknown_size": 0.45,  # no floor-area estimate: the 2/3 size cap is unknown
     "duplex": 0.45,                 # depends entirely on the existing layout (egress, stairs, separation)
     "second_principal_fits": 0.6,   # principal setbacks applied; separation and frontage questions remain
@@ -49,6 +55,10 @@ LABELS = {
     "second_principal_building": "Second principal house on the lot",
     "max_units": "Maximum build-out (new principal units + ADUs)",
 }
+# Options whose fit we can check from the map + rules (footprint drawn or footprint-checked). Only these can be
+# recommended; the others depend on the inside of the existing house (audit 2026-12-15).
+GEOMETRY_CONFIRMED = ("adu_detached", "second_principal_building", "max_units")
+LAYOUT_BLOCKER = "Interior layout unknown — verify on site visit (convertible space, egress, stairs, headroom)."
 SECOND_PRINCIPAL_SQFT = 1000   # planning size of a small second house: 2 stories x 500 sq ft footprint, 2BR
 MULTI_UNIT_SQFT = 900          # per unit in a new 2-4 unit building
 
@@ -153,6 +163,7 @@ def _option(oid: str, allowed: bool | None, units: int, *, footprint=None, cost=
         "blockers": blockers or [], "reviews_triggered": reviews or [],
         "confidence": round(conf, 2), "confidence_label": confidence_label(round(conf, 2)),
         "citations": citations or [], "notes": notes or [],
+        "feasibility_basis": "geometry_and_rules" if oid in GEOMETRY_CONFIRMED else "layout_unverified",
     }
     if extra:
         o.update(extra)
@@ -257,6 +268,7 @@ def answer_best_use(report: dict, lc, ctx, res, access: dict, principal) -> dict
         allowed = True if adu_ok else None
         if adu_ok is None:
             blockers.append(unknown_blk)
+        blockers.append(LAYOUT_BLOCKER)
         room_outside = (where.get("buildable_area_sqft") or 0) > 0
         conf = min(base_conf, FEASIBILITY["attached_known_size" if (size_cap and room_outside) else "attached_unknown_size"])
     if allowed is not False:
@@ -351,7 +363,7 @@ def answer_best_use(report: dict, lc, ctx, res, access: dict, principal) -> dict
         conf = min(base_conf, FEASIBILITY["duplex"])
         options.append(_option(
             "convert_to_duplex", True, 1, cost=r["cost"], earn=r["earnings"], value=_value_added(r["cost"], r["earnings"], A),
-            reviews=list(ov_reviews), conf=conf,
+            blockers=[LAYOUT_BLOCKER], reviews=list(ov_reviews), conf=conf,
             citations=[cit("city_zone_permitted_dwelling_types"), cit("city_zone_max_units_per_lot"), cit("state_adu_sprinklers")],
             notes=[f"Second unit priced at {sz:,.0f} sq ft ({'half the estimated floor area' if gfa else 'no floor-area data; planning size'})"
                    " with fire-rated separation between the units. Unlike an ADU there is no 2/3 size cap, but the unit counts "
@@ -454,16 +466,34 @@ def answer_best_use(report: dict, lc, ctx, res, access: dict, principal) -> dict
         options[-1]["notes"].append("Island zones allow only single- and two-family dwelling types, so 3 units need two buildings.")
 
     # ---------------------------------------------------------------- recommendation
-    ok = [o for o in options if o["allowed"] is True and o["confidence"] >= RECOMMEND_MIN_CONF
-          and o["value_added_estimate"] is not None]
+    ok_all = [o for o in options if o["allowed"] is True and o["confidence"] >= RECOMMEND_MIN_CONF
+              and o["value_added_estimate"] is not None]
+    ok = [o for o in ok_all if o["id"] in GEOMETRY_CONFIRMED]
+    unverified = [o for o in ok_all if o["id"] not in GEOMETRY_CONFIRMED]
+
     # spec FR-F6: highest likely value added; ties -> fewer reviews, then fewer units
-    rec = max(ok, key=lambda o: (o["value_added_estimate"]["likely"], -len(o["reviews_triggered"]), -o["units_added"])) if ok else None
+    def _rank(o):
+        return (o["value_added_estimate"]["likely"], -len(o["reviews_triggered"]), -o["units_added"])
+
+    rec = max(ok, key=_rank) if ok else None
+    # audit: a layout-unverified option that would win on value is "worth checking on the site visit"
+    sv = max(unverified, key=_rank) if unverified else None
+    if sv is not None and rec is not None and _rank(sv) <= _rank(rec):
+        sv = None
+    sv_txt = ""
+    if sv is not None:
+        sv_txt = (f" Worth checking on the site visit: {sv['label'][0].lower() + sv['label'][1:]} (about "
+                  f"${sv['est_cost']['likely']:,.0f}, value added about {_money(sv['value_added_estimate']['likely'])}) "
+                  "could come out ahead if the house has convertible space, but the interior layout is unknown from our data.")
     n_allowed = sum(1 for o in options if o["allowed"] is True)
     caveats = [
         "Value added = long-term rent NOI / cap rate - project cost. The cap rate (5-7%) comes from secondary sources "
         "on Portland small multifamily; 1-4 unit homes usually sell on comparable sales, so treat it as a rough guide.",
         "Costs are mostly analyst estimates (see the cost section). Get builder quotes before deciding.",
         "Option confidence measures whether the option is allowed and fits, not how precise the dollars are.",
+        "Only options we can check against the map and the rules (a drawn detached ADU, or a new building that passed a "
+        "footprint check) are recommended. Attached/internal ADUs and duplex conversions depend on the inside of the "
+        "house, which our data cannot see: verify them on the site visit.",
         "Owner-occupied use (owner moves into the ADU and rents the house) often pays better than long-term rent; "
         "see the earnings scenarios.",
     ]
@@ -480,20 +510,24 @@ def answer_best_use(report: dict, lc, ctx, res, access: dict, principal) -> dict
             o2 = others[0]
             summary += (f" Runner-up: {o2['label'][0].lower() + o2['label'][1:]} (about ${o2['est_cost']['likely']:,.0f}, "
                         f"value added about {_money(o2['value_added_estimate']['likely'])}).")
-        summary += f" {n_allowed} of {len(options)} options are allowed."
+        summary += sv_txt + f" {n_allowed} of {len(options)} options are allowed."
         conf = rec["confidence"]
     else:
         unknown = [o["label"][0].lower() + o["label"][1:] for o in options if o["allowed"] is None]
-        summary = ("Needs info: no option is both clearly allowed and confident enough to recommend"
+        head = ("Needs info: no option whose fit we can confirm from the map and the rules is confident enough to "
+                "recommend" if sv is not None else
+                "Needs info: no option is both clearly allowed and confident enough to recommend")
+        summary = (head
                    + (f" (open questions: {', '.join(unknown[:3])})" if unknown else "")
                    + f". {n_allowed} of {len(options)} options are allowed by our analysis, but with low confidence"
-                   " (layout of the existing house, size cap or site data unknown)." if n_allowed else
-                   "Needs info: no option is both clearly allowed and confident enough to recommend"
-                   + (f" (open questions: {', '.join(unknown[:3])})" if unknown else "") + ".")
+                   " (interior layout of the existing house, size cap or site data unknown)." if n_allowed else
+                   head + (f" (open questions: {', '.join(unknown[:3])})" if unknown else "") + ".")
+        summary += sv_txt
         conf = min(round(max((o["confidence"] for o in options), default=0.0), 2), 0.25)
     return {
         "summary": summary,
         "recommended_option_id": rec["id"] if rec else None,
+        "site_visit_option_id": sv["id"] if sv else None,
         "options": options,
         "confidence": round(conf, 2),
         "confidence_label": confidence_label(round(conf, 2)),

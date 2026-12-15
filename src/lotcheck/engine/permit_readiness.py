@@ -168,9 +168,13 @@ def answer_permit_readiness(report: dict, lc, ctx) -> dict:
                "have" if (bsq > 0 and where.get("buildable_area_status") == "estimated") else
                ("unknown" if bsq > 0 else ("needed" if focus.get("id") in ("adu_attached_or_internal", "convert_to_duplex") else "blocker")),
                "data", where.get("summary", ""), "city_adu_detached_setbacks"),
-          item("principal_gfa", "Existing building gross floor area (sets the 2/3 ADU size cap)", "unknown", "owner",
-               ("We estimated it from footprint x stories; the assessor's floor area was not in our data."
-                if gfa_known else "No floor-area data for this lot."), "city_adu_max_size"),
+          # spec AC-38 (coordinator decision 2026-12-15): floor area is never in our data, so it is a normal
+          # "needed" item from the owner/builder, not a status gap; the size cap is shown as an estimate.
+          item("principal_gfa", "Existing building gross floor area (sets the 2/3 ADU size cap)", "needed", "owner",
+               ("Owner or builder to measure. Until then the ADU size cap is an ESTIMATE from footprint x stories; "
+                "the assessor's floor area was not in our data." if gfa_known else
+                "Owner or builder to measure: no floor-area data for this lot, so the ADU size cap is unknown."),
+               "city_adu_max_size"),
           item("existing_units", "Existing dwelling units", "have" if lc.existing_units is not None else "unknown", "data",
                f"Assessor: {lc.existing_units} unit(s), land use '{(lot.land_use or 'unknown').lower()}'.",
                "city_zone_max_units_per_lot"),
@@ -240,6 +244,12 @@ def answer_permit_readiness(report: dict, lc, ctx) -> dict:
     if island_septic:
         cl.append(item("septic_design", "Septic design by a licensed site evaluator (public sewer not confirmed)",
                        "needed", "builder", "", "state_adu_water_wastewater"))
+    sv = opts.get(bu.get("site_visit_option_id") or "")
+    if sv or focus.get("feasibility_basis") == "layout_unverified":
+        cl.append(item("interior_layout_site_visit", "Site visit: check the house for convertible space (basement, attic, "
+                       "garage), egress, stairs and headroom", "needed", "builder",
+                       "Our data cannot see inside the house. " + (f"'{sv['label']}' may beat the recommendation if the "
+                       "layout works." if sv else "The evaluated option depends on the interior layout."), "city_adu_forms"))
     if lc.principal_kind == "condo":
         cl.append(item("condo_association_approval", "Condominium association approval and declaration amendment",
                        "blocker", "owner", "", "city_adu_allowed_lots"))
@@ -267,7 +277,8 @@ def answer_permit_readiness(report: dict, lc, ctx) -> dict:
     if any("nonconforming" in w for w in report.get("warnings") or []):
         gaps.append("nonconforming lot (the city must agree the project does not increase the nonconformity)")
     if not rec:
-        gaps.append("no option is confident enough to recommend")
+        gaps.append("no option is confident enough to recommend" + (
+            f" ({sv['label'][0].lower() + sv['label'][1:]} is worth checking on a site visit)" if sv else ""))
     blockers_cl = [c for c in cl if c["status"] == "blocker" and c["id"] != "buildable_area"]
     if all_false or no_adu or blockers_cl:
         status = "likely_blocked"

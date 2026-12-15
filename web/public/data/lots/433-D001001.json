@@ -254,14 +254,14 @@
    "additional_principal_units": null,
    "additional_adus": null,
    "principal_structure": "single",
-   "confidence": 0.0,
+   "confidence": 0.25,
    "confidence_label": "low",
    "citations": [
     {
      "rule_id": "shoreland_per_unit_lot_area_frontage",
-     "code_section": "06-096 C.M.R. ch. 1000 sec. 15 (not retrieved); no equivalent found in Portland Ch. 14 Art. 11",
+     "code_section": "06-096 C.M.R. ch. 1000 sec. 15(A) Minimum Lot Standards (secondary: primary text not retrieved); no equivalent found in Portland Ch. 14 Art. 11",
      "source_url": "https://www.maine.gov/dep/land/slz/",
-     "verification": "conflicting"
+     "verification": "secondary"
     },
     {
      "rule_id": "city_adu_allowed_lots",
@@ -307,8 +307,8 @@
     }
    ],
    "caveats": [
-    "Shoreland lot: state rules may require a minimum lot area and shore frontage PER dwelling unit (DEP Ch. 1000), counted only inside the shoreland zone. Portland's code has no such standard and the DEP rule could not be read, so we can't tell yet (rules oq_10). State law says ADUs cannot be banned outright in the shoreland zone, but they must meet shoreland rules.",
-    "Sources disagree (conf_shoreland_per_unit): DEP Ch. 1000 sec. 15 per-dwelling-unit lot area/shore frontage (snippet) vs. Portland Art. 11, which contains no per-unit standard."
+    "Shoreland lot: 06-096 C.M.R. ch. 1000 sec. 15(A) Minimum Lot Standards (secondary: primary text not retrieved); no equivalent found in Portland Ch. 14 Art. 11: 30,000 sq ft and 150 ft of shore frontage per dwelling unit next to tidal water (40,000 sq ft non-tidal), per a secondary source, would need 60,000 sq ft in the shoreland zone for 2 units; this lot has about 6,450 sq ft there. But Portland's own shoreland article (Ch. 14 Art. 11) has no per-unit standard, and the city has issued ADU permits on shoreland lots this small, so the sources disagree and we can't tell yet (rules oq_10). State law says ADUs cannot be banned outright in the shoreland zone.",
+    "Sources disagree (conf_shoreland_per_unit): DEP Ch. 1000 sec. 15(A) per-dwelling-unit lot area/shore frontage (secondary: tidal 30,000 sf + 150 ft; non-tidal 40,000 sf + 200 ft) vs. Portland Art. 11, which contains no per-unit standard; the city has issued ADU permits on shoreland lots far below these minimums."
    ]
   },
   "where": {
@@ -490,6 +490,7 @@
    "max_lot_coverage_applies_to_adu": false,
    "max_height_ft": 18,
    "max_adu_size_sqft": 1051,
+   "max_adu_size_is_estimate": true,
    "footprint_terms": {
     "largest_buildable_component_sqft": 641.7,
     "max_adu_size_sqft_one_story": 1051,
@@ -1860,6 +1861,7 @@
   "best_use": {
    "summary": "Needs info: no option is both clearly allowed and confident enough to recommend (open questions: detached ADU (backyard cottage), attached or internal ADU (addition, basement, attic or garage conversion), two ADUs (one detached + one attached/internal)).",
    "recommended_option_id": null,
+   "site_visit_option_id": null,
    "options": [
     {
      "id": "adu_detached",
@@ -1886,7 +1888,7 @@
      "reviews_triggered": [
       "shoreland"
      ],
-     "confidence": 0.0,
+     "confidence": 0.25,
      "confidence_label": "low",
      "citations": [
       {
@@ -1917,6 +1919,7 @@
      "notes": [
       "Uses the drawn buildable area and the cost estimate above (600 sq ft)."
      ],
+     "feasibility_basis": "geometry_and_rules",
      "fees_estimate": {
       "low": 1835,
       "likely": 6974,
@@ -1948,12 +1951,13 @@
       "high": 302328
      },
      "blockers": [
-      "We can't tell yet whether ADUs are allowed here (see 'Can I build?')."
+      "We can't tell yet whether ADUs are allowed here (see 'Can I build?').",
+      "Interior layout unknown — verify on site visit (convertible space, egress, stairs, headroom)."
      ],
      "reviews_triggered": [
       "shoreland"
      ],
-     "confidence": 0.0,
+     "confidence": 0.25,
      "confidence_label": "low",
      "citations": [
       {
@@ -1985,6 +1989,7 @@
       "Priced at 600 sq ft: low = converting existing space ($175,607 likely), high = building an addition ($266,851 likely); likely = the midpoint. Which applies depends on unfinished space in the house, which we cannot see.",
       "With 2 units in the structure, state law does not require a sprinkler for the ADU."
      ],
+     "feasibility_basis": "layout_unverified",
      "size_sqft": 600,
      "cost_variants": {
       "interior_conversion": {
@@ -2034,7 +2039,8 @@
        "verification": "primary_text"
       }
      ],
-     "notes": []
+     "notes": [],
+     "feasibility_basis": "layout_unverified"
     },
     {
      "id": "convert_to_duplex",
@@ -2067,7 +2073,8 @@
        "verification": "primary_text"
       }
      ],
-     "notes": []
+     "notes": [],
+     "feasibility_basis": "layout_unverified"
     },
     {
      "id": "second_principal_building",
@@ -2094,7 +2101,8 @@
        "verification": "primary_text"
       }
      ],
-     "notes": []
+     "notes": [],
+     "feasibility_basis": "geometry_and_rules"
     },
     {
      "id": "max_units",
@@ -2121,15 +2129,17 @@
        "verification": "primary_text"
       }
      ],
-     "notes": []
+     "notes": [],
+     "feasibility_basis": "geometry_and_rules"
     }
    ],
-   "confidence": 0.0,
+   "confidence": 0.25,
    "confidence_label": "low",
    "caveats": [
     "Value added = long-term rent NOI / cap rate - project cost. The cap rate (5-7%) comes from secondary sources on Portland small multifamily; 1-4 unit homes usually sell on comparable sales, so treat it as a rough guide.",
     "Costs are mostly analyst estimates (see the cost section). Get builder quotes before deciding.",
     "Option confidence measures whether the option is allowed and fits, not how precise the dollars are.",
+    "Only options we can check against the map and the rules (a drawn detached ADU, or a new building that passed a footprint check) are recommended. Attached/internal ADUs and duplex conversions depend on the inside of the house, which our data cannot see: verify them on the site visit.",
     "Owner-occupied use (owner moves into the ADU and rents the house) often pays better than long-term rent; see the earnings scenarios."
    ],
    "assumption_ids": [
@@ -2250,9 +2260,9 @@
      "note": "We can't tell yet whether an ADU is allowed here.",
      "citation": {
       "rule_id": "shoreland_per_unit_lot_area_frontage",
-      "code_section": "06-096 C.M.R. ch. 1000 sec. 15 (not retrieved); no equivalent found in Portland Ch. 14 Art. 11",
+      "code_section": "06-096 C.M.R. ch. 1000 sec. 15(A) Minimum Lot Standards (secondary: primary text not retrieved); no equivalent found in Portland Ch. 14 Art. 11",
       "source_url": "https://www.maine.gov/dep/land/slz/",
-      "verification": "conflicting"
+      "verification": "secondary"
      }
     },
     {
@@ -2284,9 +2294,9 @@
     {
      "id": "principal_gfa",
      "item": "Existing building gross floor area (sets the 2/3 ADU size cap)",
-     "status": "unknown",
+     "status": "needed",
      "source": "owner",
-     "note": "We estimated it from footprint x stories; the assessor's floor area was not in our data.",
+     "note": "Owner or builder to measure. Until then the ADU size cap is an ESTIMATE from footprint x stories; the assessor's floor area was not in our data.",
      "citation": {
       "rule_id": "city_adu_max_size",
       "code_section": "Ch. 14, Sec. 6.6.2(A)(5)",
@@ -2466,9 +2476,9 @@
      "note": "Portland's per-unit lot area/shore frontage rule in the shoreland zone is unresolved.",
      "citation": {
       "rule_id": "shoreland_per_unit_lot_area_frontage",
-      "code_section": "06-096 C.M.R. ch. 1000 sec. 15 (not retrieved); no equivalent found in Portland Ch. 14 Art. 11",
+      "code_section": "06-096 C.M.R. ch. 1000 sec. 15(A) Minimum Lot Standards (secondary: primary text not retrieved); no equivalent found in Portland Ch. 14 Art. 11",
       "source_url": "https://www.maine.gov/dep/land/slz/",
-      "verification": "conflicting"
+      "verification": "secondary"
      }
     }
    ],
@@ -2484,7 +2494,7 @@
    },
    "fees_for_option": "adu_detached",
    "site_plan_pdf": "/data/plans/433-D001001.pdf",
-   "confidence": 0.0,
+   "confidence": 0.25,
    "confidence_label": "low",
    "caveats": [
     "Fees: building permit (2014 Portland fee formula, inflated) plus impact/connection fees (2018 base amounts; whether an ADU pays them is an open question). Estimates.",
@@ -2494,7 +2504,7 @@
  },
  "warnings": [],
  "disclaimer": "Estimate only. Verify with the City of Portland Permitting & Inspections office before building.",
- "generated_at": "2026-12-15T04:27:44+00:00",
+ "generated_at": "2026-12-15T04:51:53+00:00",
  "data_versions": {
   "portland_address_points": "2026-12-14",
   "portland_assessor_2023": "2026-12-14",

@@ -3,11 +3,11 @@ import { expect, test } from "@playwright/test";
 test("search, open a lot, see the answers, request the full report", async ({ page }) => {
   await page.goto("/");
   const input = page.getByRole("combobox", { name: "Your Portland street address" });
-  await input.fill("1 example");
-  await page.getByRole("option", { name: "FIXTURE 1 Example St" }).click();
+  await input.fill("46 birchvale");
+  await page.getByRole("option", { name: /46 Birchvale Dr/ }).click();
 
-  await expect(page).toHaveURL(/\/lot\/fixture-001$/);
-  await expect(page.getByRole("heading", { level: 1, name: "FIXTURE 1 Example St" })).toBeVisible();
+  await expect(page).toHaveURL(/\/lot\/272-O006001$/);
+  await expect(page.getByRole("heading", { level: 1, name: /46 Birchvale Dr/ })).toBeVisible();
   await expect(page.getByText(/Verify every answer with the City of Portland Permitting/)).toBeVisible();
   for (const q of ["Can I build an ADU?", "Where would it go?", "What would it cost?", "What could it earn?"]) {
     await expect(page.getByRole("heading", { name: q })).toBeVisible();
@@ -18,13 +18,20 @@ test("search, open a lot, see the answers, request the full report", async ({ pa
   await expect(page.getByRole("heading", { name: "Permit readiness", exact: true })).toBeVisible();
   await expect(page.getByTestId("permit-status")).toHaveText("Ready to design");
   await expect(page.locator(".option.recommended")).toContainText("Recommended");
+  await expect(page.locator('.option[data-option="adu_detached"]')).toHaveClass(/recommended/);
+  await expect(page.locator('.option[data-option="adu_attached_or_internal"]')).toContainText("Worth checking on the site visit");
+  await expect(page.locator('.option[data-option="adu_attached_or_internal"]')).toContainText("Interior layout unknown");
   await expect(page.getByRole("button", { name: "Share with homeowner" })).toBeVisible();
-  // The site plan PDF comes from another workstream: a link if the file exists, otherwise a note.
-  await expect(page.getByRole("link", { name: "Download site plan PDF" }).or(page.getByTestId("site-plan-missing"))).toBeVisible();
+  // Real lot: the site plan PDF exists and downloads.
+  const plan = page.getByRole("link", { name: "Download site plan PDF" });
+  await expect(plan).toBeVisible();
+  const res = await page.request.get((await plan.getAttribute("href")) as string);
+  expect(res.status()).toBe(200);
+  expect(res.headers()["content-type"]).toContain("pdf");
 
   await expect(page.getByRole("button", { name: "Get matched with a local builder" })).toBeVisible();
   await page.getByRole("button", { name: "Get the full report" }).click();
-  await page.getByLabel("Email").fill("smoke-test@example.com");
+  await page.getByLabel("Email", { exact: true }).fill("smoke-test@example.com");
   await page.getByRole("button", { name: "Send request" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Request sent" })).toBeVisible();
 });
@@ -37,19 +44,48 @@ test("unknown address shows a helpful empty state", async ({ page }) => {
   await expect(page.getByText(/No Portland address matches/)).toBeVisible();
 });
 
-test("historic and blocked fixtures show their permit status", async ({ page }) => {
-  await page.goto("/lot/fixture-003");
+test("historic real lot shows needs-info status and the CoA review", async ({ page }) => {
+  await page.goto("/lot/069-C012001"); // 29 Bowdoin St, West End historic district
   await expect(page.getByTestId("permit-status")).toHaveText("Needs information");
-  await expect(page.getByText("Historic preservation: certificate of appropriateness")).toBeVisible();
-  await page.goto("/lot/fixture-002");
-  await expect(page.getByTestId("permit-status")).toHaveText("Likely blocked");
-  await expect(page.getByTestId("site-plan-missing")).toBeVisible();
+  await expect(page.getByText("Historic preservation: certificate of appropriateness").first()).toBeVisible();
+});
+
+test("fixture lots are hidden in production by default", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("combobox").fill("FIXTURE 1");
+  await expect(page.getByText("No matching addresses.")).toBeAttached();
+  await page.goto("/lot/fixture-001");
+  await expect(page.getByRole("heading", { level: 1, name: "We don’t have a report for that lot" })).toBeVisible();
+});
+
+test("all 10 real test lots are searchable and open, with no address text on the network", async ({ page, request }) => {
+  const index = (await (await request.get("/data/address-index.json")).json()) as { address: string; lot_id: string }[];
+  expect(index.length).toBe(10);
+  const served = (await (await request.get("/api/address-index")).json()) as { entries: { lot_id: string }[] };
+  expect(served.entries.map((e) => e.lot_id).sort()).toEqual(index.map((e) => e.lot_id).sort()); // no fixtures in prod
+  const urls: string[] = [];
+  page.on("request", (r) => urls.push(decodeURIComponent(r.url()) + " " + (r.postData() ?? "")));
+  await page.goto("/");
+  const input = page.getByRole("combobox", { name: "Your Portland street address" });
+  for (const e of index) {
+    await input.fill(e.address);
+    await expect(page.getByRole("option", { name: e.address }).first()).toBeVisible();
+    const pdf = await request.get(`/data/plans/${e.lot_id}.pdf`);
+    expect(pdf.status()).toBe(200);
+  }
+  // AC-26 / NFR-4: no request carries the typed address text
+  for (const e of index) expect(urls.filter((u) => u.toLowerCase().includes(e.address.toLowerCase()))).toEqual([]);
+  await page.goto(`/lot/${index[0].lot_id}`);
+  await expect(page.getByRole("heading", { name: "Best use of this lot" })).toBeVisible();
 });
 
 test("homeowner can ask to be matched with a builder", async ({ page }) => {
-  await page.goto("/lot/fixture-001");
+  await page.goto("/lot/272-O006001");
   await page.getByRole("button", { name: "Get matched with a local builder" }).click();
-  await page.getByLabel("Email").fill("smoke-test@example.com");
+  const consent = page.getByRole("checkbox", { name: /send my email/ });
+  await expect(consent).not.toBeChecked(); // FR-X5 / AC-48
+  await consent.check();
+  await page.getByLabel("Email", { exact: true }).fill("smoke-test@example.com");
   await page.getByRole("button", { name: "Send to builders" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Sent to builders" })).toBeVisible();
 });
@@ -60,12 +96,17 @@ test("builder pre-check: paste addresses, get rows, export CSV", async ({ page }
   await expect(page).toHaveURL(/\/builders$/);
   await page.getByRole("link", { name: "Pre-check addresses" }).click();
 
-  await page.getByLabel("Addresses, one per line").fill("FIXTURE 1 Example St\nFIXTURE 3 Placeholder Lane, Portland, ME\n999 Nowhere Rd");
+  const urls: string[] = [];
+  page.on("request", (r) => urls.push(decodeURIComponent(r.url()) + " " + (r.postData() ?? "")));
+  await page.getByLabel("Addresses, one per line").fill("46 Birchvale Dr\n29 Bowdoin Street, Portland, ME\n999 Nowhere Rd");
   await page.getByRole("button", { name: "Check addresses" }).click();
   await expect(page.getByTestId("precheck-row")).toHaveCount(2);
   await expect(page.getByRole("heading", { name: "2 of 3 addresses matched" })).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: "999 Nowhere Rd" })).toBeVisible();
   await expect(page.getByText(/Verify every answer with the City of Portland Permitting/)).toBeVisible();
+
+  // AC-46 / NFR-4: the pasted addresses never appear in any request
+  expect(urls.filter((u) => /birchvale|bowdoin|nowhere/i.test(u))).toEqual([]);
 
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export CSV" }).click();

@@ -213,6 +213,9 @@ export const BestUseAnswerSchema = z
   .looseObject({
     summary: z.string(),
     recommended_option_id: z.string().nullable(),
+    // Audit 2026-12-15: a layout-unverified option (e.g. attached/internal ADU) that would beat the recommendation
+    // on value is surfaced as "worth checking on the site visit", never recommended.
+    site_visit_option_id: z.string().nullable().optional().default(null),
     options: z.array(BestUseOptionSchema),
     ...confidenceFields,
     citations: citationList,

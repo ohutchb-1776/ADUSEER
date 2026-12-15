@@ -292,7 +292,10 @@ def classify_cant_tell(can_i: dict) -> tuple[str, str, str]:
     if kind in ("nonresidential", "unknown"):
         return "data_land_use", "assessor land use is not residential/unknown", "data (assessor) / engine"
     if any("shoreland" in c.lower() for c in can_i.get("caveats", [])) and can_i.get("adu_allowed") is None:
-        return "rule_null_shoreland", "shoreland_per_unit_lot_area_frontage is null -> can't tell", "rules YAML"
+        # audit 2026-12-15: the rule now has a secondary DEP value; "can't tell" means the lot fails it while the
+        # city/DEP conflict (conf_shoreland_per_unit, oq_10) is open
+        return ("rule_conflict_shoreland", "shoreland_per_unit_lot_area_frontage: lot fails the secondary DEP per-unit "
+                "minimum, but Portland Art. 11 has none (conflict open) -> can't tell", "rules YAML / city (oq_10)")
     if kind == "vacant":
         return "data_vacant_land_use", "assessor (2023) lists lot as vacant -> adu_allowed null", "engine / data"
     if can_i.get("adu_allowed") is False:
