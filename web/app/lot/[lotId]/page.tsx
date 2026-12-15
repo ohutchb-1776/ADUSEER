@@ -6,6 +6,7 @@ import { BestUseRow, PermitReadinessRow } from "@/components/builder-answers";
 import LotPlan from "@/components/LotPlan";
 import ShareButton from "@/components/ShareButton";
 import ReportRequestForm from "@/components/ReportRequestForm";
+import { NeighborhoodSection } from "@/components/NeighborhoodSection";
 import { loadLotReport, publicDataFileExists } from "@/lib/data";
 import { sqft } from "@/lib/format";
 import { buildPlan } from "@/lib/plan";
@@ -132,6 +133,8 @@ export default async function LotPage({ params }: PageProps<"/lot/[lotId]">) {
           <BestUseRow a={best_use} />
           <PermitReadinessRow a={permit_readiness} lotId={r.lot_id} sitePlanUrl={sitePlanUrl} />
         </section>
+
+        {r.neighborhood && <NeighborhoodSection n={r.neighborhood} />}
 
         {r.overlays.length > 0 && (
           <section className="section" aria-labelledby="overlays-title">

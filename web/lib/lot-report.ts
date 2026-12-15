@@ -276,6 +276,41 @@ export const OVERLAY_TYPES = [
   "island",
 ] as const;
 
+// v1.2: descriptive context added at pack time (src/lotcheck/export/neighborhood.py). Never changes the answers.
+export const NeighborhoodSchema = z.looseObject({
+  street: z
+    .looseObject({
+      name: z.string(),
+      residential_lots: num,
+      lots_where_detached_adu_fits: num,
+      lots_allowing_adus: num,
+      buildable_area_percentile: nullableNum,
+      lot_size_percentile: nullableNum,
+      median_buildable_area_sqft: nullableNum,
+    })
+    .nullable(),
+  nearby_adus: z.looseObject({
+    radius_ft: num,
+    count: num,
+    nearest: z
+      .array(
+        z.looseObject({
+          address: z.string(),
+          year: nullableNum,
+          year_kind: z.string().nullish(),
+          sqft: nullableNum,
+          status: z.string().nullish(),
+          neighborhood: z.string().nullish(),
+          distance_ft: num,
+        }),
+      )
+      .default([]),
+    source: z.string(),
+    note: z.string().default(""),
+  }),
+});
+export type Neighborhood = z.infer<typeof NeighborhoodSchema>;
+
 export const LotReportSchema = z.looseObject({
   /** Not in CONTRACT.md: set to true on hand-made sample files so they are never shown as real. */
   fixture: z.boolean().optional().default(false),
@@ -319,6 +354,7 @@ export const LotReportSchema = z.looseObject({
   disclaimer: z.string(),
   generated_at: z.string(),
   data_versions: z.record(z.string(), z.string().nullable()).default({}),
+  neighborhood: NeighborhoodSchema.nullish().transform((v) => v ?? null),
 });
 
 export type LotReport = z.infer<typeof LotReportSchema>;

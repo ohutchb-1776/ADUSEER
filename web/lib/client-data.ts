@@ -21,7 +21,7 @@ export function getAddressIndex(): Promise<AddressIndexEntry[]> {
 }
 
 export async function getLotReport(lotId: string): Promise<LotReport | null> {
-  const res = await fetch(`/data/lots/${encodeURIComponent(lotId)}.json`);
+  const res = await fetch(`/api/lot/${encodeURIComponent(lotId)}`);
   if (!res.ok) return null;
   const parsed = parseLotReport(await res.json());
   return parsed.ok ? parsed.report : null;

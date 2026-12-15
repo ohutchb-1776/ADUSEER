@@ -195,7 +195,8 @@ export function PermitReadinessRow({ a, lotId, sitePlanUrl }: { a: PermitReadine
           </a>
         ) : (
           <p className="plan-note" data-testid="site-plan-missing">
-            Site plan not generated yet.
+            No printable PDF for this lot yet. The plan drawn above shows the same buildable area;{" "}
+            <a href="#get-report">request the full packet</a> for a PDF.
           </p>
         )}
         <p className="plan-note">Preliminary, not for construction. Verify with a survey and Portland Permitting &amp; Inspections.</p>

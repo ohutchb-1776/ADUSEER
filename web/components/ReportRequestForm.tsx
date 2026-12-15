@@ -69,7 +69,7 @@ export default function ReportRequestForm({
   const copy = COPY[kind];
 
   return (
-    <section className="report-cta" aria-labelledby={`${id}-title`}>
+    <section className="report-cta" id="get-report" aria-labelledby={`${id}-title`}>
       <div>
         <h2 id={`${id}-title`}>{copy.title}</h2>
       </div>

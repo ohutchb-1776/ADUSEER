@@ -1297,3 +1297,46 @@ table.data .sub {
   font-size: 1.15rem;
   margin: 0 0 0.4rem;
 }
+
+/* How this lot compares (neighborhood context) */
+.hood {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+@media (min-width: 860px) {
+  .hood {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.hood-card {
+  border-top: 2px solid var(--granite);
+  padding-top: 1rem;
+}
+.hood-card h3 {
+  font-size: 1.1rem;
+  margin: 0 0 0.5rem;
+}
+.hood-big {
+  font-size: 2.25rem;
+  line-height: 1.1;
+  margin: 0 0 0.25rem;
+  font-weight: 600;
+}
+.hood-big span {
+  font-size: 1rem;
+  font-weight: 400;
+}
+.hood-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0;
+}
+.hood-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--line);
+}

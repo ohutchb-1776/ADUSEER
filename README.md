@@ -43,7 +43,9 @@ Validation measures only the "yes" side: the permit layer has approvals but no d
                                                                        ▼                       ▼
                                src/lotcheck/engine  (can_i · where · cost/earnings via costmodel · best_use · permit_readiness)
                                                                        │
-                               src/lotcheck/export  ──► web/public/data/lots/<lot_id>.json + address-index.json
+                               src/lotcheck/export  ──► every residential lot (~15,760) as full JSON (scratch dir)
+                               src/lotcheck/export/pack ──► web/lot-data/ (shared dictionary + gzipped shards, ~20 MB)
+                                                            + neighborhood context + web/public/data/address-index.json
                                src/lotcheck/siteplan ──► web/public/data/plans/<lot_id>.pdf
                                                                        │
                                                                        ▼
@@ -85,15 +87,18 @@ uv run --with rasterio python -m lotcheck.fetch --only usgs_3dep_dem   # optiona
 docker compose up -d                       # PostGIS on localhost:5433 (start dockerd first if needed)
 uv run python -m lotcheck.pipeline load    # ~3 min: raw -> layers -> lot facts -> QA
 
-# 2. Engine export: the 10 test lots + site plan PDFs -> web/public/data/
-uv run python -m lotcheck.export --addresses data/test_addresses.csv
+# 2. Engine export: every residential lot, then the 10 test lots again with site plan PDFs, then pack
+uv run python -m lotcheck.export --all --workers 8 --plans no --out /tmp/lots
+uv run python -m lotcheck.export --addresses data/test_addresses.csv --out /tmp/lots
+cp /tmp/lots/plans/*.pdf web/public/data/plans/
+uv run python -m lotcheck.export.pack --src /tmp/lots   # -> web/lot-data/ + web/public/data/address-index.json
 
 # 3. Web app
 cd web && npm install && npm run dev       # http://localhost:3000, try "46 Birchvale Dr" or /builders
 ```
 
 Without Docker, see [docs/pipeline.md](docs/pipeline.md) (apt PostGIS + `LOTCHECK_DB_URL`). The web app runs without
-the database, from the committed JSON in `web/public/data/`.
+the database, from the committed packed data in `web/lot-data/` (see CONTRACT.md, v1.2).
 
 ## Tests
 

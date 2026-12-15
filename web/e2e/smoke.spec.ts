@@ -58,11 +58,16 @@ test("fixture lots are hidden in production by default", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "We don’t have a report for that lot" })).toBeVisible();
 });
 
-test("all 10 real test lots are searchable and open, with no address text on the network", async ({ page, request }) => {
-  const index = (await (await request.get("/data/address-index.json")).json()) as { address: string; lot_id: string }[];
-  expect(index.length).toBe(10);
+const TEST_LOTS = ["272-O006001", "181-F004001", "425-G009001", "069-C012001", "433-D001001", "017-G040001",
+  "256-B005001", "342-A031001", "263-D001001", "087-Z024001"];
+
+test("every residential lot is indexed; test lots are searchable, with no address text on the network", async ({ page, request }) => {
+  const all = (await (await request.get("/data/address-index.json")).json()) as { address: string; lot_id: string }[];
+  expect(all.length).toBeGreaterThan(15000);
   const served = (await (await request.get("/api/address-index")).json()) as { entries: { lot_id: string }[] };
-  expect(served.entries.map((e) => e.lot_id).sort()).toEqual(index.map((e) => e.lot_id).sort()); // no fixtures in prod
+  expect(served.entries.length).toBe(all.length); // no fixtures in prod
+  const index = all.filter((e) => TEST_LOTS.includes(e.lot_id));
+  expect(index.length).toBe(10);
   const urls: string[] = [];
   page.on("request", (r) => urls.push(decodeURIComponent(r.url()) + " " + (r.postData() ?? "")));
   await page.goto("/");
@@ -77,6 +82,19 @@ test("all 10 real test lots are searchable and open, with no address text on the
   for (const e of index) expect(urls.filter((u) => u.toLowerCase().includes(e.address.toLowerCase()))).toEqual([]);
   await page.goto(`/lot/${index[0].lot_id}`);
   await expect(page.getByRole("heading", { name: "Best use of this lot" })).toBeVisible();
+});
+
+test("a lot outside the test set opens with neighborhood context", async ({ page, request }) => {
+  const all = (await (await request.get("/data/address-index.json")).json()) as { address: string; lot_id: string }[];
+  const other = all.filter((e) => !TEST_LOTS.includes(e.lot_id))[Math.floor(all.length / 3)];
+  const api = await request.get(`/api/lot/${other.lot_id}`);
+  expect(api.status()).toBe(200);
+  expect(((await api.json()) as { lot_id: string }).lot_id).toBe(other.lot_id);
+  expect((await request.get("/api/lot/999-Z999999")).status()).toBe(404);
+  await page.goto(`/lot/${other.lot_id}`);
+  await expect(page.getByRole("heading", { level: 1, name: other.address })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "How this lot compares" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "ADUs permitted nearby" })).toBeVisible();
 });
 
 test("homeowner can ask to be matched with a builder", async ({ page }) => {

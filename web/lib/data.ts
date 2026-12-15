@@ -8,6 +8,7 @@ import "server-only";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { AddressIndexSchema, parseLotReport, type AddressIndexEntry, type LotReport } from "./lot-report";
+import { readPackedReport } from "./packed";
 
 // turbopackIgnore: these reads are dynamic, so without the hint Next traces the whole project into the server
 // bundle. The files the server needs (lot JSON, address indexes, plan PDFs for the existence check) are added
@@ -33,17 +34,25 @@ export type LotLoad =
 
 export async function loadLotReport(lotId: string): Promise<LotLoad> {
   if (!LOT_ID_RE.test(lotId) || lotId.includes("..")) return { status: "not_found" };
-  let raw: string;
+  // Every real lot is in the packed shards (lib/packed.ts); public/data/lots/ only holds sample fixtures.
+  let json: unknown = null;
   try {
-    raw = await readFile(dataPath("lots", `${lotId}.json`), "utf8");
-  } catch {
-    return { status: "not_found" };
-  }
-  let json: unknown;
-  try {
-    json = JSON.parse(raw);
+    json = await readPackedReport(lotId);
   } catch (e) {
-    return { status: "invalid", issues: [`File is not valid JSON: ${(e as Error).message}`] };
+    return { status: "invalid", issues: [`Packed data could not be read: ${(e as Error).message}`] };
+  }
+  if (json === null) {
+    let raw: string;
+    try {
+      raw = await readFile(dataPath("lots", `${lotId}.json`), "utf8");
+    } catch {
+      return { status: "not_found" };
+    }
+    try {
+      json = JSON.parse(raw);
+    } catch (e) {
+      return { status: "invalid", issues: [`File is not valid JSON: ${(e as Error).message}`] };
+    }
   }
   const parsed = parseLotReport(json);
   if (parsed.ok && parsed.report.fixture && !showFixtures()) return { status: "not_found" };

@@ -10,7 +10,10 @@ export const dynamic = "force-dynamic";
  */
 export async function GET() {
   try {
-    return NextResponse.json({ entries: await loadAddressIndex() });
+    return NextResponse.json(
+      { entries: await loadAddressIndex() },
+      { headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400" } },
+    );
   } catch (e) {
     console.error("address index failed", e);
     return NextResponse.json({ error: "The address list could not be loaded." }, { status: 503 });

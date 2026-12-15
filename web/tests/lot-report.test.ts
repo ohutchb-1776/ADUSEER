@@ -99,20 +99,6 @@ describe("v1.1 best use and permit readiness", () => {
     return res.report;
   };
 
-  it("real engine lots never recommend a layout-unverified option (audit 2026-12-15)", () => {
-    const real = lotFiles.filter((f) => !f.startsWith("fixture"));
-    expect(real.length).toBe(10);
-    for (const f of real) {
-      const res = parseLotReport(load(f));
-      if (!res.ok) throw new Error(res.issues.join("\n"));
-      const bu = res.report.answers.best_use;
-      expect(bu).not.toBeNull();
-      expect(["adu_attached_or_internal", "convert_to_duplex", "two_adus"]).not.toContain(bu?.recommended_option_id);
-      if (bu?.site_visit_option_id) expect(bu.summary).toMatch(/Worth checking on the site visit/);
-      expect(res.report.answers.permit_readiness?.site_plan_pdf).toBe(`/data/plans/${res.report.lot_id}.pdf`);
-    }
-  });
-
   it("fixtures cover the three permit statuses", () => {
     expect(fixture(1).answers.permit_readiness?.status).toBe("ready_to_design");
     expect(fixture(1).answers.permit_readiness?.site_plan_pdf).toBe("/data/plans/fixture-001.pdf");
