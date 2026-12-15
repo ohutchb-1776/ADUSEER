@@ -95,3 +95,18 @@ Requests to other workstreams (nothing edited outside my paths):
 - Fixtures: the three FIXTURE lots now have their own `web/public/data/fixture-address-index.json`; the engine owns `address-index.json` outright and no longer needs to keep or delete fixture rows. `HIDE_FIXTURES=1` hides them.
 - Requests store (`web/lib/report-requests/`): every record now has `kind` = `report_request` | `builder_match` | `builder_signup` (builder signups carry name, company, builder_type instead of a lot). Webhook consumers of `REPORT_REQUESTS_WEBHOOK_URL` should branch on `kind`.
 - New endpoint `POST /api/builders/check {addresses: string[]}` (max 25) for bulk pre-checks.
+
+## 2026-12-15 — Validation workstream (docs/validation.md, validation/)
+- **Permit source:** no fuller online permit data found. `services1.arcgis.com` is reachable; the live `Units_Constructed/FeatureServer/125` equals the local copy (62 records with `ADU > 0`). The Energov "Construction Projects" layers are public-works projects. `hub.arcgis.com` search is reachable but found nothing. No new blocked hosts. The Energov CSS host is still unknown, and denial records are unavailable.
+- **Result:** 38 ADU permits issued 2022–2025 on 37 lots, all matched point-in-parcel. The engine said "ADU allowed" on 33/38 (87%, Wilson 95% CI 73–94%); 5 "can't tell"; 0 "no"; 0 crashes.
+- **Rules YAML owner:**
+  - (1) `shoreland_per_unit_lot_area_frontage` is null. It causes 3 of the 5 misses, and the city approved ADUs on all 3 shoreland lots.
+  - (2) oq_7 separation: built ADUs sit 2.7, 5 and 6 ft from other buildings, so the 10 ft planning default is stricter than approvals.
+  - (3) oq_4: 170 State St (B-1) got an ADU in 2025.
+- **Engine owner:**
+  - (1) Ask the shoreland question only if the ADU site is inside the shoreland part. 454 Capisic's ADU is 0% in shoreland but gets "can't tell".
+  - (2) The new `shoreland_unconfirmed` subtraction removes approved ADU sites. 24 Alderbrook went from 97% inside to 57%.
+  - (3) Assessor classes `BENEVOLENT & CHARITABLE` and `RETAIL SERVICES` with `living_units > 0` are read as non-residential. Use living units as a fallback.
+  - (4) On flag lots, the short pole-end segments become front lines (47 Bailey Ave).
+- **Pipeline/data:** the buildings layer has 320 `proposed` footprints (new ADUs among them) that `lc.buildings` drops. 5 detached ADUs from 2024–25 have no footprint at all. 7 lots in the 2023 assessor snapshot already count the ADU as a unit.
+- **Regression:** run `uv run python validation/run_validation.py` (about 2 min) after rule or engine changes. `tests/test_validation_smoke.py` is marked `db`.

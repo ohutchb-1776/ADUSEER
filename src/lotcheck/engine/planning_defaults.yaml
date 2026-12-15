@@ -32,3 +32,24 @@
     Rough horizontal reach of a truck-mounted crane setting a modular box from the street. The truck-path width
     threshold comes from config/cost_assumptions.yaml (modular_min_side_clearance_ft). Not checked: overhead
     wires, trees, street width.
+
+# v1.1 permit readiness: typical step durations. ESTIMATES from general Maine/Portland practice, not
+# published city service levels (Permitting & Inspections review times were not found). Shown in reports
+# with "(estimate)". Edit freely.
+- id: planning_permit_durations
+  value:
+    pre_application: "1-2 weeks (estimate)"
+    survey_site_plan: "2-4 weeks (estimate)"
+    historic_coa_admin: "2-4 weeks, administrative review up to 500 sq ft (estimate)"
+    historic_coa_board: "1-3 months, Historic Preservation Board (estimate)"
+    shoreland: "adds 1-4 weeks to the building permit (estimate)"
+    flood: "adds 1-4 weeks; elevation certificate before and after construction (estimate)"
+    site_plan: "4-8 weeks, staff-level minor site plan (estimate)"
+    septic_design: "2-6 weeks, licensed site evaluator; frozen ground can delay soil tests (estimate)"
+    building_permit: "4-8 weeks plan review (estimate)"
+    utilities: "2-6 weeks to schedule connections (estimate)"
+    construction: "4-9 months (estimate)"
+    certificate_of_occupancy: "1-2 weeks after final inspections (estimate)"
+  unit: text
+  used_when: "permit_readiness.permit_path typical_duration"
+  rationale: "No published Portland review times were found; these are planning estimates to set expectations."

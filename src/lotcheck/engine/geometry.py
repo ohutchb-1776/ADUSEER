@@ -390,7 +390,7 @@ def centerline_fronts(lot: BaseGeometry, edges: list[Edge], streets: list[tuple[
     for name, g in streets:
         if name and name not in fronts and name not in accepted:
             d = g.distance(lot)
-            if d <= 120:
+            if d <= max_dist_ft:
                 notes.append(f"{name.title()} is about {d:.0f} ft from the lot, but no lot line faces it (the lines "
                              "toward it are shared with neighbouring parcels, too far from its centerline or not parallel "
                              "to it), so it is not treated as a street side.")

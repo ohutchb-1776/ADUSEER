@@ -103,9 +103,11 @@ def test_corner_lot(results):
     if lot.is_corner:
         assert "front" in kinds and "corner_side" in kinds
     else:
-        # Known gap: the parcel fabric shows this lot abutting only one street ROW (see docs/engine.md).
+        # 37 Berkshire Rd sits opposite where St Jude St meets Berkshire Rd: both side lines are shared with
+        # neighbouring parcels, so the v1.1 centerline fallback correctly does NOT make it a corner, and says why.
         assert res.report["lot"]["is_corner"] is False
         assert lot.front_streets, "at least one street frontage must be found"
+        assert any("no lot line faces it" in n for n in res.report["lot"]["corner_notes"])
 
 
 def test_historic_lot(results):
@@ -151,6 +153,9 @@ def test_two_three_unit_lot(results):
     can = res.report["answers"]["can_i"]
     assert can["existing_units"] in (2, 3)
     assert can["additional_units"] == can["max_total_units"] - can["existing_units"]
+    # v1.1 wording: the 4-unit cap excludes ADUs, so a 2-family gets <= 2 more PRINCIPAL units + ADUs
+    assert can["additional_principal_units"] == can["max_principal_units"] - can["existing_units"]
+    assert f"up to {can['additional_principal_units']} more principal homes" in can["summary"]
     assert "state_adu_required" in [c["rule_id"] for c in can["citations"]]
     lt = [s for s in res.report["answers"]["earnings"]["scenarios"] if s["id"] == "long_term"][0]
     assert any("owner-occupied 2-4 unit" in n for n in lt["rules_notes"])
@@ -160,9 +165,16 @@ def test_flood_lot(results):
     row, lot, res = by_cat(results, "partial_flood")
     flood = [o for o in res.report["overlays"] if o["type"] == "flood"]
     assert flood and any("FEMA" in o["name"] for o in flood)
-    # SFHA (A/AE) is hatched, not subtracted
-    assert "flood" not in [s["key"] for s in res.report["answers"]["where"]["removed_by_step"]]
+    # v1.1: SFHA is still drawn as an overlay, and left out of the drawn buildable area
+    w = res.report["answers"]["where"]
+    steps = {s["key"]: s["removed_sqft"] for s in w["removed_by_step"]}
+    assert steps.get("flood_hazard", 0) > 0
     assert any("flood" in c.lower() for c in res.report["answers"]["can_i"]["caveats"])
+    # can_i is "can't tell" (shoreland), so the drawn area must be flagged unconfirmed and never misleadingly large
+    if res.report["answers"]["can_i"]["adu_allowed"] is None:
+        assert w["buildable_area_status"] == "unconfirmed" and w["summary"].startswith("Unconfirmed")
+        assert w["buildable_area_sqft"] <= lot.area_sqft - sum(o.sqft for o in lot.overlays if o.type in ("flood", "shoreland")) + 1
+    assert res.report["answers"]["permit_readiness"]["status"] == "needs_info"
 
 
 def test_island_lot(results, ctx):
@@ -182,3 +194,22 @@ def test_deterministic_output(results, ctx, db_conn):
     row, lot, res = next(iter(results.values()))
     again = evaluate(load_lot(db_conn, lot.lot_id), ctx, generated_at="2026-01-01T00:00:00+00:00").report
     assert again == res.report
+
+
+@pytest.mark.parametrize("tid", [r["id"] for r in ROWS])
+def test_v11_answers_present(results, tid):
+    row, lot, res = results[tid]
+    a = res.report["answers"]
+    bu, pr = a["best_use"], a["permit_readiness"]
+    assert bu and pr
+    assert len(bu["options"]) == 6
+    rec = bu["recommended_option_id"]
+    if rec:
+        o = next(o for o in bu["options"] if o["id"] == rec)
+        assert o["allowed"] is True and o["confidence"] >= 0.5
+    else:
+        assert bu["summary"].lower().startswith("needs info")
+    assert pr["status"] in ("ready_to_design", "needs_info", "likely_blocked")
+    if a["can_i"]["adu_allowed"] is None or any(o["type"] in ("shoreland", "flood", "historic") for o in res.report["overlays"]):
+        assert pr["status"] != "ready_to_design"
+    assert all(len(ll["geometry"]["coordinates"]) >= 2 for ll in res.report["lot"]["lot_lines"])

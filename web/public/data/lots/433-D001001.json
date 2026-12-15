@@ -55,27 +55,88 @@
     "kind": "side",
     "street": "OLYMPIA ST",
     "setback_ft": 3.0,
-    "length_ft": 100.0
+    "length_ft": 100.0,
+    "is_street": false,
+    "street_source": null,
+    "geometry": {
+     "type": "LineString",
+     "coordinates": [
+      [
+       -70.2526756,
+       43.6884591
+      ],
+      [
+       -70.2529693,
+       43.6882864
+      ]
+     ]
+    }
    },
    {
     "kind": "front",
     "street": "OLYMPIA ST",
     "setback_ft": 15.0,
-    "length_ft": 64.5
+    "length_ft": 64.5,
+    "is_street": true,
+    "street_source": "row_polygon",
+    "geometry": {
+     "type": "LineString",
+     "coordinates": [
+      [
+       -70.2529693,
+       43.6882864
+      ],
+      [
+       -70.2531228,
+       43.6884239
+      ]
+     ]
+    }
    },
    {
     "kind": "corner_side",
     "street": "HELENE ST",
     "setback_ft": 10.0,
-    "length_ft": 100.0
+    "length_ft": 100.0,
+    "is_street": true,
+    "street_source": "row_polygon",
+    "geometry": {
+     "type": "LineString",
+     "coordinates": [
+      [
+       -70.2531228,
+       43.6884239
+      ],
+      [
+       -70.252829,
+       43.6885966
+      ]
+     ]
+    }
    },
    {
     "kind": "rear",
     "street": "HELENE ST",
     "setback_ft": 5.0,
-    "length_ft": 64.5
+    "length_ft": 64.5,
+    "is_street": false,
+    "street_source": null,
+    "geometry": {
+     "type": "LineString",
+     "coordinates": [
+      [
+       -70.252829,
+       43.6885966
+      ],
+      [
+       -70.2526756,
+       43.6884591
+      ]
+     ]
+    }
    }
-  ]
+  ],
+  "corner_notes": []
  },
  "zone": {
   "code": "RN-3",
@@ -189,6 +250,9 @@
    "max_total_units": null,
    "existing_units": 1,
    "additional_units": null,
+   "max_principal_units": null,
+   "additional_principal_units": null,
+   "additional_adus": null,
    "principal_structure": "single",
    "confidence": 0.0,
    "confidence_label": "low",
@@ -248,7 +312,7 @@
    ]
   },
   "where": {
-   "summary": "About 237 sq ft of the lot is likely buildable for a detached ADU; a one-story ADU footprint of up to about 237 sq ft likely fits (limited by the shape of the open area).",
+   "summary": "Unconfirmed: if an ADU is allowed here at all (we can't tell yet), about 237 sq ft of the lot could be buildable for a detached ADU; a one-story ADU footprint of up to about 237 sq ft likely fits (limited by the shape of the open area).",
    "buildable_area": {
     "type": "MultiPolygon",
     "coordinates": [
@@ -411,6 +475,8 @@
      ]
     ]
    },
+   "buildable_area_status": "unconfirmed",
+   "proposed_adu": null,
    "confidence": 0.25,
    "confidence_label": "low",
    "citations": [
@@ -505,17 +571,19 @@
     "Building separation of 10 ft is a planning assumption, not a code rule (the city's required separation is unknown; rules oq_7).",
     "Parts narrower than 12 ft are dropped (planning assumption, not a code rule).",
     "The area between the house and the front lot line is excluded (Sec. 6.6.2(A)(9)); exactly how the city draws 'between' is an open question (rules oq_6).",
-    "ADU size cap = 0.67 x the largest home's floor area. We estimated that floor area as 1,577 sq ft (footprint x 1 stories); the assessor's real floor area may differ."
+    "ADU size cap = 0.67 x the largest home's floor area. We estimated that floor area as 1,577 sq ft (footprint x 1 stories); the assessor's real floor area may differ.",
+    "We can't tell yet whether an ADU is allowed on this lot at all (see 'Can I build?'), so the drawn area is unconfirmed: it shows where an ADU could go only if the open question is answered favourably."
    ]
   },
   "cost": {
-   "summary": "A 237 sq ft, studio site-built detached ADU in Portland likely costs about $221,000 all-in (range $137,000 to $374,000), with unknown ledge risk. Most inputs are estimates; treat this as a budgeting range, not a quote.",
-   "low": 137440,
-   "likely": 220883,
-   "high": 374164,
+   "summary": "A 237 sq ft, studio site-built detached ADU in Portland likely costs about $159,000 all-in (range $100,000 to $287,000), with unknown ledge risk. Most inputs are estimates; treat this as a budgeting range, not a quote.",
+   "low": 100090,
+   "likely": 159038,
+   "high": 287265,
    "build_type": "site_built",
    "requested_build_type": "site_built",
    "foundation": "frost_wall",
+   "project_type": "detached_adu",
    "ledge": {
     "risk": "unknown",
     "depth_to_bedrock_in": null,
@@ -532,18 +600,18 @@
       "cost_psf_site_built",
       "unit_fixed_cost"
      ],
-     "low": 79250,
-     "likely": 103470,
-     "high": 132430
+     "low": 56475,
+     "likely": 72955,
+     "high": 97175
     },
     {
      "name": "Foundation (frost wall)",
      "assumption_ids": [
       "foundation_frost_wall_psf"
      ],
-     "low": 8295,
-     "likely": 10665,
-     "high": 14220
+     "low": 7110,
+     "likely": 9006,
+     "high": 11850
     },
     {
      "name": "Ledge / bedrock (unknown risk)",
@@ -553,53 +621,53 @@
       "ledge_moderate_max_depth_in"
      ],
      "low": 0,
-     "likely": 8000,
-     "high": 40000
+     "likely": 6000,
+     "high": 30000
     },
     {
      "name": "Site prep and restoration",
      "assumption_ids": [
       "site_prep"
      ],
-     "low": 8000,
-     "likely": 15000,
-     "high": 25000
+     "low": 5000,
+     "likely": 10000,
+     "high": 20000
     },
     {
      "name": "Sewer lateral",
      "assumption_ids": [
       "sewer_lateral"
      ],
-     "low": 6000,
-     "likely": 10000,
-     "high": 18000
+     "low": 5000,
+     "likely": 8000,
+     "high": 15000
     },
     {
      "name": "Water service",
      "assumption_ids": [
       "water_service"
      ],
-     "low": 4000,
-     "likely": 7000,
-     "high": 12000
+     "low": 3000,
+     "likely": 5000,
+     "high": 10000
     },
     {
      "name": "Electric service upgrade",
      "assumption_ids": [
       "electric_service_upgrade"
      ],
-     "low": 3000,
-     "likely": 6000,
-     "high": 12000
+     "low": 2000,
+     "likely": 4000,
+     "high": 10000
     },
     {
      "name": "Heat pump (mini-split)",
      "assumption_ids": [
       "heat_pump"
      ],
-     "low": 6000,
-     "likely": 9000,
-     "high": 14000
+     "low": 5000,
+     "likely": 7500,
+     "high": 12000
     },
     {
      "name": "Building permit fees",
@@ -607,9 +675,9 @@
       "permit_fee_per_1000",
       "permit_fixed_fees"
      ],
-     "low": 1400,
-     "likely": 2937,
-     "high": 6153
+     "low": 1091,
+     "likely": 2237,
+     "high": 4920
     },
     {
      "name": "Impact and connection fees",
@@ -617,17 +685,17 @@
       "impact_and_connection_fees"
      ],
      "low": 0,
-     "likely": 2500,
-     "high": 8000
+     "likely": 3300,
+     "high": 7500
     },
     {
      "name": "Design / architecture",
      "assumption_ids": [
       "design_fee"
      ],
-     "low": 6000,
-     "likely": 12000,
-     "high": 20000
+     "low": 5000,
+     "likely": 9000,
+     "high": 16000
     },
     {
      "name": "Engineering",
@@ -635,8 +703,8 @@
       "engineering_fee"
      ],
      "low": 1500,
-     "likely": 3000,
-     "high": 6000
+     "likely": 2500,
+     "high": 5000
     },
     {
      "name": "Survey",
@@ -652,9 +720,9 @@
      "assumption_ids": [
       "contingency_pct"
      ],
-     "low": 12495,
-     "likely": 28811,
-     "high": 62361
+     "low": 7414,
+     "likely": 17040,
+     "high": 43820
     }
    ],
    "confidence": 0.2,
@@ -663,10 +731,10 @@
     {
      "rule_id": "cost_psf_site_built",
      "assumption_id": "cost_psf_site_built",
-     "code_section": "Derived from Press Herald ADU coverage (contractor: ~$400/sq ft all-in new construction) and GPCOG Maine ADU Guide (median detached ADU ~$350k)",
+     "code_section": "Recalibrated 2026-12-15 to Maine builder/guide totals ($150k-$400k per ADU; Gorham remodeler ~$400/sq ft all-in new, ~$200/sq ft conversion; GPCOG Maine ADU Guide median detached ~$350k) via search summaries",
      "source_url": "",
      "verification": "estimate",
-     "as_of": "2026-12-14"
+     "as_of": "2026-12-15"
     },
     {
      "rule_id": "unit_fixed_cost",
@@ -674,7 +742,7 @@
      "code_section": "Analyst estimate: size-independent cost of a kitchen, bathroom and mechanical package",
      "source_url": "",
      "verification": "estimate",
-     "as_of": "2026-12-14"
+     "as_of": "2026-12-15"
     },
     {
      "rule_id": "foundation_frost_wall_psf",
@@ -682,7 +750,7 @@
      "code_section": "Analyst estimate: full frost wall (4-5 ft) with footings, excavation and backfill, per sq ft of footprint",
      "source_url": "",
      "verification": "estimate",
-     "as_of": "2026-12-14"
+     "as_of": "2026-12-15"
     },
     {
      "rule_id": "ledge_cost_unknown",
@@ -690,7 +758,7 @@
      "code_section": "Analyst estimate",
      "source_url": "",
      "verification": "estimate",
-     "as_of": "2026-12-14"
+     "as_of": "2026-12-15"
     },
     {
      "rule_id": "ledge_high_max_depth_in",
@@ -714,7 +782,7 @@
      "code_section": "Analyst estimate",
      "source_url": "",
      "verification": "estimate",
-     "as_of": "2026-12-14"
+     "as_of": "2026-12-15"
     },
     {
      "rule_id": "sewer_lateral",
@@ -722,7 +790,7 @@
      "code_section": "City of Portland P&I ADU handout (an ADU may require a new sewer line); dollar range is an estimate",
      "source_url": "https://content.civicplus.com/api/assets/fcb2e759-20c5-4180-8874-466da55bfebf",
      "verification": "estimate",
-     "as_of": "2026-12-14"
+     "as_of": "2026-12-15"
     },
     {
      "rule_id": "water_service",
@@ -730,7 +798,7 @@
      "code_section": "Analyst estimate (Portland Water District connection fees not confirmed)",
      "source_url": "",
      "verification": "estimate",
-     "as_of": "2026-12-14"
+     "as_of": "2026-12-15"
     },
     {
      "rule_id": "electric_service_upgrade",
@@ -738,7 +806,7 @@
      "code_section": "Analyst estimate",
      "source_url": "",
      "verification": "estimate",
-     "as_of": "2026-12-14"
+     "as_of": "2026-12-15"
     },
     {
      "rule_id": "heat_pump",
@@ -746,7 +814,7 @@
      "code_section": "Analyst estimate (before any Efficiency Maine rebate)",
      "source_url": "",
      "verification": "estimate",
-     "as_of": "2026-12-14"
+     "as_of": "2026-12-15"
     },
     {
      "rule_id": "permit_fee_per_1000",
@@ -767,10 +835,10 @@
     {
      "rule_id": "impact_and_connection_fees",
      "assumption_id": "impact_and_connection_fees",
-     "code_section": "City of Portland P&I ADU handout (an ADU may trigger impact fees); amounts are an estimate",
-     "source_url": "https://content.civicplus.com/api/assets/fcb2e759-20c5-4180-8874-466da55bfebf",
+     "code_section": "Portland Land Use Code Ch. 14 Sec. 15.4, Tables 15-A/15-B (2018 base: parks $1,126 + transportation $2,159 per 1-2 family unit; wastewater $1,886 for a 5/8 in meter), ENR-adjusted yearly; whether an ADU pays them is unconfirmed",
+     "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
      "verification": "estimate",
-     "as_of": "2026-12-14"
+     "as_of": "2026-12-15"
     },
     {
      "rule_id": "design_fee",
@@ -778,7 +846,7 @@
      "code_section": "Analyst estimate",
      "source_url": "",
      "verification": "estimate",
-     "as_of": "2026-12-14"
+     "as_of": "2026-12-15"
     },
     {
      "rule_id": "engineering_fee",
@@ -786,7 +854,7 @@
      "code_section": "Analyst estimate",
      "source_url": "",
      "verification": "estimate",
-     "as_of": "2026-12-14"
+     "as_of": "2026-12-15"
     },
     {
      "rule_id": "survey_fee",
@@ -802,7 +870,7 @@
      "code_section": "Analyst estimate (common practice for small residential projects)",
      "source_url": "",
      "verification": "estimate",
-     "as_of": "2026-12-14"
+     "as_of": "2026-12-15"
     },
     {
      "rule_id": "state_adu_sprinklers",
@@ -820,22 +888,22 @@
    "alternatives": [
     {
      "build_type": "modular",
-     "low": 137640,
-     "likely": 224448,
-     "high": 384697
+     "low": 107289,
+     "likely": 170924,
+     "high": 308542
     }
    ],
    "reference_adu_sqft": 237.0
   },
   "earnings": {
-   "summary": "Long-term rent is likely about $1,650/mo (net $13,680/yr, payback ~16.1 yrs). Furnished mid-term could gross about $2,392/mo (net $14,535/yr, payback ~16 yrs). Financing: cash.",
+   "summary": "Long-term rent is likely about $1,650/mo (net $14,920/yr, payback ~10.7 yrs). Furnished mid-term could gross about $2,392/mo (net $15,775/yr, payback ~10.8 yrs). Financing: cash.",
    "scenarios": [
     {
      "id": "long_term",
      "label": "Long-term rental (12-month lease, unfurnished)",
      "monthly_income": 1650,
-     "annual_net_cash_flow": 13680,
-     "payback_years": 16.1,
+     "annual_net_cash_flow": 14920,
+     "payback_years": 10.7,
      "rules_notes": [
       "Rent control: ADUs and units in owner-occupied 2-4 unit buildings are exempt from rent-increase limits but must still register (Portland City Code Ch. 6, Art. XII, Sec. 6-231; from an official excerpt or guidance)",
       "Rental units must be registered within 14 days of being rented; late fee $50/unit after 14 days, $200/unit after 45 days; licenses expire Dec 31, renewals open Nov 1 (Ch. 6, Sec. 6-152; from an official excerpt or guidance)",
@@ -902,74 +970,74 @@
      ],
      "notes": [],
      "annual_net_cash_flow_range": {
-      "low": 4253,
-      "likely": 13680,
-      "high": 21028
+      "low": 6649,
+      "likely": 14920,
+      "high": 21497
      },
      "monthly_income_range": {
       "low": 1587,
       "likely": 1650,
       "high": 1989
      },
-     "annual_noi": 13680,
+     "annual_noi": 14920,
      "annual_debt_service": 0,
-     "project_cost": 220883,
+     "project_cost": 159038,
      "financing": "cash",
      "ten_year": [
       {
        "year": 0,
-       "net_cash_flow": -220883,
-       "cumulative": -220883
+       "net_cash_flow": -159038,
+       "cumulative": -159038
       },
       {
        "year": 1,
-       "net_cash_flow": 13680,
-       "cumulative": -207203
+       "net_cash_flow": 14920,
+       "cumulative": -144118
       },
       {
        "year": 2,
-       "net_cash_flow": 14090,
-       "cumulative": -193113
+       "net_cash_flow": 15368,
+       "cumulative": -128750
       },
       {
        "year": 3,
-       "net_cash_flow": 14513,
-       "cumulative": -178600
+       "net_cash_flow": 15829,
+       "cumulative": -112921
       },
       {
        "year": 4,
-       "net_cash_flow": 14948,
-       "cumulative": -163652
+       "net_cash_flow": 16304,
+       "cumulative": -96617
       },
       {
        "year": 5,
-       "net_cash_flow": 15397,
-       "cumulative": -148255
+       "net_cash_flow": 16793,
+       "cumulative": -79824
       },
       {
        "year": 6,
-       "net_cash_flow": 15859,
-       "cumulative": -132396
+       "net_cash_flow": 17297,
+       "cumulative": -62527
       },
       {
        "year": 7,
-       "net_cash_flow": 16335,
-       "cumulative": -116061
+       "net_cash_flow": 17816,
+       "cumulative": -44711
       },
       {
        "year": 8,
-       "net_cash_flow": 16825,
-       "cumulative": -99236
+       "net_cash_flow": 18350,
+       "cumulative": -26361
       },
       {
        "year": 9,
-       "net_cash_flow": 17329,
-       "cumulative": -81907
+       "net_cash_flow": 18901,
+       "cumulative": -7460
       },
       {
        "year": 10,
-       "net_cash_flow": 17849,
-       "cumulative": -64058
+       "net_cash_flow": 19468,
+       "cumulative": 12008
       }
      ]
     },
@@ -977,8 +1045,8 @@
      "id": "mid_term",
      "label": "Mid-term furnished rental (30+ day stays)",
      "monthly_income": 2392,
-     "annual_net_cash_flow": 14535,
-     "payback_years": 16.0,
+     "annual_net_cash_flow": 15775,
+     "payback_years": 10.8,
      "rules_notes": [
       "Furnished stays of 30+ days are long-term rentals, outside the STR ordinance (Portland City Code Ch. 6, Art. VI, Sec. 6-150.1; read in the code text)",
       "Whether rent control covers furnished 30+ day stays is not verified.",
@@ -1071,74 +1139,74 @@
       "Assumes furnished stays of 30 days or more. Shorter stays are short-term rentals, which Portland regulates separately; the rules engine supplies the applicable notes."
      ],
      "annual_net_cash_flow_range": {
-      "low": -240,
-      "likely": 14535,
-      "high": 32594
+      "low": 2156,
+      "likely": 15775,
+      "high": 33063
      },
      "monthly_income_range": {
       "low": 1984,
       "likely": 2392,
       "high": 3381
      },
-     "annual_noi": 14535,
+     "annual_noi": 15775,
      "annual_debt_service": 0,
-     "project_cost": 232883,
+     "project_cost": 171038,
      "financing": "cash",
      "ten_year": [
       {
        "year": 0,
-       "net_cash_flow": -232883,
-       "cumulative": -232883
+       "net_cash_flow": -171038,
+       "cumulative": -171038
       },
       {
        "year": 1,
-       "net_cash_flow": 14535,
-       "cumulative": -218348
+       "net_cash_flow": 15775,
+       "cumulative": -155263
       },
       {
        "year": 2,
-       "net_cash_flow": 14971,
-       "cumulative": -203377
+       "net_cash_flow": 16249,
+       "cumulative": -139014
       },
       {
        "year": 3,
-       "net_cash_flow": 15420,
-       "cumulative": -187957
+       "net_cash_flow": 16736,
+       "cumulative": -122278
       },
       {
        "year": 4,
-       "net_cash_flow": 15883,
-       "cumulative": -172074
+       "net_cash_flow": 17238,
+       "cumulative": -105040
       },
       {
        "year": 5,
-       "net_cash_flow": 16359,
-       "cumulative": -155715
+       "net_cash_flow": 17755,
+       "cumulative": -87285
       },
       {
        "year": 6,
-       "net_cash_flow": 16850,
-       "cumulative": -138865
+       "net_cash_flow": 18288,
+       "cumulative": -68997
       },
       {
        "year": 7,
-       "net_cash_flow": 17356,
-       "cumulative": -121509
+       "net_cash_flow": 18837,
+       "cumulative": -50160
       },
       {
        "year": 8,
-       "net_cash_flow": 17876,
-       "cumulative": -103633
+       "net_cash_flow": 19402,
+       "cumulative": -30758
       },
       {
        "year": 9,
-       "net_cash_flow": 18413,
-       "cumulative": -85220
+       "net_cash_flow": 19984,
+       "cumulative": -10774
       },
       {
        "year": 10,
-       "net_cash_flow": 18965,
-       "cumulative": -66255
+       "net_cash_flow": 20583,
+       "cumulative": 9809
       }
      ]
     },
@@ -1146,8 +1214,8 @@
      "id": "voucher",
      "label": "Housing Choice Voucher tenant (Section 8)",
      "monthly_income": 1489,
-     "annual_net_cash_flow": 11845,
-     "payback_years": 18.6,
+     "annual_net_cash_flow": 13085,
+     "payback_years": 12.2,
      "rules_notes": [
       "Publicly subsidized rents are exempt from rent-increase limits; whether a tenant-based voucher counts is an open question (rules oq_17) (Portland City Code Ch. 6, Art. XII, Sec. 6-231; from an official excerpt or guidance)",
       "Apply citywide: no application fees; security deposit max 1 month; 90-day termination notice (7 days for cause; 60-89 days with 1 month's rent; 30-59 days with 2 months' rent); Rental Housing Rights document; no source-of-income discrimination (Ch. 6, Secs. 6-222, 6-223.1, 6-223.2, 6-236, 6-238, 6-239; from an official excerpt or guidance)",
@@ -1239,74 +1307,74 @@
       "Rent uses HUD FY2027 FMR x 90-110% as a proxy for the Portland Housing Authority payment standard, which could not be retrieved (NEEDS VERIFICATION). Unit must pass inspection."
      ],
      "annual_net_cash_flow_range": {
-      "low": 1154,
-      "likely": 11845,
-      "high": 17698
+      "low": 3549,
+      "likely": 13085,
+      "high": 18166
      },
      "monthly_income_range": {
       "low": 1275,
       "likely": 1489,
       "high": 1703
      },
-     "annual_noi": 11845,
+     "annual_noi": 13085,
      "annual_debt_service": 0,
-     "project_cost": 220883,
+     "project_cost": 159038,
      "financing": "cash",
      "ten_year": [
       {
        "year": 0,
-       "net_cash_flow": -220883,
-       "cumulative": -220883
+       "net_cash_flow": -159038,
+       "cumulative": -159038
       },
       {
        "year": 1,
-       "net_cash_flow": 11845,
-       "cumulative": -209038
+       "net_cash_flow": 13085,
+       "cumulative": -145953
       },
       {
        "year": 2,
-       "net_cash_flow": 12200,
-       "cumulative": -196838
+       "net_cash_flow": 13477,
+       "cumulative": -132476
       },
       {
        "year": 3,
-       "net_cash_flow": 12566,
-       "cumulative": -184272
+       "net_cash_flow": 13882,
+       "cumulative": -118594
       },
       {
        "year": 4,
-       "net_cash_flow": 12943,
-       "cumulative": -171329
+       "net_cash_flow": 14298,
+       "cumulative": -104296
       },
       {
        "year": 5,
-       "net_cash_flow": 13331,
-       "cumulative": -157998
+       "net_cash_flow": 14727,
+       "cumulative": -89569
       },
       {
        "year": 6,
-       "net_cash_flow": 13731,
-       "cumulative": -144267
+       "net_cash_flow": 15169,
+       "cumulative": -74400
       },
       {
        "year": 7,
-       "net_cash_flow": 14143,
-       "cumulative": -130124
+       "net_cash_flow": 15624,
+       "cumulative": -58776
       },
       {
        "year": 8,
-       "net_cash_flow": 14567,
-       "cumulative": -115557
+       "net_cash_flow": 16093,
+       "cumulative": -42683
       },
       {
        "year": 9,
-       "net_cash_flow": 15004,
-       "cumulative": -100553
+       "net_cash_flow": 16576,
+       "cumulative": -26107
       },
       {
        "year": 10,
-       "net_cash_flow": 15454,
-       "cumulative": -85099
+       "net_cash_flow": 17073,
+       "cumulative": -9034
       }
      ]
     },
@@ -1314,8 +1382,8 @@
      "id": "owner_swap",
      "label": "Owner moves into the ADU and rents the main house",
      "monthly_income": 2900,
-     "annual_net_cash_flow": 27930,
-     "payback_years": 7.9,
+     "annual_net_cash_flow": 29170,
+     "payback_years": 5.5,
      "rules_notes": [
       "Municipality must allow construction/occupancy of an ADU even if the lot owner does not live on the lot (30-A M.R.S. sec. 4364-B(4)(E); read in the code text)",
       "ADUs are not owner-occupied units for STR purposes; an ADU STR counts as non-owner-occupied (Ch. 6, Sec. 6-150.1 ('Owner-Occupied'); Sec. 6-153(b); read in the code text)",
@@ -1384,74 +1452,74 @@
       "Income is rent on the main house; the owner's own housing cost is treated as unchanged. Check tax (homestead exemption) and insurance effects of the move."
      ],
      "annual_net_cash_flow_range": {
-      "low": 11357,
-      "likely": 27930,
-      "high": 33471
+      "low": 13753,
+      "likely": 29170,
+      "high": 33940
      },
      "monthly_income_range": {
       "low": 2302,
       "likely": 2900,
       "high": 3058
      },
-     "annual_noi": 27930,
+     "annual_noi": 29170,
      "annual_debt_service": 0,
-     "project_cost": 220883,
+     "project_cost": 159038,
      "financing": "cash",
      "ten_year": [
       {
        "year": 0,
-       "net_cash_flow": -220883,
-       "cumulative": -220883
+       "net_cash_flow": -159038,
+       "cumulative": -159038
       },
       {
        "year": 1,
-       "net_cash_flow": 27930,
-       "cumulative": -192953
+       "net_cash_flow": 29170,
+       "cumulative": -129868
       },
       {
        "year": 2,
-       "net_cash_flow": 28768,
-       "cumulative": -164185
+       "net_cash_flow": 30045,
+       "cumulative": -99823
       },
       {
        "year": 3,
-       "net_cash_flow": 29631,
-       "cumulative": -134554
+       "net_cash_flow": 30947,
+       "cumulative": -68876
       },
       {
        "year": 4,
-       "net_cash_flow": 30520,
-       "cumulative": -104034
+       "net_cash_flow": 31875,
+       "cumulative": -37001
       },
       {
        "year": 5,
-       "net_cash_flow": 31435,
-       "cumulative": -72599
+       "net_cash_flow": 32831,
+       "cumulative": -4170
       },
       {
        "year": 6,
-       "net_cash_flow": 32378,
-       "cumulative": -40221
+       "net_cash_flow": 33816,
+       "cumulative": 29646
       },
       {
        "year": 7,
-       "net_cash_flow": 33350,
-       "cumulative": -6871
+       "net_cash_flow": 34831,
+       "cumulative": 64477
       },
       {
        "year": 8,
-       "net_cash_flow": 34350,
-       "cumulative": 27479
+       "net_cash_flow": 35876,
+       "cumulative": 100353
       },
       {
        "year": 9,
-       "net_cash_flow": 35381,
-       "cumulative": 62860
+       "net_cash_flow": 36952,
+       "cumulative": 137305
       },
       {
        "year": 10,
-       "net_cash_flow": 36442,
-       "cumulative": 99302
+       "net_cash_flow": 38061,
+       "cumulative": 175366
       }
      ]
     }
@@ -1466,12 +1534,546 @@
     "Income taxes, depreciation and appreciation are not modelled."
    ]
   },
-  "best_use": null,
-  "permit_readiness": null
+  "best_use": {
+   "summary": "Needs info: no option is both clearly allowed and confident enough to recommend (open questions: detached ADU (backyard cottage), attached or internal ADU (addition, basement, attic or garage conversion), two ADUs (one detached + one attached/internal)).",
+   "recommended_option_id": null,
+   "options": [
+    {
+     "id": "adu_detached",
+     "label": "Detached ADU (backyard cottage)",
+     "allowed": null,
+     "units_added": 1,
+     "buildable_footprint_sqft": 237,
+     "est_cost": {
+      "low": 100090,
+      "likely": 159038,
+      "high": 287265
+     },
+     "est_monthly_income": 1650,
+     "annual_net_cash_flow": 14920,
+     "payback_years": 10.7,
+     "value_added_estimate": {
+      "low": -192279,
+      "likely": 89629,
+      "high": 329850
+     },
+     "blockers": [
+      "We can't tell yet whether ADUs are allowed here (see 'Can I build?')."
+     ],
+     "reviews_triggered": [
+      "shoreland"
+     ],
+     "confidence": 0.0,
+     "confidence_label": "low",
+     "citations": [
+      {
+       "rule_id": "city_adu_allowed_lots",
+       "code_section": "Portland City Code Ch. 14, Sec. 6.6.2(A)(1)",
+       "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+       "verification": "primary_text"
+      },
+      {
+       "rule_id": "city_adu_detached_setbacks",
+       "code_section": "Ch. 14, Sec. 6.6.2(A)(8)",
+       "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+       "verification": "primary_text"
+      },
+      {
+       "rule_id": "city_adu_no_front_placement",
+       "code_section": "Ch. 14, Sec. 6.6.2(A)(9)",
+       "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+       "verification": "primary_text"
+      },
+      {
+       "rule_id": "city_adu_max_size",
+       "code_section": "Ch. 14, Sec. 6.6.2(A)(5)",
+       "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+       "verification": "primary_text"
+      }
+     ],
+     "notes": [
+      "Uses the drawn buildable area and the cost estimate above (237 sq ft)."
+     ],
+     "fees_estimate": {
+      "low": 1091,
+      "likely": 5537,
+      "high": 12420,
+      "assumption_ids": [
+       "impact_and_connection_fees",
+       "permit_fee_per_1000",
+       "permit_fixed_fees"
+      ]
+     }
+    },
+    {
+     "id": "adu_attached_or_internal",
+     "label": "Attached or internal ADU (addition, basement, attic or garage conversion)",
+     "allowed": null,
+     "units_added": 1,
+     "buildable_footprint_sqft": null,
+     "est_cost": {
+      "low": 112012,
+      "likely": 221229,
+      "high": 426853
+     },
+     "est_monthly_income": 1900,
+     "annual_net_cash_flow": 15608,
+     "payback_years": 17.1,
+     "value_added_estimate": {
+      "low": -349096,
+      "likely": 38904,
+      "high": 302328
+     },
+     "blockers": [
+      "We can't tell yet whether ADUs are allowed here (see 'Can I build?')."
+     ],
+     "reviews_triggered": [
+      "shoreland"
+     ],
+     "confidence": 0.0,
+     "confidence_label": "low",
+     "citations": [
+      {
+       "rule_id": "city_adu_forms",
+       "code_section": "Ch. 14, Sec. 6.6.2(A)(2); privacy consideration for converted nonconforming structures Sec. 6.6.2(A)(4)",
+       "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+       "verification": "primary_text"
+      },
+      {
+       "rule_id": "state_adu_attached_setbacks",
+       "code_section": "30-A M.R.S. sec. 4364-B(4)(B)",
+       "source_url": "https://legislature.maine.gov/statutes/30-A/title30-Asec4364-B.html",
+       "verification": "primary_text"
+      },
+      {
+       "rule_id": "city_adu_max_size",
+       "code_section": "Ch. 14, Sec. 6.6.2(A)(5)",
+       "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+       "verification": "primary_text"
+      },
+      {
+       "rule_id": "state_adu_sprinklers",
+       "code_section": "25 M.R.S. sec. 2463-B",
+       "source_url": "https://legislature.maine.gov/legis/bills/getPDF.asp?paper=HP1224&item=3&snum=132",
+       "verification": "primary_text"
+      }
+     ],
+     "notes": [
+      "Priced at 600 sq ft: low = converting existing space ($175,607 likely), high = building an addition ($266,851 likely); likely = the midpoint. Which applies depends on unfinished space in the house, which we cannot see.",
+      "With 2 units in the structure, state law does not require a sprinkler for the ADU."
+     ],
+     "size_sqft": 600,
+     "cost_variants": {
+      "interior_conversion": {
+       "low": 112012,
+       "likely": 175607,
+       "high": 282516
+      },
+      "attached_addition": {
+       "low": 184534,
+       "likely": 266851,
+       "high": 426853
+      }
+     },
+     "fees_estimate": {
+      "low": 1865,
+      "likely": 6960,
+      "high": 14740,
+      "assumption_ids": [
+       "impact_and_connection_fees",
+       "permit_fee_per_1000",
+       "permit_fixed_fees"
+      ]
+     }
+    },
+    {
+     "id": "two_adus",
+     "label": "Two ADUs (one detached + one attached/internal)",
+     "allowed": null,
+     "units_added": 0,
+     "buildable_footprint_sqft": null,
+     "est_cost": null,
+     "est_monthly_income": null,
+     "annual_net_cash_flow": null,
+     "payback_years": null,
+     "value_added_estimate": null,
+     "blockers": [
+      "We can't tell yet whether ADUs are allowed here (see 'Can I build?')."
+     ],
+     "reviews_triggered": [],
+     "confidence": 0.0,
+     "confidence_label": "low",
+     "citations": [
+      {
+       "rule_id": "city_adu_max_count",
+       "code_section": "Ch. 14, Sec. 6.6.2(A)(3)",
+       "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+       "verification": "primary_text"
+      }
+     ],
+     "notes": []
+    },
+    {
+     "id": "convert_to_duplex",
+     "label": "Convert the house to a duplex (2 principal units)",
+     "allowed": null,
+     "units_added": 0,
+     "buildable_footprint_sqft": null,
+     "est_cost": null,
+     "est_monthly_income": null,
+     "annual_net_cash_flow": null,
+     "payback_years": null,
+     "value_added_estimate": null,
+     "blockers": [
+      "We can't tell the principal-unit cap here."
+     ],
+     "reviews_triggered": [],
+     "confidence": 0.0,
+     "confidence_label": "low",
+     "citations": [
+      {
+       "rule_id": "city_zone_permitted_dwelling_types",
+       "code_section": "Ch. 14, Tables 6-A, 6-B, 6-C, 6-D; Sec. 6.4.12",
+       "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+       "verification": "primary_text"
+      },
+      {
+       "rule_id": "city_zone_max_units_per_lot",
+       "code_section": "Ch. 14, Sec. 6.2.3(B)",
+       "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+       "verification": "primary_text"
+      }
+     ],
+     "notes": []
+    },
+    {
+     "id": "second_principal_building",
+     "label": "Second principal house on the lot",
+     "allowed": null,
+     "units_added": 0,
+     "buildable_footprint_sqft": null,
+     "est_cost": null,
+     "est_monthly_income": null,
+     "annual_net_cash_flow": null,
+     "payback_years": null,
+     "value_added_estimate": null,
+     "blockers": [
+      "We can't tell the principal-unit cap for this lot."
+     ],
+     "reviews_triggered": [],
+     "confidence": 0.0,
+     "confidence_label": "low",
+     "citations": [
+      {
+       "rule_id": "city_zone_max_units_per_lot",
+       "code_section": "Ch. 14, Sec. 6.2.3(B)",
+       "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+       "verification": "primary_text"
+      }
+     ],
+     "notes": []
+    },
+    {
+     "id": "max_units",
+     "label": "Maximum build-out (new principal units + ADUs)",
+     "allowed": null,
+     "units_added": 0,
+     "buildable_footprint_sqft": null,
+     "est_cost": null,
+     "est_monthly_income": null,
+     "annual_net_cash_flow": null,
+     "payback_years": null,
+     "value_added_estimate": null,
+     "blockers": [
+      "We can't tell the principal-unit cap for this lot."
+     ],
+     "reviews_triggered": [],
+     "confidence": 0.0,
+     "confidence_label": "low",
+     "citations": [
+      {
+       "rule_id": "city_zone_max_units_per_lot",
+       "code_section": "Ch. 14, Sec. 6.2.3(B)",
+       "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+       "verification": "primary_text"
+      }
+     ],
+     "notes": []
+    }
+   ],
+   "confidence": 0.0,
+   "confidence_label": "low",
+   "caveats": [
+    "Value added = long-term rent NOI / cap rate - project cost. The cap rate (5-7%) comes from secondary sources on Portland small multifamily; 1-4 unit homes usually sell on comparable sales, so treat it as a rough guide.",
+    "Costs are mostly analyst estimates (see the cost section). Get builder quotes before deciding.",
+    "Option confidence measures whether the option is allowed and fits, not how precise the dollars are.",
+    "Owner-occupied use (owner moves into the ADU and rents the house) often pays better than long-term rent; see the earnings scenarios."
+   ],
+   "assumption_ids": [
+    "cap_rate_small_residential"
+   ],
+   "recommend_min_confidence": 0.5
+  },
+  "permit_readiness": {
+   "summary": "Needs info before design: whether an ADU is allowed at all; shoreland setback line and per-unit standard; no option is confident enough to recommend.",
+   "status": "needs_info",
+   "permit_path": [
+    {
+     "step": "Pre-application zoning check (confirm ADU rules, setbacks, separation and size cap for this lot)",
+     "who": "Portland Permitting & Inspections (zoning staff)",
+     "typical_duration": "1-2 weeks (estimate)",
+     "citation": {
+      "rule_id": "city_adu_permit",
+      "code_section": "P&I Zoning FAQ (1-10-25); Ch. 14 Art. 15 (impact fees)",
+      "source_url": "https://content.civicplus.com/api/assets/fcb2e759-20c5-4180-8874-466da55bfebf",
+      "verification": "primary_snippet"
+     }
+    },
+    {
+     "step": "Boundary survey and site plan showing setbacks, the ADU and existing buildings",
+     "who": "Licensed surveyor + designer (builder)",
+     "typical_duration": "2-4 weeks (estimate)",
+     "citation": {
+      "rule_id": "city_adu_detached_setbacks",
+      "code_section": "Ch. 14, Sec. 6.6.2(A)(8)",
+      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+      "verification": "primary_text"
+     }
+    },
+    {
+     "step": "Shoreland review (setback from the high-water line, vegetation and per-unit standards)",
+     "who": "Portland Permitting & Inspections (with Maine DEP shoreland standards)",
+     "typical_duration": "adds 1-4 weeks to the building permit (estimate)",
+     "citation": {
+      "rule_id": "shoreland_structure_setback_ft",
+      "code_section": "Ch. 14, Sec. 11.4.1(A)",
+      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+      "verification": "primary_text"
+     }
+    },
+    {
+     "step": "Building permit application and plan review (zoning, building, fire)",
+     "who": "Portland Permitting & Inspections",
+     "typical_duration": "4-8 weeks plan review (estimate)",
+     "citation": {
+      "rule_id": "city_adu_permit",
+      "code_section": "P&I Zoning FAQ (1-10-25); Ch. 14 Art. 15 (impact fees)",
+      "source_url": "https://content.civicplus.com/api/assets/fcb2e759-20c5-4180-8874-466da55bfebf",
+      "verification": "primary_snippet"
+     }
+    },
+    {
+     "step": "Water and sewer connections: Portland Water District (water) and the city sewer connection; impact fees",
+     "who": "Portland Water District / Portland Public Works",
+     "typical_duration": "2-6 weeks to schedule connections (estimate)",
+     "citation": {
+      "rule_id": "state_adu_water_wastewater",
+      "code_section": "30-A M.R.S. sec. 4364-B(7); sec. 4364-A(4)",
+      "source_url": "https://legislature.maine.gov/statutes/30-A/title30-Asec4364-B.html",
+      "verification": "primary_text"
+     }
+    },
+    {
+     "step": "Construction with required inspections",
+     "who": "Builder + Portland Permitting & Inspections inspectors",
+     "typical_duration": "4-9 months (estimate)",
+     "citation": {
+      "rule_id": "city_adu_permit",
+      "code_section": "P&I Zoning FAQ (1-10-25); Ch. 14 Art. 15 (impact fees)",
+      "source_url": "https://content.civicplus.com/api/assets/fcb2e759-20c5-4180-8874-466da55bfebf",
+      "verification": "primary_snippet"
+     }
+    },
+    {
+     "step": "Certificate of occupancy (needs written proof of adequate water and wastewater)",
+     "who": "Portland Permitting & Inspections",
+     "typical_duration": "1-2 weeks after final inspections (estimate)",
+     "citation": {
+      "rule_id": "state_adu_water_wastewater",
+      "code_section": "30-A M.R.S. sec. 4364-B(7); sec. 4364-A(4)",
+      "source_url": "https://legislature.maine.gov/statutes/30-A/title30-Asec4364-B.html",
+      "verification": "primary_text"
+     }
+    }
+   ],
+   "reviews_triggered": [
+    {
+     "type": "shoreland",
+     "why": "Lot is in the Shoreland Overlay: structure setback from the high-water line/wetland edge, 20% non-vegetated cap and possibly per-unit lot area/frontage apply.",
+     "citation": {
+      "rule_id": "shoreland_structure_setback_ft",
+      "code_section": "Ch. 14, Sec. 11.4.1(A)",
+      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+      "verification": "primary_text"
+     }
+    },
+    {
+     "type": "sewer_connection",
+     "why": "Before a certificate of occupancy the owner must show adequate wastewater disposal: sewer capacity and a connection (the city says an ADU may need its own sewer line).",
+     "citation": {
+      "rule_id": "state_adu_water_wastewater",
+      "code_section": "30-A M.R.S. sec. 4364-B(7); sec. 4364-A(4)",
+      "source_url": "https://legislature.maine.gov/statutes/30-A/title30-Asec4364-B.html",
+      "verification": "primary_text"
+     }
+    }
+   ],
+   "checklist": [
+    {
+     "id": "zoning_allows_adu",
+     "item": "Zoning allows an ADU on this lot",
+     "status": "unknown",
+     "source": "rule",
+     "note": "We can't tell yet whether an ADU is allowed here.",
+     "citation": {
+      "rule_id": "shoreland_per_unit_lot_area_frontage",
+      "code_section": "06-096 C.M.R. ch. 1000 sec. 15 (not retrieved); no equivalent found in Portland Ch. 14 Art. 11",
+      "source_url": "https://www.maine.gov/dep/land/slz/",
+      "verification": "conflicting"
+     }
+    },
+    {
+     "id": "lot_survey",
+     "item": "Boundary survey (lot lines, existing buildings, setbacks)",
+     "status": "needed",
+     "source": "builder",
+     "note": "Our lot lines come from the city parcel map, which is not a survey.",
+     "citation": {
+      "rule_id": "city_adu_detached_setbacks",
+      "code_section": "Ch. 14, Sec. 6.6.2(A)(8)",
+      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+      "verification": "primary_text"
+     }
+    },
+    {
+     "id": "existing_floor_area",
+     "item": "Existing building gross floor area (sets the 2/3 ADU size cap)",
+     "status": "unknown",
+     "source": "owner",
+     "note": "We estimated it from footprint x stories; the assessor's floor area was not in our data.",
+     "citation": {
+      "rule_id": "city_adu_max_size",
+      "code_section": "Ch. 14, Sec. 6.6.2(A)(5)",
+      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+      "verification": "primary_text"
+     }
+    },
+    {
+     "id": "owner_occupancy",
+     "item": "Owner occupancy",
+     "status": "have",
+     "source": "rule",
+     "note": "Not required: state law bars an owner-occupancy requirement for ADUs, and Portland has none.",
+     "citation": {
+      "rule_id": "state_adu_no_owner_occupancy",
+      "code_section": "30-A M.R.S. sec. 4364-B(4)(E)",
+      "source_url": "https://legislature.maine.gov/statutes/30-A/title30-Asec4364-B.html",
+      "verification": "primary_text"
+     }
+    },
+    {
+     "id": "building_separation",
+     "item": "Required separation between the ADU and the house",
+     "status": "unknown",
+     "source": "rule",
+     "note": "No zoning separation found; we used a 10 ft planning assumption. Ask at the pre-application meeting.",
+     "citation": {
+      "rule_id": "city_adu_separation_from_principal",
+      "code_section": "",
+      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+      "verification": "unverified"
+     }
+    },
+    {
+     "id": "street_access",
+     "item": "Frontage on an accepted street of adequate width",
+     "status": "unknown",
+     "source": "data",
+     "note": "Accepted-street status is not in our data.",
+     "citation": {
+      "rule_id": "city_adu_street_access",
+      "code_section": "Ch. 14, Sec. 6.4.1(A), (C)(2)",
+      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+      "verification": "primary_text"
+     }
+    },
+    {
+     "id": "ledge_test_pit",
+     "item": "Test pit for ledge (bedrock) at the ADU spot",
+     "status": "needed",
+     "source": "builder",
+     "note": "Soil-map ledge risk: unknown.",
+     "citation": {
+      "rule_id": "data_ssurgo_depth_to_bedrock",
+      "code_section": "USDA NRCS SSURGO depth to bedrock (1:24,000)",
+      "source_url": "https://sdmdataaccess.nrcs.usda.gov/",
+      "verification": "data"
+     }
+    },
+    {
+     "id": "crane_access",
+     "item": "Crane/truck access to the ADU spot (modular)",
+     "status": "have",
+     "source": "data",
+     "note": "From our clear-path and crane-reach check; overhead wires and trees not checked.",
+     "citation": {
+      "rule_id": "planning_access_max_crane_reach_ft",
+      "code_section": "Planning assumption (not a code rule)",
+      "source_url": "",
+      "verification": "unverified"
+     }
+    },
+    {
+     "id": "utility_capacity",
+     "item": "Written verification of sewer capacity/connection and water supply",
+     "status": "needed",
+     "source": "owner",
+     "note": "Required before the certificate of occupancy.",
+     "citation": {
+      "rule_id": "state_adu_water_wastewater",
+      "code_section": "30-A M.R.S. sec. 4364-B(7); sec. 4364-A(4)",
+      "source_url": "https://legislature.maine.gov/statutes/30-A/title30-Asec4364-B.html",
+      "verification": "primary_text"
+     }
+    },
+    {
+     "id": "shoreland_line",
+     "item": "Surveyed high-water line / wetland edge and shoreland per-unit standard",
+     "status": "unknown",
+     "source": "rule",
+     "note": "Portland's per-unit lot area/shore frontage rule in the shoreland zone is unresolved.",
+     "citation": {
+      "rule_id": "shoreland_per_unit_lot_area_frontage",
+      "code_section": "06-096 C.M.R. ch. 1000 sec. 15 (not retrieved); no equivalent found in Portland Ch. 14 Art. 11",
+      "source_url": "https://www.maine.gov/dep/land/slz/",
+      "verification": "conflicting"
+     }
+    }
+   ],
+   "fees_estimate": {
+    "low": 1091,
+    "likely": 5537,
+    "high": 12420,
+    "assumption_ids": [
+     "impact_and_connection_fees",
+     "permit_fee_per_1000",
+     "permit_fixed_fees"
+    ]
+   },
+   "fees_for_option": "adu_detached",
+   "site_plan_pdf": "/data/plans/433-D001001.pdf",
+   "confidence": 0.0,
+   "confidence_label": "low",
+   "caveats": [
+    "No Planning Board review: state law (in effect since 2026-07-01) bars it for ADUs and 4-or-fewer-unit projects; Portland permits ADUs with a building permit.",
+    "Fees: building permit (2014 Portland fee formula, inflated) plus impact/connection fees (2018 base amounts; whether an ADU pays them is an open question). Estimates.",
+    "Typical durations are planning estimates, not published city review times."
+   ]
+  }
  },
  "warnings": [],
  "disclaimer": "Estimate only. Verify with the City of Portland Permitting & Inspections office before building.",
- "generated_at": "2026-12-14T19:38:54+00:00",
+ "generated_at": "2026-12-15T04:16:55+00:00",
  "data_versions": {
   "portland_address_points": "2026-12-14",
   "portland_assessor_2023": "2026-12-14",

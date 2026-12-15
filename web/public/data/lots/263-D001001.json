@@ -132,135 +132,466 @@
     "kind": "corner_side",
     "street": "LEVIA ST",
     "setback_ft": 15.0,
-    "length_ft": 70.1
+    "length_ft": 70.1,
+    "is_street": true,
+    "street_source": "row_polygon",
+    "geometry": {
+     "type": "LineString",
+     "coordinates": [
+      [
+       -70.3199544,
+       43.6719403
+      ],
+      [
+       -70.3197072,
+       43.6718713
+      ]
+     ]
+    }
    },
    {
     "kind": "front",
     "street": "TERRACE AVE",
     "setback_ft": 20.0,
-    "length_ft": 29.1
+    "length_ft": 29.1,
+    "is_street": true,
+    "street_source": "row_polygon",
+    "geometry": {
+     "type": "LineString",
+     "coordinates": [
+      [
+       -70.3197072,
+       43.6718713
+      ],
+      [
+       -70.3197466,
+       43.6717969
+      ]
+     ]
+    }
    },
    {
     "kind": "front",
     "street": "TERRACE AVE",
     "setback_ft": 20.0,
-    "length_ft": 30.5
+    "length_ft": 30.5,
+    "is_street": true,
+    "street_source": "row_polygon",
+    "geometry": {
+     "type": "LineString",
+     "coordinates": [
+      [
+       -70.3197466,
+       43.6717969
+      ],
+      [
+       -70.319788,
+       43.6717188
+      ]
+     ]
+    }
    },
    {
     "kind": "side",
     "street": "TERRACE AVE",
     "setback_ft": 5.0,
-    "length_ft": 70.1
+    "length_ft": 70.1,
+    "is_street": false,
+    "street_source": null,
+    "geometry": {
+     "type": "LineString",
+     "coordinates": [
+      [
+       -70.319788,
+       43.6717188
+      ],
+      [
+       -70.3200358,
+       43.6717864
+      ]
+     ]
+    }
    },
    {
     "kind": "side",
     "street": null,
     "setback_ft": 5.0,
-    "length_ft": 30.4
+    "length_ft": 30.4,
+    "is_street": false,
+    "street_source": null,
+    "geometry": {
+     "type": "LineString",
+     "coordinates": [
+      [
+       -70.3200358,
+       43.6717864
+      ],
+      [
+       -70.320077,
+       43.6717087
+      ]
+     ]
+    }
    },
    {
     "kind": "side",
     "street": null,
     "setback_ft": 5.0,
-    "length_ft": 29.0
+    "length_ft": 29.0,
+    "is_street": false,
+    "street_source": null,
+    "geometry": {
+     "type": "LineString",
+     "coordinates": [
+      [
+       -70.320077,
+       43.6717087
+      ],
+      [
+       -70.3201163,
+       43.6716344
+      ]
+     ]
+    }
    },
    {
     "kind": "side",
     "street": null,
     "setback_ft": 5.0,
-    "length_ft": 30.5
+    "length_ft": 30.5,
+    "is_street": false,
+    "street_source": null,
+    "geometry": {
+     "type": "LineString",
+     "coordinates": [
+      [
+       -70.3201163,
+       43.6716344
+      ],
+      [
+       -70.3201577,
+       43.6715562
+      ]
+     ]
+    }
    },
    {
     "kind": "rear",
     "street": null,
     "setback_ft": 5.0,
-    "length_ft": 30.4
+    "length_ft": 30.4,
+    "is_street": false,
+    "street_source": null,
+    "geometry": {
+     "type": "LineString",
+     "coordinates": [
+      [
+       -70.3201577,
+       43.6715562
+      ],
+      [
+       -70.3201989,
+       43.6714784
+      ]
+     ]
+    }
    },
    {
     "kind": "rear",
     "street": null,
     "setback_ft": 5.0,
-    "length_ft": 27.9
+    "length_ft": 27.9,
+    "is_street": false,
+    "street_source": null,
+    "geometry": {
+     "type": "LineString",
+     "coordinates": [
+      [
+       -70.3201989,
+       43.6714784
+      ],
+      [
+       -70.3202367,
+       43.6714069
+      ]
+     ]
+    }
    },
    {
     "kind": "rear",
     "street": null,
     "setback_ft": 5.0,
-    "length_ft": 29.8
+    "length_ft": 29.8,
+    "is_street": false,
+    "street_source": null,
+    "geometry": {
+     "type": "LineString",
+     "coordinates": [
+      [
+       -70.3202367,
+       43.6714069
+      ],
+      [
+       -70.3202771,
+       43.6713306
+      ]
+     ]
+    }
    },
    {
     "kind": "rear",
     "street": null,
     "setback_ft": 5.0,
-    "length_ft": 18.7
+    "length_ft": 18.7,
+    "is_street": false,
+    "street_source": null,
+    "geometry": {
+     "type": "LineString",
+     "coordinates": [
+      [
+       -70.3202771,
+       43.6713306
+      ],
+      [
+       -70.3203025,
+       43.6712826
+      ]
+     ]
+    }
    },
    {
     "kind": "side",
     "street": null,
     "setback_ft": 5.0,
-    "length_ft": 8.0
+    "length_ft": 8.0,
+    "is_street": false,
+    "street_source": null,
+    "geometry": {
+     "type": "LineString",
+     "coordinates": [
+      [
+       -70.3203025,
+       43.6712826
+      ],
+      [
+       -70.3203259,
+       43.6712964
+      ]
+     ]
+    }
    },
    {
     "kind": "side",
     "street": "WEBB ST",
     "setback_ft": 5.0,
-    "length_ft": 65.7
+    "length_ft": 65.7,
+    "is_street": false,
+    "street_source": null,
+    "geometry": {
+     "type": "LineString",
+     "coordinates": [
+      [
+       -70.3203259,
+       43.6712964
+      ],
+      [
+       -70.3205189,
+       43.6714096
+      ]
+     ]
+    }
    },
    {
     "kind": "corner_side",
     "street": "WEBB ST",
     "setback_ft": 15.0,
-    "length_ft": 24.5
+    "length_ft": 24.5,
+    "is_street": true,
+    "street_source": "row_polygon",
+    "geometry": {
+     "type": "LineString",
+     "coordinates": [
+      [
+       -70.3205189,
+       43.6714096
+      ],
+      [
+       -70.3204856,
+       43.6714725
+      ]
+     ]
+    }
    },
    {
     "kind": "corner_side",
     "street": "WEBB ST",
     "setback_ft": 15.0,
-    "length_ft": 28.2
+    "length_ft": 28.2,
+    "is_street": true,
+    "street_source": "row_polygon",
+    "geometry": {
+     "type": "LineString",
+     "coordinates": [
+      [
+       -70.3204856,
+       43.6714725
+      ],
+      [
+       -70.3204474,
+       43.6715447
+      ]
+     ]
+    }
    },
    {
     "kind": "corner_side",
     "street": "WEBB ST",
     "setback_ft": 15.0,
-    "length_ft": 30.2
+    "length_ft": 30.2,
+    "is_street": true,
+    "street_source": "row_polygon",
+    "geometry": {
+     "type": "LineString",
+     "coordinates": [
+      [
+       -70.3204474,
+       43.6715447
+      ],
+      [
+       -70.3204065,
+       43.6716219
+      ]
+     ]
+    }
    },
    {
     "kind": "corner_side",
     "street": "WEBB ST",
     "setback_ft": 15.0,
-    "length_ft": 30.9
+    "length_ft": 30.9,
+    "is_street": true,
+    "street_source": "row_polygon",
+    "geometry": {
+     "type": "LineString",
+     "coordinates": [
+      [
+       -70.3204065,
+       43.6716219
+      ],
+      [
+       -70.3203646,
+       43.6717012
+      ]
+     ]
+    }
    },
    {
     "kind": "corner_side",
     "street": "WEBB ST",
     "setback_ft": 15.0,
-    "length_ft": 29.5
+    "length_ft": 29.5,
+    "is_street": true,
+    "street_source": "row_polygon",
+    "geometry": {
+     "type": "LineString",
+     "coordinates": [
+      [
+       -70.3203646,
+       43.6717012
+      ],
+      [
+       -70.3203246,
+       43.6717766
+      ]
+     ]
+    }
    },
    {
     "kind": "corner_side",
     "street": "WEBB ST",
     "setback_ft": 15.0,
-    "length_ft": 30.3
+    "length_ft": 30.3,
+    "is_street": true,
+    "street_source": "row_polygon",
+    "geometry": {
+     "type": "LineString",
+     "coordinates": [
+      [
+       -70.3203246,
+       43.6717766
+      ],
+      [
+       -70.3202836,
+       43.6718541
+      ]
+     ]
+    }
    },
    {
     "kind": "corner_side",
     "street": "WEBB ST",
     "setback_ft": 15.0,
-    "length_ft": 29.2
+    "length_ft": 29.2,
+    "is_street": true,
+    "street_source": "row_polygon",
+    "geometry": {
+     "type": "LineString",
+     "coordinates": [
+      [
+       -70.3202836,
+       43.6718541
+      ],
+      [
+       -70.320244,
+       43.671929
+      ]
+     ]
+    }
    },
    {
     "kind": "corner_side",
     "street": "WEBB ST",
     "setback_ft": 15.0,
-    "length_ft": 31.3
+    "length_ft": 31.3,
+    "is_street": true,
+    "street_source": "row_polygon",
+    "geometry": {
+     "type": "LineString",
+     "coordinates": [
+      [
+       -70.320244,
+       43.671929
+      ],
+      [
+       -70.3202015,
+       43.6720092
+      ]
+     ]
+    }
    },
    {
     "kind": "corner_side",
     "street": "LEVIA ST",
     "setback_ft": 15.0,
-    "length_ft": 70.1
+    "length_ft": 70.1,
+    "is_street": true,
+    "street_source": "row_polygon",
+    "geometry": {
+     "type": "LineString",
+     "coordinates": [
+      [
+       -70.3202015,
+       43.6720092
+      ],
+      [
+       -70.3199544,
+       43.6719403
+      ]
+     ]
+    }
    }
-  ]
+  ],
+  "corner_notes": []
  },
  "zone": {
   "code": "RN-1",
@@ -603,6 +934,9 @@
    "max_total_units": null,
    "existing_units": 1,
    "additional_units": null,
+   "max_principal_units": null,
+   "additional_principal_units": null,
+   "additional_adus": null,
    "principal_structure": "single",
    "confidence": 0.0,
    "confidence_label": "low",
@@ -681,43 +1015,15 @@
    ]
   },
   "where": {
-   "summary": "About 12,297 sq ft of the lot is likely buildable for a detached ADU; a one-story ADU footprint of up to about 946 sq ft likely fits (limited by the ADU size cap (2/3 of the main home)).",
+   "summary": "Unconfirmed: if an ADU is allowed here at all (we can't tell yet), about 7,666 sq ft of the lot could be buildable for a detached ADU; a one-story ADU footprint of up to about 946 sq ft likely fits (limited by the ADU size cap (2/3 of the main home)). Left out of the drawn area: shoreland overlay (setback line unknown; left out until surveyed), FEMA flood zone (left out of the drawn area).",
    "buildable_area": {
     "type": "MultiPolygon",
     "coordinates": [
      [
       [
        [
-        -70.3203536,
-        43.6716071
-       ],
-       [
-        -70.3203378,
-        43.671637
-       ],
-       [
-        -70.3203198,
-        43.671671
-       ],
-       [
-        -70.3203165,
-        43.6716773
-       ],
-       [
         -70.3203117,
         43.6716864
-       ],
-       [
-        -70.3203117,
-        43.6716864
-       ],
-       [
-        -70.3203117,
-        43.6716864
-       ],
-       [
-        -70.3203028,
-        43.6717032
        ],
        [
         -70.3202717,
@@ -864,102 +1170,58 @@
         43.6715611
        ],
        [
-        -70.3202084,
-        43.6714986
+        -70.3201826,
+        43.6715474
        ],
        [
-        -70.3202118,
-        43.6714922
+        -70.3202732,
+        43.6715943
        ],
        [
-        -70.3202165,
-        43.6714833
+        -70.3202922,
+        43.6716033
        ],
        [
-        -70.3202165,
-        43.6714833
+        -70.3202941,
+        43.6716041
        ],
        [
-        -70.3202165,
-        43.6714833
+        -70.3203015,
+        43.6716072
        ],
        [
-        -70.3202544,
-        43.6714118
+        -70.3203229,
+        43.6716155
        ],
        [
-        -70.3202544,
-        43.6714118
+        -70.3203451,
+        43.6716232
        ],
        [
-        -70.3202864,
-        43.6713513
+        -70.3203198,
+        43.671671
        ],
        [
-        -70.3202866,
-        43.6713509
+        -70.3203117,
+        43.6716864
        ],
        [
-        -70.3202948,
-        43.6713355
+        -70.3203117,
+        43.6716864
        ],
        [
-        -70.3202948,
-        43.6713355
+        -70.3203117,
+        43.6716864
        ],
        [
-        -70.3202948,
-        43.6713355
-       ],
-       [
-        -70.3203108,
-        43.6713052
-       ],
-       [
-        -70.320314,
-        43.671307
-       ],
-       [
-        -70.3204654,
-        43.6713959
-       ],
-       [
-        -70.3204327,
-        43.6714577
-       ],
-       [
-        -70.3204327,
-        43.6714577
-       ],
-       [
-        -70.320397,
-        43.6715252
-       ],
-       [
-        -70.3203945,
-        43.6715299
-       ],
-       [
-        -70.3203945,
-        43.6715299
-       ],
-       [
-        -70.3203536,
-        43.6716071
-       ],
-       [
-        -70.3203536,
-        43.6716071
-       ],
-       [
-        -70.3203536,
-        43.6716071
+        -70.3203117,
+        43.6716864
        ]
       ]
      ]
     ]
    },
-   "buildable_area_sqft": 12297,
+   "buildable_area_sqft": 7666,
    "max_adu_footprint_sqft": 946,
    "setbacks_ft": {
     "front": 20.0,
@@ -972,7 +1234,7 @@
    "max_height_ft": 18,
    "max_adu_size_sqft": 946,
    "footprint_terms": {
-    "largest_buildable_component_sqft": 12296.9,
+    "largest_buildable_component_sqft": 7666.4,
     "max_adu_size_sqft_one_story": 946,
     "open_space_allowance_sqft": 13562,
     "lot_coverage_allowance_sqft": null
@@ -1016,16 +1278,34 @@
      ]
     },
     {
+     "key": "shoreland_unconfirmed",
+     "label": "shoreland overlay (setback line unknown; left out until surveyed)",
+     "removed_sqft": 3854.5,
+     "rule_ids": [
+      "shoreland_structure_setback_ft"
+     ]
+    },
+    {
+     "key": "flood_hazard",
+     "label": "FEMA flood zone (left out of the drawn area)",
+     "removed_sqft": 771.2,
+     "rule_ids": [
+      "flood_permit_required",
+      "flood_residential_elevation"
+     ]
+    },
+    {
      "key": "min_width",
      "label": "too narrow (< 12 ft) or too small for an ADU",
-     "removed_sqft": 6.3
+     "removed_sqft": 11.1
     }
    ],
    "limiting_constraints": [
     "setback_corner_side",
-    "setback_rear",
     "setback_side",
-    "building_separation"
+    "building_separation",
+    "shoreland_unconfirmed",
+    "flood_hazard"
    ],
    "front_street": "TERRACE AVE",
    "front_exclusion_area": {
@@ -1063,6 +1343,44 @@
      ]
     ]
    },
+   "buildable_area_status": "unconfirmed",
+   "proposed_adu": {
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        -70.3199902,
+        43.6718922
+       ],
+       [
+        -70.3200309,
+        43.6718154
+       ],
+       [
+        -70.3199603,
+        43.6717957
+       ],
+       [
+        -70.3199197,
+        43.6718725
+       ],
+       [
+        -70.3199902,
+        43.6718922
+       ]
+      ]
+     ]
+    },
+    "footprint_sqft": 600,
+    "width_ft": 30.0,
+    "depth_ft": 20.0,
+    "distance_to_house_ft": 10.0,
+    "distance_to_front_line_ft": 62.6,
+    "behind_house": true,
+    "utility_run_ft": 10.0,
+    "method": "Planning sketch, not a design: a rectangle (about 1:1.5) inside the buildable area, behind the house where possible and as close to it as the separation allows, to keep the utility trench short. Utility run = straight-line distance house wall to ADU wall."
+   },
    "confidence": 0.12,
    "confidence_label": "low",
    "citations": [
@@ -1073,20 +1391,14 @@
      "verification": "primary_text"
     },
     {
-     "rule_id": "city_zone_rear_setback_accessory_small_ft",
-     "code_section": "Ch. 14, Tables 7-A, 7-B",
+     "rule_id": "city_zone_side_setback_accessory_small_ft",
+     "code_section": "Ch. 14, Tables 7-A, 7-B; Sec. 6.6.2(A)(8)",
      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
      "verification": "primary_text"
     },
     {
      "rule_id": "city_adu_detached_setbacks",
      "code_section": "Ch. 14, Sec. 6.6.2(A)(8)",
-     "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
-     "verification": "primary_text"
-    },
-    {
-     "rule_id": "city_zone_side_setback_accessory_small_ft",
-     "code_section": "Ch. 14, Tables 7-A, 7-B; Sec. 6.6.2(A)(8)",
      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
      "verification": "primary_text"
     },
@@ -1098,14 +1410,26 @@
      "note": "rule value unknown; a planning assumption was used (not a code rule)"
     },
     {
-     "rule_id": "city_adu_max_size",
-     "code_section": "Ch. 14, Sec. 6.6.2(A)(5)",
+     "rule_id": "shoreland_structure_setback_ft",
+     "code_section": "Ch. 14, Sec. 11.4.1(A)",
      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
      "verification": "primary_text"
     },
     {
-     "rule_id": "shoreland_structure_setback_ft",
-     "code_section": "Ch. 14, Sec. 11.4.1(A)",
+     "rule_id": "flood_permit_required",
+     "code_section": "Ch. 14, Sec. 12.4",
+     "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+     "verification": "primary_text"
+    },
+    {
+     "rule_id": "flood_residential_elevation",
+     "code_section": "Ch. 14, Sec. 12.4.5(H)",
+     "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+     "verification": "primary_text"
+    },
+    {
+     "rule_id": "city_adu_max_size",
+     "code_section": "Ch. 14, Sec. 6.6.2(A)(5)",
      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
      "verification": "primary_text"
     },
@@ -1120,6 +1444,12 @@
      "code_section": "Ch. 14, Tables 7-A to 7-D; Sec. 7.2 (Setback, front; averaging); Sec. 7.6.5(C)(1)",
      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
      "verification": "conflicting"
+    },
+    {
+     "rule_id": "city_zone_rear_setback_accessory_small_ft",
+     "code_section": "Ch. 14, Tables 7-A, 7-B",
+     "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+     "verification": "primary_text"
     },
     {
      "rule_id": "city_adu_no_front_placement",
@@ -1159,22 +1489,24 @@
     }
    ],
    "caveats": [
-    "Shoreland lot: a 75 ft setback from the high-water line / wetland edge applies, but no water line was found near this lot in our data, so it was not drawn.",
-    "Flood zone areas are shown hatched and NOT subtracted: building there needs flood-resistant, elevated construction and a Flood Hazard Development Permit.",
+    "Shoreland lot: a 75 ft setback from the high-water line / wetland edge applies, but no water line was found near this lot in our data, so the whole shoreland part of the lot is left out of the drawn area until a surveyor locates that line.",
+    "FEMA flood-zone areas are left out of the drawn buildable area and shown hatched. Building there is not banned, but needs a Flood Hazard Development Permit and elevated, flood-resistant construction (lowest floor at least 2 ft above base flood elevation).",
     "Building separation of 10 ft is a planning assumption, not a code rule (the city's required separation is unknown; rules oq_7).",
     "Parts narrower than 12 ft are dropped (planning assumption, not a code rule).",
     "The area between the house and the front lot line is excluded (Sec. 6.6.2(A)(9)); exactly how the city draws 'between' is an open question (rules oq_6).",
-    "ADU size cap = 0.67 x the largest home's floor area. We estimated that floor area as 1,419 sq ft (footprint x 1.5 stories); the assessor's real floor area may differ."
+    "ADU size cap = 0.67 x the largest home's floor area. We estimated that floor area as 1,419 sq ft (footprint x 1.5 stories); the assessor's real floor area may differ.",
+    "We can't tell yet whether an ADU is allowed on this lot at all (see 'Can I build?'), so the drawn area is unconfirmed: it shows where an ADU could go only if the open question is answered favourably."
    ]
   },
   "cost": {
-   "summary": "A 600 sq ft, 1-bedroom modular detached ADU in Portland likely costs about $352,000 all-in (range $232,000 to $554,000), with unknown ledge risk. Most inputs are estimates; treat this as a budgeting range, not a quote.",
-   "low": 232413,
-   "likely": 351561,
-   "high": 553536,
+   "summary": "A 600 sq ft, 1-bedroom modular detached ADU in Portland likely costs about $263,000 all-in (range $179,000 to $433,000), with unknown ledge risk. Most inputs are estimates; treat this as a budgeting range, not a quote.",
+   "low": 178562,
+   "likely": 262947,
+   "high": 433060,
    "build_type": "modular",
    "requested_build_type": "modular",
    "foundation": "frost_wall",
+   "project_type": "detached_adu",
    "ledge": {
     "risk": "unknown",
     "depth_to_bedrock_in": null,
@@ -1191,9 +1523,9 @@
       "cost_psf_modular",
       "unit_fixed_cost"
      ],
-     "low": 140000,
-     "likely": 183000,
-     "high": 232000
+     "low": 105000,
+     "likely": 133000,
+     "high": 173000
     },
     {
      "name": "Modular delivery and crane set",
@@ -1209,9 +1541,9 @@
      "assumption_ids": [
       "foundation_frost_wall_psf"
      ],
-     "low": 21000,
-     "likely": 27000,
-     "high": 36000
+     "low": 18000,
+     "likely": 22800,
+     "high": 30000
     },
     {
      "name": "Ledge / bedrock (unknown risk)",
@@ -1221,53 +1553,53 @@
       "ledge_moderate_max_depth_in"
      ],
      "low": 0,
-     "likely": 8000,
-     "high": 40000
+     "likely": 6000,
+     "high": 30000
     },
     {
      "name": "Site prep and restoration",
      "assumption_ids": [
       "site_prep"
      ],
-     "low": 8000,
-     "likely": 15000,
-     "high": 25000
+     "low": 5000,
+     "likely": 10000,
+     "high": 20000
     },
     {
      "name": "Sewer lateral",
      "assumption_ids": [
       "sewer_lateral"
      ],
-     "low": 6000,
-     "likely": 10000,
-     "high": 18000
+     "low": 5000,
+     "likely": 8000,
+     "high": 15000
     },
     {
      "name": "Water service",
      "assumption_ids": [
       "water_service"
      ],
-     "low": 4000,
-     "likely": 7000,
-     "high": 12000
+     "low": 3000,
+     "likely": 5000,
+     "high": 10000
     },
     {
      "name": "Electric service upgrade",
      "assumption_ids": [
       "electric_service_upgrade"
      ],
-     "low": 3000,
-     "likely": 6000,
-     "high": 12000
+     "low": 2000,
+     "likely": 4000,
+     "high": 10000
     },
     {
      "name": "Heat pump (mini-split)",
      "assumption_ids": [
       "heat_pump"
      ],
-     "low": 6000,
-     "likely": 9000,
-     "high": 14000
+     "low": 5000,
+     "likely": 7500,
+     "high": 12000
     },
     {
      "name": "Building permit fees",
@@ -1275,9 +1607,9 @@
       "permit_fee_per_1000",
       "permit_fixed_fees"
      ],
-     "low": 2285,
-     "likely": 4705,
-     "high": 9280
+     "low": 1835,
+     "likely": 3674,
+     "high": 7500
     },
     {
      "name": "Impact and connection fees",
@@ -1285,8 +1617,8 @@
       "impact_and_connection_fees"
      ],
      "low": 0,
-     "likely": 2500,
-     "high": 8000
+     "likely": 3300,
+     "high": 7500
     },
     {
      "name": "Design (modular stock plan + site plan)",
@@ -1294,9 +1626,9 @@
       "design_fee",
       "modular_design_factor"
      ],
-     "low": 3000,
-     "likely": 6000,
-     "high": 10000
+     "low": 2500,
+     "likely": 4500,
+     "high": 8000
     },
     {
      "name": "Engineering",
@@ -1304,8 +1636,8 @@
       "engineering_fee"
      ],
      "low": 1500,
-     "likely": 3000,
-     "high": 6000
+     "likely": 2500,
+     "high": 5000
     },
     {
      "name": "Survey",
@@ -1321,9 +1653,9 @@
      "assumption_ids": [
       "contingency_pct"
      ],
-     "low": 21128,
-     "likely": 45856,
-     "high": 92256
+     "low": 13227,
+     "likely": 28173,
+     "high": 66060
     }
    ],
    "confidence": 0.2,
@@ -1335,7 +1667,7 @@
      "code_section": "Derived from vendor-reported Maine prefab ADU totals (650 sq ft 1BR $234k-$270k incl. site work, foundation, utilities)",
      "source_url": "https://www.zookcabins.com/regulations/adu-regulations-in-maine",
      "verification": "estimate",
-     "as_of": "2026-12-14"
+     "as_of": "2026-12-15"
     },
     {
      "rule_id": "unit_fixed_cost",
@@ -1343,7 +1675,7 @@
      "code_section": "Analyst estimate: size-independent cost of a kitchen, bathroom and mechanical package",
      "source_url": "",
      "verification": "estimate",
-     "as_of": "2026-12-14"
+     "as_of": "2026-12-15"
     },
     {
      "rule_id": "modular_delivery_and_set",
@@ -1359,7 +1691,7 @@
      "code_section": "Analyst estimate: full frost wall (4-5 ft) with footings, excavation and backfill, per sq ft of footprint",
      "source_url": "",
      "verification": "estimate",
-     "as_of": "2026-12-14"
+     "as_of": "2026-12-15"
     },
     {
      "rule_id": "ledge_cost_unknown",
@@ -1367,7 +1699,7 @@
      "code_section": "Analyst estimate",
      "source_url": "",
      "verification": "estimate",
-     "as_of": "2026-12-14"
+     "as_of": "2026-12-15"
     },
     {
      "rule_id": "ledge_high_max_depth_in",
@@ -1391,7 +1723,7 @@
      "code_section": "Analyst estimate",
      "source_url": "",
      "verification": "estimate",
-     "as_of": "2026-12-14"
+     "as_of": "2026-12-15"
     },
     {
      "rule_id": "sewer_lateral",
@@ -1399,7 +1731,7 @@
      "code_section": "City of Portland P&I ADU handout (an ADU may require a new sewer line); dollar range is an estimate",
      "source_url": "https://content.civicplus.com/api/assets/fcb2e759-20c5-4180-8874-466da55bfebf",
      "verification": "estimate",
-     "as_of": "2026-12-14"
+     "as_of": "2026-12-15"
     },
     {
      "rule_id": "water_service",
@@ -1407,7 +1739,7 @@
      "code_section": "Analyst estimate (Portland Water District connection fees not confirmed)",
      "source_url": "",
      "verification": "estimate",
-     "as_of": "2026-12-14"
+     "as_of": "2026-12-15"
     },
     {
      "rule_id": "electric_service_upgrade",
@@ -1415,7 +1747,7 @@
      "code_section": "Analyst estimate",
      "source_url": "",
      "verification": "estimate",
-     "as_of": "2026-12-14"
+     "as_of": "2026-12-15"
     },
     {
      "rule_id": "heat_pump",
@@ -1423,7 +1755,7 @@
      "code_section": "Analyst estimate (before any Efficiency Maine rebate)",
      "source_url": "",
      "verification": "estimate",
-     "as_of": "2026-12-14"
+     "as_of": "2026-12-15"
     },
     {
      "rule_id": "permit_fee_per_1000",
@@ -1444,10 +1776,10 @@
     {
      "rule_id": "impact_and_connection_fees",
      "assumption_id": "impact_and_connection_fees",
-     "code_section": "City of Portland P&I ADU handout (an ADU may trigger impact fees); amounts are an estimate",
-     "source_url": "https://content.civicplus.com/api/assets/fcb2e759-20c5-4180-8874-466da55bfebf",
+     "code_section": "Portland Land Use Code Ch. 14 Sec. 15.4, Tables 15-A/15-B (2018 base: parks $1,126 + transportation $2,159 per 1-2 family unit; wastewater $1,886 for a 5/8 in meter), ENR-adjusted yearly; whether an ADU pays them is unconfirmed",
+     "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
      "verification": "estimate",
-     "as_of": "2026-12-14"
+     "as_of": "2026-12-15"
     },
     {
      "rule_id": "design_fee",
@@ -1455,7 +1787,7 @@
      "code_section": "Analyst estimate",
      "source_url": "",
      "verification": "estimate",
-     "as_of": "2026-12-14"
+     "as_of": "2026-12-15"
     },
     {
      "rule_id": "modular_design_factor",
@@ -1471,7 +1803,7 @@
      "code_section": "Analyst estimate",
      "source_url": "",
      "verification": "estimate",
-     "as_of": "2026-12-14"
+     "as_of": "2026-12-15"
     },
     {
      "rule_id": "survey_fee",
@@ -1487,7 +1819,7 @@
      "code_section": "Analyst estimate (common practice for small residential projects)",
      "source_url": "",
      "verification": "estimate",
-     "as_of": "2026-12-14"
+     "as_of": "2026-12-15"
     },
     {
      "rule_id": "state_adu_sprinklers",
@@ -1498,7 +1830,7 @@
    ],
    "caveats": [
     "SSURGO records no bedrock depth for the soils mapped here (Lamoine silt loam, 3 to 8 percent slopes, Scantic silt loam, 0 to 3 percent slopes); we treat ledge as unknown rather than assume none. A test pit is the best check.",
-    "Flood-zone construction (elevation, flood vents, elevation certificate) is NOT in this estimate if the ADU is placed in the hatched flood area.",
+    "The ADU is assumed outside the FEMA flood zone (flood areas are left out of the drawn buildable area); building inside it would add elevated, flood-resistant construction.",
     "Depth to bedrock unknown (no SSURGO value): ledge cost uses a wide range. A test pit resolves it.",
     "18 of 20 cost inputs are analyst estimates, not sourced prices. Get contractor quotes before deciding.",
     "Permit fee rates come from a 2014 Portland fee calculation; the current city fee schedule could not be reached."
@@ -1506,22 +1838,22 @@
    "alternatives": [
     {
      "build_type": "site_built",
-     "low": 252379,
-     "likely": 371300,
-     "high": 574104
+     "low": 181262,
+     "likely": 263440,
+     "high": 429260
     }
    ],
    "reference_adu_sqft": 600.0
   },
   "earnings": {
-   "summary": "Long-term rent is likely about $1,900/mo (net $13,909/yr, payback ~25.3 yrs). Furnished mid-term could gross about $2,755/mo (net $15,303/yr, payback ~23.8 yrs). Financing: cash.",
+   "summary": "Long-term rent is likely about $1,900/mo (net $15,686/yr, payback ~16.8 yrs). Furnished mid-term could gross about $2,755/mo (net $17,080/yr, payback ~16.1 yrs). Financing: cash.",
    "scenarios": [
     {
      "id": "long_term",
      "label": "Long-term rental (12-month lease, unfurnished)",
      "monthly_income": 1900,
-     "annual_net_cash_flow": 13909,
-     "payback_years": 25.3,
+     "annual_net_cash_flow": 15686,
+     "payback_years": 16.8,
      "rules_notes": [
       "Rent control: ADUs and units in owner-occupied 2-4 unit buildings are exempt from rent-increase limits but must still register (Portland City Code Ch. 6, Art. XII, Sec. 6-231; from an official excerpt or guidance)",
       "Rental units must be registered within 14 days of being rented; late fee $50/unit after 14 days, $200/unit after 45 days; licenses expire Dec 31, renewals open Nov 1 (Ch. 6, Sec. 6-152; from an official excerpt or guidance)",
@@ -1588,74 +1920,74 @@
      ],
      "notes": [],
      "annual_net_cash_flow_range": {
-      "low": 1950,
-      "likely": 13909,
-      "high": 20116
+      "low": 5272,
+      "likely": 15686,
+      "high": 20792
      },
      "monthly_income_range": {
       "low": 1853,
       "likely": 1900,
       "high": 2013
      },
-     "annual_noi": 13909,
+     "annual_noi": 15686,
      "annual_debt_service": 0,
-     "project_cost": 351561,
+     "project_cost": 262947,
      "financing": "cash",
      "ten_year": [
       {
        "year": 0,
-       "net_cash_flow": -351561,
-       "cumulative": -351561
+       "net_cash_flow": -262947,
+       "cumulative": -262947
       },
       {
        "year": 1,
-       "net_cash_flow": 13909,
-       "cumulative": -337652
+       "net_cash_flow": 15686,
+       "cumulative": -247261
       },
       {
        "year": 2,
-       "net_cash_flow": 14326,
-       "cumulative": -323326
+       "net_cash_flow": 16157,
+       "cumulative": -231104
       },
       {
        "year": 3,
-       "net_cash_flow": 14756,
-       "cumulative": -308570
+       "net_cash_flow": 16642,
+       "cumulative": -214462
       },
       {
        "year": 4,
-       "net_cash_flow": 15199,
-       "cumulative": -293371
+       "net_cash_flow": 17141,
+       "cumulative": -197321
       },
       {
        "year": 5,
-       "net_cash_flow": 15655,
-       "cumulative": -277716
+       "net_cash_flow": 17655,
+       "cumulative": -179666
       },
       {
        "year": 6,
-       "net_cash_flow": 16124,
-       "cumulative": -261592
+       "net_cash_flow": 18185,
+       "cumulative": -161481
       },
       {
        "year": 7,
-       "net_cash_flow": 16608,
-       "cumulative": -244984
+       "net_cash_flow": 18730,
+       "cumulative": -142751
       },
       {
        "year": 8,
-       "net_cash_flow": 17106,
-       "cumulative": -227878
+       "net_cash_flow": 19292,
+       "cumulative": -123459
       },
       {
        "year": 9,
-       "net_cash_flow": 17620,
-       "cumulative": -210258
+       "net_cash_flow": 19871,
+       "cumulative": -103588
       },
       {
        "year": 10,
-       "net_cash_flow": 18148,
-       "cumulative": -192110
+       "net_cash_flow": 20467,
+       "cumulative": -83121
       }
      ]
     },
@@ -1663,8 +1995,8 @@
      "id": "mid_term",
      "label": "Mid-term furnished rental (30+ day stays)",
      "monthly_income": 2755,
-     "annual_net_cash_flow": 15303,
-     "payback_years": 23.8,
+     "annual_net_cash_flow": 17080,
+     "payback_years": 16.1,
      "rules_notes": [
       "Furnished stays of 30+ days are long-term rentals, outside the STR ordinance (Portland City Code Ch. 6, Art. VI, Sec. 6-150.1; read in the code text)",
       "Whether rent control covers furnished 30+ day stays is not verified.",
@@ -1757,74 +2089,74 @@
       "Assumes furnished stays of 30 days or more. Shorter stays are short-term rentals, which Portland regulates separately; the rules engine supplies the applicable notes."
      ],
      "annual_net_cash_flow_range": {
-      "low": -2642,
-      "likely": 15303,
-      "high": 31844
+      "low": 680,
+      "likely": 17080,
+      "high": 32519
      },
      "monthly_income_range": {
       "low": 2316,
       "likely": 2755,
       "high": 3422
      },
-     "annual_noi": 15303,
+     "annual_noi": 17080,
      "annual_debt_service": 0,
-     "project_cost": 363561,
+     "project_cost": 274947,
      "financing": "cash",
      "ten_year": [
       {
        "year": 0,
-       "net_cash_flow": -363561,
-       "cumulative": -363561
+       "net_cash_flow": -274947,
+       "cumulative": -274947
       },
       {
        "year": 1,
-       "net_cash_flow": 15303,
-       "cumulative": -348258
+       "net_cash_flow": 17080,
+       "cumulative": -257867
       },
       {
        "year": 2,
-       "net_cash_flow": 15762,
-       "cumulative": -332496
+       "net_cash_flow": 17592,
+       "cumulative": -240275
       },
       {
        "year": 3,
-       "net_cash_flow": 16235,
-       "cumulative": -316261
+       "net_cash_flow": 18120,
+       "cumulative": -222155
       },
       {
        "year": 4,
-       "net_cash_flow": 16722,
-       "cumulative": -299539
+       "net_cash_flow": 18664,
+       "cumulative": -203491
       },
       {
        "year": 5,
-       "net_cash_flow": 17223,
-       "cumulative": -282316
+       "net_cash_flow": 19224,
+       "cumulative": -184267
       },
       {
        "year": 6,
-       "net_cash_flow": 17740,
-       "cumulative": -264576
+       "net_cash_flow": 19800,
+       "cumulative": -164467
       },
       {
        "year": 7,
-       "net_cash_flow": 18272,
-       "cumulative": -246304
+       "net_cash_flow": 20395,
+       "cumulative": -144072
       },
       {
        "year": 8,
-       "net_cash_flow": 18821,
-       "cumulative": -227483
+       "net_cash_flow": 21006,
+       "cumulative": -123066
       },
       {
        "year": 9,
-       "net_cash_flow": 19385,
-       "cumulative": -208098
+       "net_cash_flow": 21637,
+       "cumulative": -101429
       },
       {
        "year": 10,
-       "net_cash_flow": 19967,
-       "cumulative": -188131
+       "net_cash_flow": 22286,
+       "cumulative": -79143
       }
      ]
     },
@@ -1832,8 +2164,8 @@
      "id": "voucher",
      "label": "Housing Choice Voucher tenant (Section 8)",
      "monthly_income": 1714,
-     "annual_net_cash_flow": 11789,
-     "payback_years": 29.8,
+     "annual_net_cash_flow": 13566,
+     "payback_years": 19.4,
      "rules_notes": [
       "Publicly subsidized rents are exempt from rent-increase limits; whether a tenant-based voucher counts is an open question (rules oq_17) (Portland City Code Ch. 6, Art. XII, Sec. 6-231; from an official excerpt or guidance)",
       "Apply citywide: no application fees; security deposit max 1 month; 90-day termination notice (7 days for cause; 60-89 days with 1 month's rent; 30-59 days with 2 months' rent); Rental Housing Rights document; no source-of-income discrimination (Ch. 6, Secs. 6-222, 6-223.1, 6-223.2, 6-236, 6-238, 6-239; from an official excerpt or guidance)",
@@ -1925,74 +2257,74 @@
       "Rent uses HUD FY2027 FMR x 90-110% as a proxy for the Portland Housing Authority payment standard, which could not be retrieved (NEEDS VERIFICATION). Unit must pass inspection."
      ],
      "annual_net_cash_flow_range": {
-      "low": -1780,
-      "likely": 11789,
-      "high": 19388
+      "low": 1542,
+      "likely": 13566,
+      "high": 20063
      },
      "monthly_income_range": {
       "low": 1478,
       "likely": 1714,
       "high": 1950
      },
-     "annual_noi": 11789,
+     "annual_noi": 13566,
      "annual_debt_service": 0,
-     "project_cost": 351561,
+     "project_cost": 262947,
      "financing": "cash",
      "ten_year": [
       {
        "year": 0,
-       "net_cash_flow": -351561,
-       "cumulative": -351561
+       "net_cash_flow": -262947,
+       "cumulative": -262947
       },
       {
        "year": 1,
-       "net_cash_flow": 11789,
-       "cumulative": -339772
+       "net_cash_flow": 13566,
+       "cumulative": -249381
       },
       {
        "year": 2,
-       "net_cash_flow": 12142,
-       "cumulative": -327630
+       "net_cash_flow": 13973,
+       "cumulative": -235408
       },
       {
        "year": 3,
-       "net_cash_flow": 12507,
-       "cumulative": -315123
+       "net_cash_flow": 14392,
+       "cumulative": -221016
       },
       {
        "year": 4,
-       "net_cash_flow": 12882,
-       "cumulative": -302241
+       "net_cash_flow": 14824,
+       "cumulative": -206192
       },
       {
        "year": 5,
-       "net_cash_flow": 13268,
-       "cumulative": -288973
+       "net_cash_flow": 15269,
+       "cumulative": -190923
       },
       {
        "year": 6,
-       "net_cash_flow": 13666,
-       "cumulative": -275307
+       "net_cash_flow": 15727,
+       "cumulative": -175196
       },
       {
        "year": 7,
-       "net_cash_flow": 14076,
-       "cumulative": -261231
+       "net_cash_flow": 16198,
+       "cumulative": -158998
       },
       {
        "year": 8,
-       "net_cash_flow": 14499,
-       "cumulative": -246732
+       "net_cash_flow": 16684,
+       "cumulative": -142314
       },
       {
        "year": 9,
-       "net_cash_flow": 14934,
-       "cumulative": -231798
+       "net_cash_flow": 17185,
+       "cumulative": -125129
       },
       {
        "year": 10,
-       "net_cash_flow": 15382,
-       "cumulative": -216416
+       "net_cash_flow": 17700,
+       "cumulative": -107429
       }
      ]
     },
@@ -2000,8 +2332,8 @@
      "id": "owner_swap",
      "label": "Owner moves into the ADU and rents the main house",
      "monthly_income": 2900,
-     "annual_net_cash_flow": 25309,
-     "payback_years": 13.9,
+     "annual_net_cash_flow": 27086,
+     "payback_years": 9.7,
      "rules_notes": [
       "Municipality must allow construction/occupancy of an ADU even if the lot owner does not live on the lot (30-A M.R.S. sec. 4364-B(4)(E); read in the code text)",
       "ADUs are not owner-occupied units for STR purposes; an ADU STR counts as non-owner-occupied (Ch. 6, Sec. 6-150.1 ('Owner-Occupied'); Sec. 6-153(b); read in the code text)",
@@ -2070,74 +2402,74 @@
       "Income is rent on the main house; the owner's own housing cost is treated as unchanged. Check tax (homestead exemption) and insurance effects of the move."
      ],
      "annual_net_cash_flow_range": {
-      "low": 6412,
-      "likely": 25309,
-      "high": 32280
+      "low": 9733,
+      "likely": 27086,
+      "high": 32956
      },
      "monthly_income_range": {
       "low": 2302,
       "likely": 2900,
       "high": 3058
      },
-     "annual_noi": 25309,
+     "annual_noi": 27086,
      "annual_debt_service": 0,
-     "project_cost": 351561,
+     "project_cost": 262947,
      "financing": "cash",
      "ten_year": [
       {
        "year": 0,
-       "net_cash_flow": -351561,
-       "cumulative": -351561
+       "net_cash_flow": -262947,
+       "cumulative": -262947
       },
       {
        "year": 1,
-       "net_cash_flow": 25309,
-       "cumulative": -326252
+       "net_cash_flow": 27086,
+       "cumulative": -235861
       },
       {
        "year": 2,
-       "net_cash_flow": 26068,
-       "cumulative": -300184
+       "net_cash_flow": 27899,
+       "cumulative": -207962
       },
       {
        "year": 3,
-       "net_cash_flow": 26850,
-       "cumulative": -273334
+       "net_cash_flow": 28736,
+       "cumulative": -179226
       },
       {
        "year": 4,
-       "net_cash_flow": 27656,
-       "cumulative": -245678
+       "net_cash_flow": 29598,
+       "cumulative": -149628
       },
       {
        "year": 5,
-       "net_cash_flow": 28486,
-       "cumulative": -217192
+       "net_cash_flow": 30486,
+       "cumulative": -119142
       },
       {
        "year": 6,
-       "net_cash_flow": 29340,
-       "cumulative": -187852
+       "net_cash_flow": 31400,
+       "cumulative": -87742
       },
       {
        "year": 7,
-       "net_cash_flow": 30220,
-       "cumulative": -157632
+       "net_cash_flow": 32343,
+       "cumulative": -55399
       },
       {
        "year": 8,
-       "net_cash_flow": 31127,
-       "cumulative": -126505
+       "net_cash_flow": 33313,
+       "cumulative": -22086
       },
       {
        "year": 9,
-       "net_cash_flow": 32061,
-       "cumulative": -94444
+       "net_cash_flow": 34312,
+       "cumulative": 12226
       },
       {
        "year": 10,
-       "net_cash_flow": 33023,
-       "cumulative": -61421
+       "net_cash_flow": 35342,
+       "cumulative": 47568
       }
      ]
     }
@@ -2152,12 +2484,580 @@
     "Income taxes, depreciation and appreciation are not modelled."
    ]
   },
-  "best_use": null,
-  "permit_readiness": null
+  "best_use": {
+   "summary": "Needs info: no option is both clearly allowed and confident enough to recommend (open questions: detached ADU (backyard cottage), attached or internal ADU (addition, basement, attic or garage conversion), two ADUs (one detached + one attached/internal)).",
+   "recommended_option_id": null,
+   "options": [
+    {
+     "id": "adu_detached",
+     "label": "Detached ADU (backyard cottage)",
+     "allowed": null,
+     "units_added": 1,
+     "buildable_footprint_sqft": 946,
+     "est_cost": {
+      "low": 178562,
+      "likely": 262947,
+      "high": 433060
+     },
+     "est_monthly_income": 1900,
+     "annual_net_cash_flow": 15686,
+     "payback_years": 16.8,
+     "value_added_estimate": {
+      "low": -357746,
+      "likely": -1514,
+      "high": 237278
+     },
+     "blockers": [
+      "We can't tell yet whether ADUs are allowed here (see 'Can I build?')."
+     ],
+     "reviews_triggered": [
+      "shoreland"
+     ],
+     "confidence": 0.0,
+     "confidence_label": "low",
+     "citations": [
+      {
+       "rule_id": "city_adu_allowed_lots",
+       "code_section": "Portland City Code Ch. 14, Sec. 6.6.2(A)(1)",
+       "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+       "verification": "primary_text"
+      },
+      {
+       "rule_id": "city_adu_detached_setbacks",
+       "code_section": "Ch. 14, Sec. 6.6.2(A)(8)",
+       "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+       "verification": "primary_text"
+      },
+      {
+       "rule_id": "city_adu_no_front_placement",
+       "code_section": "Ch. 14, Sec. 6.6.2(A)(9)",
+       "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+       "verification": "primary_text"
+      },
+      {
+       "rule_id": "city_adu_max_size",
+       "code_section": "Ch. 14, Sec. 6.6.2(A)(5)",
+       "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+       "verification": "primary_text"
+      }
+     ],
+     "notes": [
+      "Uses the drawn buildable area and the cost estimate above (600 sq ft)."
+     ],
+     "fees_estimate": {
+      "low": 1835,
+      "likely": 6974,
+      "high": 15000,
+      "assumption_ids": [
+       "impact_and_connection_fees",
+       "permit_fee_per_1000",
+       "permit_fixed_fees"
+      ]
+     }
+    },
+    {
+     "id": "adu_attached_or_internal",
+     "label": "Attached or internal ADU (addition, basement, attic or garage conversion)",
+     "allowed": null,
+     "units_added": 1,
+     "buildable_footprint_sqft": null,
+     "est_cost": {
+      "low": 112012,
+      "likely": 221229,
+      "high": 426853
+     },
+     "est_monthly_income": 1900,
+     "annual_net_cash_flow": 15608,
+     "payback_years": 17.1,
+     "value_added_estimate": {
+      "low": -349096,
+      "likely": 38904,
+      "high": 302328
+     },
+     "blockers": [
+      "We can't tell yet whether ADUs are allowed here (see 'Can I build?')."
+     ],
+     "reviews_triggered": [
+      "shoreland"
+     ],
+     "confidence": 0.0,
+     "confidence_label": "low",
+     "citations": [
+      {
+       "rule_id": "city_adu_forms",
+       "code_section": "Ch. 14, Sec. 6.6.2(A)(2); privacy consideration for converted nonconforming structures Sec. 6.6.2(A)(4)",
+       "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+       "verification": "primary_text"
+      },
+      {
+       "rule_id": "state_adu_attached_setbacks",
+       "code_section": "30-A M.R.S. sec. 4364-B(4)(B)",
+       "source_url": "https://legislature.maine.gov/statutes/30-A/title30-Asec4364-B.html",
+       "verification": "primary_text"
+      },
+      {
+       "rule_id": "city_adu_max_size",
+       "code_section": "Ch. 14, Sec. 6.6.2(A)(5)",
+       "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+       "verification": "primary_text"
+      },
+      {
+       "rule_id": "state_adu_sprinklers",
+       "code_section": "25 M.R.S. sec. 2463-B",
+       "source_url": "https://legislature.maine.gov/legis/bills/getPDF.asp?paper=HP1224&item=3&snum=132",
+       "verification": "primary_text"
+      }
+     ],
+     "notes": [
+      "Priced at 600 sq ft: low = converting existing space ($175,607 likely), high = building an addition ($266,851 likely); likely = the midpoint. Which applies depends on unfinished space in the house, which we cannot see.",
+      "With 2 units in the structure, state law does not require a sprinkler for the ADU."
+     ],
+     "size_sqft": 600,
+     "cost_variants": {
+      "interior_conversion": {
+       "low": 112012,
+       "likely": 175607,
+       "high": 282516
+      },
+      "attached_addition": {
+       "low": 184534,
+       "likely": 266851,
+       "high": 426853
+      }
+     },
+     "fees_estimate": {
+      "low": 1865,
+      "likely": 6960,
+      "high": 14740,
+      "assumption_ids": [
+       "impact_and_connection_fees",
+       "permit_fee_per_1000",
+       "permit_fixed_fees"
+      ]
+     }
+    },
+    {
+     "id": "two_adus",
+     "label": "Two ADUs (one detached + one attached/internal)",
+     "allowed": null,
+     "units_added": 0,
+     "buildable_footprint_sqft": null,
+     "est_cost": null,
+     "est_monthly_income": null,
+     "annual_net_cash_flow": null,
+     "payback_years": null,
+     "value_added_estimate": null,
+     "blockers": [
+      "We can't tell yet whether ADUs are allowed here (see 'Can I build?')."
+     ],
+     "reviews_triggered": [],
+     "confidence": 0.0,
+     "confidence_label": "low",
+     "citations": [
+      {
+       "rule_id": "city_adu_max_count",
+       "code_section": "Ch. 14, Sec. 6.6.2(A)(3)",
+       "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+       "verification": "primary_text"
+      }
+     ],
+     "notes": []
+    },
+    {
+     "id": "convert_to_duplex",
+     "label": "Convert the house to a duplex (2 principal units)",
+     "allowed": null,
+     "units_added": 0,
+     "buildable_footprint_sqft": null,
+     "est_cost": null,
+     "est_monthly_income": null,
+     "annual_net_cash_flow": null,
+     "payback_years": null,
+     "value_added_estimate": null,
+     "blockers": [
+      "We can't tell the principal-unit cap here."
+     ],
+     "reviews_triggered": [],
+     "confidence": 0.0,
+     "confidence_label": "low",
+     "citations": [
+      {
+       "rule_id": "city_zone_permitted_dwelling_types",
+       "code_section": "Ch. 14, Tables 6-A, 6-B, 6-C, 6-D; Sec. 6.4.12",
+       "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+       "verification": "primary_text"
+      },
+      {
+       "rule_id": "city_zone_max_units_per_lot",
+       "code_section": "Ch. 14, Sec. 6.2.3(B)",
+       "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+       "verification": "primary_text"
+      }
+     ],
+     "notes": []
+    },
+    {
+     "id": "second_principal_building",
+     "label": "Second principal house on the lot",
+     "allowed": null,
+     "units_added": 0,
+     "buildable_footprint_sqft": null,
+     "est_cost": null,
+     "est_monthly_income": null,
+     "annual_net_cash_flow": null,
+     "payback_years": null,
+     "value_added_estimate": null,
+     "blockers": [
+      "We can't tell the principal-unit cap for this lot."
+     ],
+     "reviews_triggered": [],
+     "confidence": 0.0,
+     "confidence_label": "low",
+     "citations": [
+      {
+       "rule_id": "city_zone_max_units_per_lot",
+       "code_section": "Ch. 14, Sec. 6.2.3(B)",
+       "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+       "verification": "primary_text"
+      }
+     ],
+     "notes": []
+    },
+    {
+     "id": "max_units",
+     "label": "Maximum build-out (new principal units + ADUs)",
+     "allowed": null,
+     "units_added": 0,
+     "buildable_footprint_sqft": null,
+     "est_cost": null,
+     "est_monthly_income": null,
+     "annual_net_cash_flow": null,
+     "payback_years": null,
+     "value_added_estimate": null,
+     "blockers": [
+      "We can't tell the principal-unit cap for this lot."
+     ],
+     "reviews_triggered": [],
+     "confidence": 0.0,
+     "confidence_label": "low",
+     "citations": [
+      {
+       "rule_id": "city_zone_max_units_per_lot",
+       "code_section": "Ch. 14, Sec. 6.2.3(B)",
+       "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+       "verification": "primary_text"
+      }
+     ],
+     "notes": []
+    }
+   ],
+   "confidence": 0.0,
+   "confidence_label": "low",
+   "caveats": [
+    "Value added = long-term rent NOI / cap rate - project cost. The cap rate (5-7%) comes from secondary sources on Portland small multifamily; 1-4 unit homes usually sell on comparable sales, so treat it as a rough guide.",
+    "Costs are mostly analyst estimates (see the cost section). Get builder quotes before deciding.",
+    "Option confidence measures whether the option is allowed and fits, not how precise the dollars are.",
+    "Owner-occupied use (owner moves into the ADU and rents the house) often pays better than long-term rent; see the earnings scenarios."
+   ],
+   "assumption_ids": [
+    "cap_rate_small_residential"
+   ],
+   "recommend_min_confidence": 0.5
+  },
+  "permit_readiness": {
+   "summary": "Needs info before design: whether an ADU is allowed at all; shoreland setback line and per-unit standard; flood-zone limits and base flood elevation; no option is confident enough to recommend.",
+   "status": "needs_info",
+   "permit_path": [
+    {
+     "step": "Pre-application zoning check (confirm ADU rules, setbacks, separation and size cap for this lot)",
+     "who": "Portland Permitting & Inspections (zoning staff)",
+     "typical_duration": "1-2 weeks (estimate)",
+     "citation": {
+      "rule_id": "city_adu_permit",
+      "code_section": "P&I Zoning FAQ (1-10-25); Ch. 14 Art. 15 (impact fees)",
+      "source_url": "https://content.civicplus.com/api/assets/fcb2e759-20c5-4180-8874-466da55bfebf",
+      "verification": "primary_snippet"
+     }
+    },
+    {
+     "step": "Boundary survey and site plan showing setbacks, the ADU and existing buildings",
+     "who": "Licensed surveyor + designer (builder)",
+     "typical_duration": "2-4 weeks (estimate)",
+     "citation": {
+      "rule_id": "city_adu_detached_setbacks",
+      "code_section": "Ch. 14, Sec. 6.6.2(A)(8)",
+      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+      "verification": "primary_text"
+     }
+    },
+    {
+     "step": "Shoreland review (setback from the high-water line, vegetation and per-unit standards)",
+     "who": "Portland Permitting & Inspections (with Maine DEP shoreland standards)",
+     "typical_duration": "adds 1-4 weeks to the building permit (estimate)",
+     "citation": {
+      "rule_id": "shoreland_structure_setback_ft",
+      "code_section": "Ch. 14, Sec. 11.4.1(A)",
+      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+      "verification": "primary_text"
+     }
+    },
+    {
+     "step": "Flood Hazard Development Permit and elevation certificate",
+     "who": "Portland Permitting & Inspections (floodplain administrator)",
+     "typical_duration": "adds 1-4 weeks; elevation certificate before and after construction (estimate)",
+     "citation": {
+      "rule_id": "flood_permit_required",
+      "code_section": "Ch. 14, Sec. 12.4",
+      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+      "verification": "primary_text"
+     }
+    },
+    {
+     "step": "Building permit application and plan review (zoning, building, fire)",
+     "who": "Portland Permitting & Inspections",
+     "typical_duration": "4-8 weeks plan review (estimate)",
+     "citation": {
+      "rule_id": "city_adu_permit",
+      "code_section": "P&I Zoning FAQ (1-10-25); Ch. 14 Art. 15 (impact fees)",
+      "source_url": "https://content.civicplus.com/api/assets/fcb2e759-20c5-4180-8874-466da55bfebf",
+      "verification": "primary_snippet"
+     }
+    },
+    {
+     "step": "Water and sewer connections: Portland Water District (water) and the city sewer connection; impact fees",
+     "who": "Portland Water District / Portland Public Works",
+     "typical_duration": "2-6 weeks to schedule connections (estimate)",
+     "citation": {
+      "rule_id": "state_adu_water_wastewater",
+      "code_section": "30-A M.R.S. sec. 4364-B(7); sec. 4364-A(4)",
+      "source_url": "https://legislature.maine.gov/statutes/30-A/title30-Asec4364-B.html",
+      "verification": "primary_text"
+     }
+    },
+    {
+     "step": "Construction with required inspections",
+     "who": "Builder + Portland Permitting & Inspections inspectors",
+     "typical_duration": "4-9 months (estimate)",
+     "citation": {
+      "rule_id": "city_adu_permit",
+      "code_section": "P&I Zoning FAQ (1-10-25); Ch. 14 Art. 15 (impact fees)",
+      "source_url": "https://content.civicplus.com/api/assets/fcb2e759-20c5-4180-8874-466da55bfebf",
+      "verification": "primary_snippet"
+     }
+    },
+    {
+     "step": "Certificate of occupancy (needs written proof of adequate water and wastewater)",
+     "who": "Portland Permitting & Inspections",
+     "typical_duration": "1-2 weeks after final inspections (estimate)",
+     "citation": {
+      "rule_id": "state_adu_water_wastewater",
+      "code_section": "30-A M.R.S. sec. 4364-B(7); sec. 4364-A(4)",
+      "source_url": "https://legislature.maine.gov/statutes/30-A/title30-Asec4364-B.html",
+      "verification": "primary_text"
+     }
+    }
+   ],
+   "reviews_triggered": [
+    {
+     "type": "shoreland",
+     "why": "Lot is in the Shoreland Overlay: structure setback from the high-water line/wetland edge, 20% non-vegetated cap and possibly per-unit lot area/frontage apply.",
+     "citation": {
+      "rule_id": "shoreland_structure_setback_ft",
+      "code_section": "Ch. 14, Sec. 11.4.1(A)",
+      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+      "verification": "primary_text"
+     }
+    },
+    {
+     "type": "flood",
+     "why": "Part of the lot is a FEMA Special Flood Hazard Area: building there needs a Flood Hazard Development Permit and elevated construction; the drawn buildable area avoids it, but the permit file should show that.",
+     "citation": {
+      "rule_id": "flood_permit_required",
+      "code_section": "Ch. 14, Sec. 12.4",
+      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+      "verification": "primary_text"
+     }
+    },
+    {
+     "type": "sewer_connection",
+     "why": "Before a certificate of occupancy the owner must show adequate wastewater disposal: sewer capacity and a connection (the city says an ADU may need its own sewer line).",
+     "citation": {
+      "rule_id": "state_adu_water_wastewater",
+      "code_section": "30-A M.R.S. sec. 4364-B(7); sec. 4364-A(4)",
+      "source_url": "https://legislature.maine.gov/statutes/30-A/title30-Asec4364-B.html",
+      "verification": "primary_text"
+     }
+    }
+   ],
+   "checklist": [
+    {
+     "id": "zoning_allows_adu",
+     "item": "Zoning allows an ADU on this lot",
+     "status": "unknown",
+     "source": "rule",
+     "note": "We can't tell yet whether an ADU is allowed here.",
+     "citation": {
+      "rule_id": "shoreland_per_unit_lot_area_frontage",
+      "code_section": "06-096 C.M.R. ch. 1000 sec. 15 (not retrieved); no equivalent found in Portland Ch. 14 Art. 11",
+      "source_url": "https://www.maine.gov/dep/land/slz/",
+      "verification": "conflicting"
+     }
+    },
+    {
+     "id": "lot_survey",
+     "item": "Boundary survey (lot lines, existing buildings, setbacks)",
+     "status": "needed",
+     "source": "builder",
+     "note": "Our lot lines come from the city parcel map, which is not a survey.",
+     "citation": {
+      "rule_id": "city_adu_detached_setbacks",
+      "code_section": "Ch. 14, Sec. 6.6.2(A)(8)",
+      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+      "verification": "primary_text"
+     }
+    },
+    {
+     "id": "existing_floor_area",
+     "item": "Existing building gross floor area (sets the 2/3 ADU size cap)",
+     "status": "unknown",
+     "source": "owner",
+     "note": "We estimated it from footprint x stories; the assessor's floor area was not in our data.",
+     "citation": {
+      "rule_id": "city_adu_max_size",
+      "code_section": "Ch. 14, Sec. 6.6.2(A)(5)",
+      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+      "verification": "primary_text"
+     }
+    },
+    {
+     "id": "owner_occupancy",
+     "item": "Owner occupancy",
+     "status": "have",
+     "source": "rule",
+     "note": "Not required: state law bars an owner-occupancy requirement for ADUs, and Portland has none.",
+     "citation": {
+      "rule_id": "state_adu_no_owner_occupancy",
+      "code_section": "30-A M.R.S. sec. 4364-B(4)(E)",
+      "source_url": "https://legislature.maine.gov/statutes/30-A/title30-Asec4364-B.html",
+      "verification": "primary_text"
+     }
+    },
+    {
+     "id": "building_separation",
+     "item": "Required separation between the ADU and the house",
+     "status": "unknown",
+     "source": "rule",
+     "note": "No zoning separation found; we used a 10 ft planning assumption. Ask at the pre-application meeting.",
+     "citation": {
+      "rule_id": "city_adu_separation_from_principal",
+      "code_section": "",
+      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+      "verification": "unverified"
+     }
+    },
+    {
+     "id": "street_access",
+     "item": "Frontage on an accepted street of adequate width",
+     "status": "unknown",
+     "source": "data",
+     "note": "Accepted-street status is not in our data.",
+     "citation": {
+      "rule_id": "city_adu_street_access",
+      "code_section": "Ch. 14, Sec. 6.4.1(A), (C)(2)",
+      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+      "verification": "primary_text"
+     }
+    },
+    {
+     "id": "ledge_test_pit",
+     "item": "Test pit for ledge (bedrock) at the ADU spot",
+     "status": "needed",
+     "source": "builder",
+     "note": "Soil-map ledge risk: unknown.",
+     "citation": {
+      "rule_id": "data_ssurgo_depth_to_bedrock",
+      "code_section": "USDA NRCS SSURGO depth to bedrock (1:24,000)",
+      "source_url": "https://sdmdataaccess.nrcs.usda.gov/",
+      "verification": "data"
+     }
+    },
+    {
+     "id": "crane_access",
+     "item": "Crane/truck access to the ADU spot (modular)",
+     "status": "have",
+     "source": "data",
+     "note": "From our clear-path and crane-reach check; overhead wires and trees not checked.",
+     "citation": {
+      "rule_id": "planning_access_max_crane_reach_ft",
+      "code_section": "Planning assumption (not a code rule)",
+      "source_url": "",
+      "verification": "unverified"
+     }
+    },
+    {
+     "id": "utility_capacity",
+     "item": "Written verification of sewer capacity/connection and water supply",
+     "status": "needed",
+     "source": "owner",
+     "note": "Required before the certificate of occupancy.",
+     "citation": {
+      "rule_id": "state_adu_water_wastewater",
+      "code_section": "30-A M.R.S. sec. 4364-B(7); sec. 4364-A(4)",
+      "source_url": "https://legislature.maine.gov/statutes/30-A/title30-Asec4364-B.html",
+      "verification": "primary_text"
+     }
+    },
+    {
+     "id": "shoreland_line",
+     "item": "Surveyed high-water line / wetland edge and shoreland per-unit standard",
+     "status": "unknown",
+     "source": "rule",
+     "note": "Portland's per-unit lot area/shore frontage rule in the shoreland zone is unresolved.",
+     "citation": {
+      "rule_id": "shoreland_per_unit_lot_area_frontage",
+      "code_section": "06-096 C.M.R. ch. 1000 sec. 15 (not retrieved); no equivalent found in Portland Ch. 14 Art. 11",
+      "source_url": "https://www.maine.gov/dep/land/slz/",
+      "verification": "conflicting"
+     }
+    },
+    {
+     "id": "base_flood_elevation",
+     "item": "Base flood elevation and elevation certificate",
+     "status": "needed",
+     "source": "builder",
+     "note": "Needed for any structure in the flood zone; also confirms the ADU spot is outside it.",
+     "citation": {
+      "rule_id": "flood_residential_elevation",
+      "code_section": "Ch. 14, Sec. 12.4.5(H)",
+      "source_url": "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b",
+      "verification": "primary_text"
+     }
+    }
+   ],
+   "fees_estimate": {
+    "low": 1835,
+    "likely": 6974,
+    "high": 15000,
+    "assumption_ids": [
+     "impact_and_connection_fees",
+     "permit_fee_per_1000",
+     "permit_fixed_fees"
+    ]
+   },
+   "fees_for_option": "adu_detached",
+   "site_plan_pdf": "/data/plans/263-D001001.pdf",
+   "confidence": 0.0,
+   "confidence_label": "low",
+   "caveats": [
+    "No Planning Board review: state law (in effect since 2026-07-01) bars it for ADUs and 4-or-fewer-unit projects; Portland permits ADUs with a building permit.",
+    "Fees: building permit (2014 Portland fee formula, inflated) plus impact/connection fees (2018 base amounts; whether an ADU pays them is an open question). Estimates.",
+    "Typical durations are planning estimates, not published city review times."
+   ]
+  }
  },
  "warnings": [],
  "disclaimer": "Estimate only. Verify with the City of Portland Permitting & Inspections office before building.",
- "generated_at": "2026-12-14T19:38:54+00:00",
+ "generated_at": "2026-12-15T04:16:55+00:00",
  "data_versions": {
   "portland_address_points": "2026-12-14",
   "portland_assessor_2023": "2026-12-14",

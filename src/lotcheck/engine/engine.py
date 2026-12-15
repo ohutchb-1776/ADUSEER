@@ -1016,13 +1016,18 @@ def evaluate(lot: LotFacts, ctx: EngineContext, generated_at: str | None = None)
         "overlays": build_overlays(lc, ctx),
         "existing_buildings": [{"geometry": to_geojson(b.geom), "footprint_sqft": _r(b.footprint_sqft),
                                 "is_principal": i == 0} for i, b in enumerate(lot.buildings)],
-        # v1.1 answers (CONTRACT.md scope change) are separate modules still to be written; emitted as null.
         "answers": {"can_i": can_i, "where": where, "cost": cost, "earnings": earnings,
-                    "best_use": None, "permit_readiness": None},
+                    "best_use": None, "permit_readiness": None},  # v1.1, filled in below
         "warnings": lc.warnings,
         "disclaimer": DISCLAIMER,
         "generated_at": generated_at or datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "data_versions": ctx.data_versions,
     }
+    # v1.1 answers (CONTRACT.md scope change): separate modules over the finished report
+    from .best_use import answer_best_use
+    from .permit_readiness import answer_permit_readiness
+
+    report["answers"]["best_use"] = answer_best_use(report, lc, ctx, res, access, principal)
+    report["answers"]["permit_readiness"] = answer_permit_readiness(report, lc, ctx)
     return EngineResult(report=report, buildable=res, principal=principal, lot_geom=lot.geom, limiting_steps=lim,
-                        debug={"access": access})
+                        debug={"access": {k: v for k, v in access.items() if k != "constraints"}})

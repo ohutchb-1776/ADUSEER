@@ -3,7 +3,9 @@
   uv run python -m lotcheck.export --addresses data/test_addresses.csv
   uv run python -m lotcheck.export --all [--limit N] [--workers N]
 
-Writes web/public/data/lots/<lot_id>.json (EPSG:4326) and updates web/public/data/address-index.json:
+Writes web/public/data/lots/<lot_id>.json (EPSG:4326) and updates web/public/data/address-index.json, plus (v1.1)
+a preliminary site plan PDF per lot at web/public/data/plans/<lot_id>.pdf via lotcheck.siteplan (default on for
+--addresses, off for --all; see --plans), recorded in answers.permit_readiness.site_plan_pdf. Index notes:
 fixture entries (lot_id 'fixture-*') are removed from the index (their files are left in place); entries
 for exported lots are replaced. Every report is validated against lot_report.schema.json; the command
 exits 1 if any report is invalid or any address could not be matched.
@@ -42,8 +44,30 @@ def display_address(a: str | None) -> str | None:
     return " ".join(words)
 
 
-def export_lots(lot_ids: list[str], out_dir: Path, generated_at: str) -> tuple[list[dict], list[str]]:
+def _site_plan_fn():
+    try:
+        from lotcheck.siteplan import generate_site_plan
+    except ImportError as exc:  # siteplan workstream not installed: leave site_plan_pdf null
+        log.warning("lotcheck.siteplan not available (%s); site_plan_pdf stays null", exc)
+        return None
+    return generate_site_plan
+
+
+def attach_site_plan(report: dict, out_dir: Path, gen) -> str | None:
+    """Render the site plan PDF for `report` into out_dir/plans/<lot_id>.pdf and record its web path."""
+    pr = (report.get("answers") or {}).get("permit_readiness")
+    if gen is None or not isinstance(pr, dict):
+        return None
+    path = out_dir / "plans" / f"{report['lot_id']}.pdf"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    gen(report, path)
+    pr["site_plan_pdf"] = f"/data/plans/{report['lot_id']}.pdf"
+    return pr["site_plan_pdf"]
+
+
+def export_lots(lot_ids: list[str], out_dir: Path, generated_at: str, plans: bool = False) -> tuple[list[dict], list[str]]:
     ctx = load_context()
+    gen = _site_plan_fn() if plans else None
     index, problems = [], []
     lots_dir = out_dir / "lots"
     lots_dir.mkdir(parents=True, exist_ok=True)
@@ -59,6 +83,11 @@ def export_lots(lot_ids: list[str], out_dir: Path, generated_at: str) -> tuple[l
                 problems.append(f"{lid}: engine error {type(exc).__name__}: {exc}")
                 continue
             report["address"] = display_address(report["address"])
+            if gen is not None:
+                try:
+                    attach_site_plan(report, out_dir, gen)
+                except Exception as exc:
+                    problems.append(f"{lid}: site plan error {type(exc).__name__}: {exc}")
             errs = validate_report(report)
             if errs:
                 problems += [f"{lid}: {e}" for e in errs]
@@ -69,8 +98,8 @@ def export_lots(lot_ids: list[str], out_dir: Path, generated_at: str) -> tuple[l
 
 
 def _chunk_worker(args):
-    ids, out_dir, gen = args
-    return export_lots(ids, Path(out_dir), gen)
+    ids, out_dir, gen, plans = args
+    return export_lots(ids, Path(out_dir), gen, plans)
 
 
 def update_index(out_dir: Path, new_entries: list[dict]) -> int:
@@ -92,6 +121,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--out", type=Path, default=WEB_DATA)
+    ap.add_argument("--plans", choices=["auto", "yes", "no"], default="auto",
+                    help="write site plan PDFs (auto = yes for --addresses, no for --all)")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     generated_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -111,16 +142,17 @@ def main(argv: list[str] | None = None) -> int:
                 (list(RESIDENTIAL),))]
     if args.limit:
         lot_ids = lot_ids[: args.limit]
+    plans = args.plans == "yes" or (args.plans == "auto" and bool(args.addresses))
     t = time.time()
     if args.workers > 1 and len(lot_ids) > 50:
         chunks = [lot_ids[i::args.workers] for i in range(args.workers)]
         index = []
         with ProcessPoolExecutor(args.workers) as ex:
-            for idx, probs in ex.map(_chunk_worker, [(c, str(args.out), generated_at) for c in chunks]):
+            for idx, probs in ex.map(_chunk_worker, [(c, str(args.out), generated_at, plans) for c in chunks]):
                 index += idx
                 problems += probs
     else:
-        index, probs = export_lots(lot_ids, args.out, generated_at)
+        index, probs = export_lots(lot_ids, args.out, generated_at, plans)
         problems += probs
     n = update_index(args.out, index)
     log.info("exported %d lots in %.1fs; address index now has %d entries", len(index), time.time() - t, n)

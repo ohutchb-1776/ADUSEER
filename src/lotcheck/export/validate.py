@@ -34,6 +34,25 @@ def validate_report(report: dict) -> list[str]:
             errors.append(f"answers/{name}: confidence_label {a.get('confidence_label')!r} does not match {c}")
         if name != "earnings" and not a.get("citations") and not (c <= 0.25 and a.get("caveats")):
             errors.append(f"answers/{name}: no citations and not flagged as unknown (AC-01)")
+    for name in ("best_use", "permit_readiness"):
+        a = answers.get(name)
+        if isinstance(a, dict) and "confidence" in a and a.get("confidence_label") != _label(a["confidence"]):
+            errors.append(f"answers/{name}: confidence_label {a.get('confidence_label')!r} does not match {a['confidence']}")
+    bu = answers.get("best_use")
+    if isinstance(bu, dict):
+        ids = [o.get("id") for o in bu.get("options") or []]
+        if len(set(ids)) != len(ids):
+            errors.append("answers/best_use: duplicate option ids")
+        rid = bu.get("recommended_option_id")
+        rec = next((o for o in bu.get("options") or [] if o.get("id") == rid), None) if rid else None
+        if rid and (rec is None or rec.get("allowed") is not True or rec.get("confidence", 0) < 0.5):
+            errors.append("answers/best_use: recommended option must exist, be allowed and have confidence >= 0.5")
+        for o in bu.get("options") or []:
+            if o.get("confidence_label") != _label(o.get("confidence", 0)):
+                errors.append(f"answers/best_use/{o.get('id')}: confidence_label does not match confidence")
+            c = o.get("est_cost")
+            if c and not (c["low"] <= c["likely"] <= c["high"]):
+                errors.append(f"answers/best_use/{o.get('id')}: est_cost low <= likely <= high violated")
     cost = answers.get("cost") or {}
     if cost and not (cost.get("low", 0) <= cost.get("likely", 0) <= cost.get("high", 0)):
         errors.append("answers/cost: low <= likely <= high violated")

@@ -74,6 +74,34 @@ def _value_added(cost: dict, earn: dict, A) -> dict:
             "high": int(round(noi.get("high", 0) / lo_cap - cost["low"]))}
 
 
+FEE_ITEMS = ("Building permit fees", "Impact and connection fees")
+
+
+def fees_from_cost(cost: dict | None) -> dict | None:
+    """Permit + impact/connection fee lines of a cost-model result (None if not itemised)."""
+    if not cost or not cost.get("line_items"):
+        return None
+    items = [i for i in cost["line_items"] if i["name"] in FEE_ITEMS]
+    if not items:
+        return None
+    out = {k: int(sum(i[k] for i in items)) for k in ("low", "likely", "high")}
+    out["assumption_ids"] = sorted({a for i in items for a in i["assumption_ids"]})
+    return out
+
+
+def _money(v: float) -> str:
+    return f"-${-v:,.0f}" if v < 0 else f"${v:,.0f}"
+
+
+def _sum_fees(*fs: dict | None) -> dict | None:
+    fs = [f for f in fs if f]
+    if not fs:
+        return None
+    out = _sum_rng(*fs)
+    out["assumption_ids"] = sorted({a for f in fs for a in f["assumption_ids"]})
+    return out
+
+
 def _sum_rng(*rs: dict) -> dict:
     return {k: int(sum(r[k] for r in rs)) for k in ("low", "likely", "high")}
 
@@ -143,7 +171,7 @@ def _overlay_reviews(lc) -> list[str]:
 
 def principal_buildable(lc, ctx, edges: list[Edge], constraints: list, min_w, min_sqft):
     """Buildable area for a new PRINCIPAL building: principal side/rear setbacks instead of the small-accessory
-    ones detached ADUs get, and no 'not in front of the house' exclusion (that rule is for ADUs)."""
+    ones detached ADUs get. Same overlay, separation and front-yard exclusions as the ADU analysis."""
     book, zone, v = ctx.book, lc.zone, lc.variant
     side = book.zone_number("city_zone_side_setback_principal_ft", zone, (v + "_each") if v else None)
     rear = book.zone_number("city_zone_rear_setback_principal_ft", zone, v)
@@ -157,8 +185,8 @@ def principal_buildable(lc, ctx, edges: list[Edge], constraints: list, min_w, mi
         elif e.kind in ("rear", "through_rear"):
             sb = max(rear, e.setback_ft or 0.0) if e.kind == "through_rear" else rear
         pe.append(Edge(geom=e.geom, is_front=e.is_front, street=e.street, kind=e.kind, setback_ft=sb))
-    cons = [c for c in constraints if c.key != "front_exclusion"]
-    return compute_buildable(lc.lot.geom, pe, cons, min_w, min_sqft)
+    # The front-yard exclusion is kept (conservative): we do not site a new house between the existing one and the street.
+    return compute_buildable(lc.lot.geom, pe, list(constraints), min_w, min_sqft)
 
 
 def answer_best_use(report: dict, lc, ctx, res, access: dict, principal) -> dict:
@@ -211,7 +239,8 @@ def answer_best_use(report: dict, lc, ctx, res, access: dict, principal) -> dict
         reviews=ov_reviews + (["flood"] if X.common.get("flood_zone_build") else []), conf=conf,
         citations=[cit("city_adu_allowed_lots"), cit("city_adu_detached_setbacks"), cit("city_adu_no_front_placement"),
                    cit("city_adu_max_size")],
-        notes=[f"Uses the drawn buildable area and the cost estimate above ({cost.get('reference_adu_sqft', ref):g} sq ft)."]))
+        notes=[f"Uses the drawn buildable area and the cost estimate above ({cost.get('reference_adu_sqft', ref):g} sq ft)."],
+        extra={"fees_estimate": fees_from_cost(cost) if allowed is not False else None}))
     if allowed is not False:
         priced["adu_detached"] = (cost, earn)
 
@@ -228,7 +257,8 @@ def answer_best_use(report: dict, lc, ctx, res, access: dict, principal) -> dict
         allowed = True if adu_ok else None
         if adu_ok is None:
             blockers.append(unknown_blk)
-        conf = min(base_conf, FEASIBILITY["attached_known_size" if size_cap else "attached_unknown_size"])
+        room_outside = (where.get("buildable_area_sqft") or 0) > 0
+        conf = min(base_conf, FEASIBILITY["attached_known_size" if (size_cap and room_outside) else "attached_unknown_size"])
     if allowed is not False:
         sz = float(min(size_cap, ref)) if size_cap else float(ref)
         sz = max(sz, float(min_size))
@@ -238,9 +268,17 @@ def answer_best_use(report: dict, lc, ctx, res, access: dict, principal) -> dict
         conv = X.run("interior_conversion", sz, beds, sprinkler_required=spr)
         add = X.run("attached_addition", sz, beds, sprinkler_required=spr)
         c_conv, c_add = conv["cost"], add["cost"]
-        cost = {"low": c_conv["low"], "likely": int(round((c_conv["likely"] + c_add["likely"]) / 2)), "high": c_add["high"],
-                "assumption_ids": sorted({i for li in c_conv["line_items"] + c_add["line_items"] for i in li["assumption_ids"]})}
-        earn = add["earnings"]
+        if room_outside:
+            cost = {"low": c_conv["low"], "likely": int(round((c_conv["likely"] + c_add["likely"]) / 2)), "high": c_add["high"],
+                    "assumption_ids": sorted({i for li in c_conv["line_items"] + c_add["line_items"] for i in li["assumption_ids"]})}
+            earn = add["earnings"]
+            how = (f"Priced at {sz:,.0f} sq ft: low = converting existing space (${c_conv['likely']:,} likely), high = "
+                   f"building an addition (${c_add['likely']:,} likely); likely = the midpoint. Which applies depends on "
+                   "unfinished space in the house, which we cannot see.")
+        else:
+            cost, earn = c_conv, conv["earnings"]
+            how = (f"Priced as an interior conversion of {sz:,.0f} sq ft only: no room outside the house meets the setbacks "
+                   "for an addition. Whether the house has convertible space (basement, attic, garage) needs a site visit.")
         att = (cost, earn)
         priced["adu_attached_or_internal"] = att
         reviews = list(ov_reviews) + (["sprinkler"] if spr else [])
@@ -249,14 +287,13 @@ def answer_best_use(report: dict, lc, ctx, res, access: dict, principal) -> dict
             value=_value_added(cost, earn, A), blockers=blockers, reviews=reviews, conf=conf,
             citations=[cit("city_adu_forms"), cit("state_adu_attached_setbacks"), cit("city_adu_max_size"),
                        cit("state_adu_sprinklers")],
-            notes=[f"Priced at {sz:,.0f} sq ft: low = converting existing space (${c_conv['likely']:,} likely), high = "
-                   f"building an addition (${c_add['likely']:,} likely); likely = the midpoint. Which applies depends on "
-                   "unfinished space in the house, which we cannot see.",
+            notes=[how,
                    ("The house plus this ADU would have " + f"{units_struct} units in one structure, so state law requires a "
                     "fire sprinkler." if spr else
                     f"With {units_struct} units in the structure, state law does not require a sprinkler for the ADU.")
                    if spr is not None else "Sprinkler trigger not in the rules file."],
-            extra={"size_sqft": round(sz), "cost_variants": {"interior_conversion": _rng(c_conv), "attached_addition": _rng(c_add)}}))
+            extra={"size_sqft": round(sz), "cost_variants": {"interior_conversion": _rng(c_conv), "attached_addition": _rng(c_add)},
+                   "fees_estimate": fees_from_cost(c_add if room_outside else c_conv)}))
     else:
         options.append(_option("adu_attached_or_internal", allowed, 0, blockers=blockers,
                                citations=[cit("city_adu_forms")]))
@@ -265,7 +302,9 @@ def answer_best_use(report: dict, lc, ctx, res, access: dict, principal) -> dict
     det, attp = priced.get("adu_detached"), priced.get("adu_attached_or_internal")
     o_det = options[0]
     o_att = options[1]
-    if max_adus < 2:
+    if can.get("max_adus") is None:
+        options.append(_option("two_adus", None, 0, blockers=[unknown_blk], citations=[cit("city_adu_max_count")]))
+    elif max_adus < 2:
         options.append(_option("two_adus", False, 0, blockers=[f"Only {max_adus} ADU(s) allowed on this lot."],
                                citations=[cit("city_adu_max_count")]))
     elif det is None or attp is None:
@@ -284,7 +323,8 @@ def answer_best_use(report: dict, lc, ctx, res, access: dict, principal) -> dict
             conf=min(o_det["confidence"], o_att["confidence"]),
             citations=[cit("city_adu_max_count"), cit("city_adu_detached_aggregate_max")],
             notes=["Sum of the detached and the attached/internal options."],
-            extra={"est_monthly_income": e1["monthly_income"] + e2["monthly_income"],
+            extra={"fees_estimate": _sum_fees(o_det.get("fees_estimate"), o_att.get("fees_estimate")),
+                   "est_monthly_income": e1["monthly_income"] + e2["monthly_income"],
                    "annual_net_cash_flow": e1["annual_net_cash_flow"] + e2["annual_net_cash_flow"],
                    "payback_years": (round(cost["likely"] / (e1["annual_noi"] + e2["annual_noi"]), 1)
                                      if (e1["annual_noi"] + e2["annual_noi"]) > 0 else None)}))
@@ -317,7 +357,7 @@ def answer_best_use(report: dict, lc, ctx, res, access: dict, principal) -> dict
                    " with fire-rated separation between the units. Unlike an ADU there is no 2/3 size cap, but the unit counts "
                    "toward the principal-unit cap.",
                    "Feasibility depends on the existing layout (separate entrances, egress, stairs), which needs a site visit."],
-            extra={"size_sqft": round(sz)}))
+            extra={"size_sqft": round(sz), "fees_estimate": fees_from_cost(r["cost"])}))
 
     # ---------------------------------------------------------------- 5/6. second principal building, max units
     pb = None
@@ -379,7 +419,7 @@ def answer_best_use(report: dict, lc, ctx, res, access: dict, principal) -> dict
         o = _option(oid, True if can.get("adu_allowed") is not None or kind == "vacant" else None, units_added,
                     footprint=_r(pb_largest), cost=cost, earn=earn, value=value, reviews=sorted(set(reviews)),
                     conf=conf, citations=cits, notes=notes,
-                    extra={"proposed_building": ({"geometry": to_geojson(place.geom), "footprint_sqft": _r(place.footprint_sqft),
+                    extra={"fees_estimate": fees_from_cost(r["cost"]), "proposed_building": ({"geometry": to_geojson(place.geom), "footprint_sqft": _r(place.footprint_sqft),
                                                   "distance_to_house_ft": place.distance_to_house_ft} if place else None)})
         if adus and extra_cost:
             parts = [_lt(earn)] + [_lt(e) for _, e in extra_cost]
@@ -390,15 +430,20 @@ def answer_best_use(report: dict, lc, ctx, res, access: dict, principal) -> dict
         return o
 
     single_ok = _p(permitted, "single")
-    options.append(principal_option("second_principal_building", 1, SECOND_PRINCIPAL_SQFT,
-                                    "single" if single_ok else "two", 0)
-                   if (single_ok or add_p is None) else
+    small_types_ok = any(_p(permitted, t) for t in ("single", "two", "three", "four"))
+    options.append(principal_option("second_principal_building", 1, SECOND_PRINCIPAL_SQFT, "single", 0)
+                   if single_ok else
                    _option("second_principal_building", False, 0,
-                           blockers=[f"Zone {zone} does not permit new single-family dwellings (Table 6-A/6-B/6-C)."],
+                           blockers=[f"Zone {zone or 'unknown'} does not permit new single-family dwellings (Table 6-A/6-B/6-C)."],
                            citations=[cit("city_zone_permitted_dwelling_types")]))
     n_max = add_p or 0
     btype = {1: "single", 2: "two", 3: "three", 4: "four"}.get(n_max, "four")
-    if n_max >= 2:
+    if not small_types_ok:
+        options.append(_option("max_units", False, 0,
+                               blockers=[f"Zone {zone or 'unknown'} does not permit new 1-4 family dwellings; larger "
+                                         "multi-family projects are outside this tool."],
+                               citations=[cit("city_zone_permitted_dwelling_types")]))
+    elif n_max >= 2:
         options.append(principal_option("max_units", n_max, MULTI_UNIT_SQFT, btype, min(max_adus, 2)))
     else:
         options.append(_option("max_units", False if add_p is not None else None, 0,
@@ -425,11 +470,17 @@ def answer_best_use(report: dict, lc, ctx, res, access: dict, principal) -> dict
         how = (f"adds an estimated ${v:,.0f} of value at today's rents" if v >= 0 else
                f"is the best of the allowed options, but at today's estimated costs it does not pay for itself on "
                f"long-term rent alone (about ${-v:,.0f} short); owner-occupied use or lower builder pricing change this")
-        summary = (f"Best use: {rec['label'].lower()} - about ${rec['est_cost']['likely']:,.0f} for "
+        lab = rec["label"][0].lower() + rec["label"][1:]
+        summary = (f"Best use: {lab} - about ${rec['est_cost']['likely']:,.0f} for "
                    f"{rec['units_added']} unit{'s' if rec['units_added'] != 1 else ''}, which {how}.")
+        others = sorted([o for o in ok if o is not rec], key=lambda o: -o["value_added_estimate"]["likely"])
+        if others:
+            o2 = others[0]
+            summary += (f" Runner-up: {o2['label'][0].lower() + o2['label'][1:]} (about ${o2['est_cost']['likely']:,.0f}, "
+                        f"value added about {_money(o2['value_added_estimate']['likely'])}).")
         conf = rec["confidence"]
     else:
-        unknown = [o["label"].lower() for o in options if o["allowed"] is None]
+        unknown = [o["label"][0].lower() + o["label"][1:] for o in options if o["allowed"] is None]
         summary = ("Needs info: no option is both clearly allowed and confident enough to recommend"
                    + (f" (open questions: {', '.join(unknown[:3])})" if unknown else "") + ".")
         conf = round(max((o["confidence"] for o in options), default=0.0), 2)
