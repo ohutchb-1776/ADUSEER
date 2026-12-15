@@ -1,80 +1,92 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import { Field, HONEYPOT, postRequest } from "@/components/form-parts";
 import { TIMELINES, TIMELINE_LABELS } from "@/lib/report-requests/schema";
 
-type State =
-  | { kind: "closed" }
-  | { kind: "open"; errors: Record<string, string>; message?: string; sending?: boolean }
-  | { kind: "sent"; email: string };
+type LotKind = "builder_match" | "report_request";
 
+type State =
+  | { step: "closed" }
+  | { step: "open"; kind: LotKind; errors: Record<string, string>; message?: string; sending?: boolean }
+  | { step: "sent"; kind: LotKind; email: string };
+
+const COPY: Record<LotKind, { title: string; lead: string; submit: string; sent: (email: string, address: string) => string }> = {
+  builder_match: {
+    title: "Get matched with a local builder",
+    lead: "We send this lot’s pre-check to one or two Portland-area ADU builders who work on lots like yours. They contact you to talk through options and pricing.",
+    submit: "Send to builders",
+    sent: (email, address) => `We’ll email ${email} when a builder has looked at ${address}.`,
+  },
+  report_request: {
+    title: "Get the full report",
+    lead: "A person on our team reviews your lot, checks the rules that matter most, and sends you a written report you can bring to the city.",
+    submit: "Send request",
+    sent: (email, address) => `We’ll email ${email} about the full report for ${address}.`,
+  },
+};
+
+/** Homeowner call to action on the lot page. Primary: builder match. Secondary: full report. */
 export default function ReportRequestForm({ lotId, address }: { lotId: string; address: string }) {
   const id = useId();
-  const [state, setState] = useState<State>({ kind: "closed" });
+  const [state, setState] = useState<State>({ step: "closed" });
   const emailRef = useRef<HTMLInputElement>(null);
 
-  const open = () => {
-    setState({ kind: "open", errors: {} });
-    // Move focus into the form once it renders.
+  const open = (kind: LotKind) => {
+    setState({ step: "open", kind, errors: {} });
     requestAnimationFrame(() => emailRef.current?.focus());
   };
 
-  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>, kind: LotKind) => {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
-    const body = {
+    const email = String(form.get("email") ?? "");
+    setState({ step: "open", kind, errors: {}, sending: true });
+    const res = await postRequest({
+      kind,
       lot_id: lotId,
       address,
-      email: String(form.get("email") ?? ""),
+      email,
       phone: String(form.get("phone") ?? ""),
       timeline: String(form.get("timeline") ?? ""),
       website: String(form.get("website") ?? ""),
-    };
-    setState({ kind: "open", errors: {}, sending: true });
-    try {
-      const res = await fetch("/api/report-requests", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      const data = (await res.json().catch(() => ({}))) as { error?: string; fieldErrors?: Record<string, string> };
-      if (res.ok) {
-        setState({ kind: "sent", email: body.email });
-        return;
-      }
-      setState({ kind: "open", errors: data.fieldErrors ?? {}, message: data.error ?? "Your request was not sent." });
-      if (data.fieldErrors?.email) emailRef.current?.focus();
-    } catch {
-      setState({ kind: "open", errors: {}, message: "Your request was not sent. Check your connection and try again." });
-    }
+    });
+    if (res.ok) return setState({ step: "sent", kind, email });
+    setState({ step: "open", kind, errors: res.fieldErrors, message: res.message });
+    if (res.fieldErrors.email) emailRef.current?.focus();
   };
+
+  const kind = state.step === "closed" ? "builder_match" : state.kind;
+  const copy = COPY[kind];
 
   return (
     <section className="report-cta" aria-labelledby={`${id}-title`}>
       <div>
-        <h2 id={`${id}-title`}>Get the full report</h2>
+        <h2 id={`${id}-title`}>{copy.title}</h2>
       </div>
       <div>
-        <p>
-          A person on our team reviews your lot, checks the rules that matter most, and sends you a written report you
-          can bring to the city.
-        </p>
+        <p>{copy.lead}</p>
 
-        {state.kind === "closed" && (
-          <button type="button" className="btn" onClick={open}>
-            Get the full report
-          </button>
-        )}
-
-        {state.kind === "sent" && (
-          <div className="success" role="status">
-            <h3>Request sent</h3>
-            <p>We’ll email {state.email} about the full report for {address}.</p>
+        {state.step === "closed" && (
+          <div className="cta-row">
+            <button type="button" className="btn" onClick={() => open("builder_match")}>
+              Get matched with a local builder
+            </button>
+            <button type="button" className="btn secondary" onClick={() => open("report_request")}>
+              Get the full report
+            </button>
           </div>
         )}
 
-        {state.kind === "open" && (
-          <form className="report-form" onSubmit={onSubmit} noValidate aria-describedby={`${id}-status`}>
+        {state.step === "sent" && (
+          <div className="success" role="status">
+            <h3>{state.kind === "builder_match" ? "Sent to builders" : "Request sent"}</h3>
+            <p>{COPY[state.kind].sent(state.email, address)}</p>
+          </div>
+        )}
+
+        {state.step === "open" && (
+          <form className="report-form" onSubmit={(e) => onSubmit(e, state.kind)} noValidate aria-describedby={`${id}-status`}>
             <Field id={`${id}-email`} label="Email" error={state.errors.email}>
               <input
                 ref={emailRef}
@@ -107,52 +119,21 @@ export default function ReportRequestForm({ lotId, address }: { lotId: string; a
                 ))}
               </select>
             </Field>
-            {/* Honeypot for bots; hidden from people and assistive tech. */}
-            <div aria-hidden="true" style={{ position: "absolute", left: "-10000px" }}>
-              <label>
-                Website <input name="website" tabIndex={-1} autoComplete="off" />
-              </label>
-            </div>
+            {HONEYPOT}
             <p id={`${id}-status`} className="field-error" role="alert">
               {state.message ?? ""}
             </p>
-            <button type="submit" className="btn" disabled={state.sending}>
-              {state.sending ? "Sending request…" : "Send request"}
-            </button>
+            <div className="cta-row">
+              <button type="submit" className="btn" disabled={state.sending}>
+                {state.sending ? "Sending…" : copy.submit}
+              </button>
+              <button type="button" className="btn secondary" onClick={() => setState({ step: "closed" })}>
+                Cancel
+              </button>
+            </div>
           </form>
         )}
       </div>
     </section>
-  );
-}
-
-function Field({
-  id,
-  label,
-  hint,
-  error,
-  children,
-}: {
-  id: string;
-  label: string;
-  hint?: string;
-  error?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
-      {hint && (
-        <span className="hint" id={`${id}-hint`}>
-          {hint}
-        </span>
-      )}
-      {children}
-      {error && (
-        <p className="field-error" id={`${id}-error`}>
-          {error}
-        </p>
-      )}
-    </div>
   );
 }
