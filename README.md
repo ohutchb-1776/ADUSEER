@@ -45,7 +45,7 @@ Validation measures only the "yes" side: the permit layer has approvals but no d
                                                                        │
                                src/lotcheck/export  ──► every residential lot (~15,760) as full JSON (scratch dir)
                                src/lotcheck/export/pack ──► web/lot-data/ (shared dictionary + gzipped shards, ~20 MB)
-                                                            + neighborhood context + web/public/data/address-index.json
+                                                            + neighborhood context + address-index.json + finder.json (lot finder)
                                src/lotcheck/siteplan ──► web/public/data/plans/<lot_id>.pdf
                                                                        │
                                                                        ▼

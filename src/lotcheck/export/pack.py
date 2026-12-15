@@ -30,6 +30,7 @@ from pathlib import Path
 
 from lotcheck.pipeline.config import REPO_ROOT
 
+from .finder import write_finder
 from .neighborhood import add_neighborhood
 
 log = logging.getLogger("lotcheck.export.pack")
@@ -208,6 +209,10 @@ def main(argv: list[str] | None = None) -> int:
     index = [e for e in index if e.get("lot_id") in reports]
     if not args.no_neighborhood:
         add_neighborhood(reports, {e["lot_id"]: (e["lon"], e["lat"]) for e in index})
+    coords = {e["lot_id"]: (e["lon"], e["lat"]) for e in index}
+    gen_at = max((r.get("generated_at") or "" for r in reports.values()), default="")
+    n_rows = write_finder(args.index_out.parent / "finder.json", reports, coords, gen_at)
+    log.info("lot finder table: %d rows", n_rows)
     reports = {lid: simplify_report(r) for lid, r in reports.items()}
     values, packed = pack(reports)
     args.index_out.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n")

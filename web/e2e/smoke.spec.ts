@@ -139,3 +139,24 @@ test("builder signup saves a trial request", async ({ page }) => {
   await page.getByRole("button", { name: "Start my free trial" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Trial started" })).toBeVisible();
 });
+
+test("lot finder filters the whole city in the browser and links to lots", async ({ page }) => {
+  const urls: string[] = [];
+  page.on("request", (r) => urls.push(decodeURIComponent(r.url())));
+  await page.goto("/builders/find?zones=RN-3&minBuildable=1500&status=ready_to_design");
+  const count = page.getByRole("heading", { name: /of [\d,]+ lots match/ });
+  await expect(count).toBeVisible();
+  const before = Number((await count.textContent())!.split(" of ")[0].replace(/,/g, ""));
+  expect(before).toBeGreaterThan(100);
+  await expect(page.getByTestId("finder-row")).toHaveCount(50);
+  await page.getByLabel("Street").fill("stevens");
+  await expect(page).toHaveURL(/street=stevens/);
+  const after = Number((await count.textContent())!.split(" of ")[0].replace(/,/g, ""));
+  expect(after).toBeLessThan(before);
+  // NFR-4: filtering happens locally; the street text is never requested from the server.
+  expect(urls.filter((u) => /stevens/i.test(u) && !u.includes("/builders/find"))).toEqual([]);
+  const first = page.getByTestId("finder-row").first().getByRole("link");
+  const name = await first.textContent();
+  await first.click();
+  await expect(page.getByRole("heading", { level: 1, name: name! })).toBeVisible();
+});

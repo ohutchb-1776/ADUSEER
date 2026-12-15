@@ -39,6 +39,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                     For builders
                   </Link>
                 </li>
+                <li>
+                  <Link className="header-link" href="/builders/find">
+                    Find lots
+                  </Link>
+                </li>
               </ul>
             </nav>
           </div>

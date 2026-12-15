@@ -108,7 +108,7 @@ export default function BulkCheck() {
               </ul>
               <p>
                 We match on house number and street, like “29 Bowdoin St”. Check the spelling and make
-                sure the lot is in the city of Portland (not South Portland or Westbrook). Our list covers only some lots so far.
+                sure the lot is in the city of Portland (not South Portland or Westbrook). Our list covers residential lots only.
               </p>
             </div>
           )}

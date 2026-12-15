@@ -72,3 +72,18 @@ def test_neighborhood_street_and_permits():
     assert near["count"] == 1 and near["nearest"][0]["address"] == "1 Near St"
     assert 300 < near["nearest"][0]["distance_ft"] < 400
     assert "lon" not in near["nearest"][0]
+
+
+def test_finder_row_columns():
+    from lotcheck.export.finder import COLUMNS, row
+
+    r = _report("1-A1", "MAIN ST", 1200)
+    r["zone"] = {"code": "RN-3"}
+    r["overlays"] = [{"type": "historic"}, {"type": "island"}]
+    r["answers"]["permit_readiness"] = {"status": "needs_info", "reviews_triggered": [{"type": "sewer_connection"}, {"type": "flood"}]}
+    r["answers"]["best_use"]["options"][0].update(est_cost={"likely": 250000}, payback_years=15.04)
+    out = dict(zip(COLUMNS, row(r, -70.1234567, 43.6)))
+    assert out["zone"] == "RN-3" and out["buildable_sqft"] == 1200 and out["detached_ok"] is True
+    assert out["detached_cost"] == 250000 and out["detached_payback_yrs"] == 15.0
+    assert out["flags"] == ["flood", "historic", "island"]  # sewer_connection is on every lot, so left out
+    assert out["lon"] == -70.123457 and out["permit_status"] == "needs_info"

@@ -29,6 +29,9 @@ export default async function BuildersPage() {
           <Link className="btn" href="/builders/check">
             Pre-check addresses
           </Link>
+          <Link className="btn secondary" href="/builders/find">
+            Find lots citywide
+          </Link>
           <a className="btn secondary" href="#trial">
             Start a free trial
           </a>
