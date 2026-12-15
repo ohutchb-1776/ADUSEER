@@ -10,7 +10,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: { default: "Lot Check Portland", template: "%s | Lot Check Portland" },
   description:
-    "For Portland, Maine homeowners: whether an ADU is allowed on your lot, where it could go, what it might cost and earn.",
+    "ADU pre-checks for Portland, Maine lots: whether an ADU is allowed, the best use of the lot, cost, rent and permit readiness.",
 };
 
 export const viewport: Viewport = { themeColor: "#EEF1F2" };
@@ -27,9 +27,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Link className="mark" href="/">
               Lot Check Portland
             </Link>
-            <Link className="header-link" href="/">
-              Check another address
-            </Link>
+            <nav aria-label="Main">
+              <ul className="site-nav">
+                <li>
+                  <Link className="header-link" href="/">
+                    Homeowners
+                  </Link>
+                </li>
+                <li>
+                  <Link className="header-link" href="/builders">
+                    For builders
+                  </Link>
+                </li>
+              </ul>
+            </nav>
           </div>
         </header>
         <main id="main">{children}</main>
@@ -42,7 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </strong>{" "}
               The city makes the final decision on every permit.
             </p>
-            <p>Built for homeowners in Portland, Maine. No account needed.</p>
+            <p>For ADU builders, modular dealers and homeowners in Portland, Maine.</p>
           </div>
         </footer>
       </body>

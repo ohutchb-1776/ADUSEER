@@ -1,7 +1,14 @@
-# Spec: Lot Check Portland (v1)
+# Spec: Lot Check Portland (v1, with v1.1 changes)
 
-Status: DRAFT for founder review. Owner: Spec workstream. Date: 2026-12-14.
+Status: DRAFT for founder review. Owner: Spec workstream. Date: 2026-12-14; **v1.1 update 2026-12-15**.
 Source of truth for shared paths, schemas and confidence mapping: `CONTRACT.md`. Where this spec and CONTRACT.md disagree, CONTRACT.md wins and this spec must be updated.
+
+> **v1.1 summary (CONTRACT.md "v1.1 scope change").**
+> - **Primary customer:** ADU builders, modular/prefab dealers and design-build firms. They buy site pre-checks before a site visit, and permit-ready packets.
+> - **Homeowners:** a secondary entry point whose main call to action is "Get matched with a builder".
+> - **Two new answers:** `answers.best_use` (best use of the whole lot) and `answers.permit_readiness` (status, checklist, reviews triggered, fees and a preliminary site plan PDF).
+>
+> Sections changed or added in v1.1 are marked **(v1.1)**. Unmarked sections are unchanged from v1.
 
 ---
 
@@ -13,6 +20,25 @@ Source of truth for shared paths, schemas and confidence mapping: `CONTRACT.md`.
 4. **"Extra units" means the count of dwelling units allowed on the lot** (ADUs + additional principal units under Portland's 4-units-per-lot rule and 30-A M.R.S. §4364-A). v1 *reports* the count. It only draws and costs **one detached ADU**.
 5. **Short-term rental (STR) income is not modeled in v1.** STR rules appear as `rules_notes` in the rental guide, because the STR cap is reportedly nearly full and the new-ADU exemption is unverified. The four modeled scenarios are the CONTRACT's: `long_term`, `mid_term`, `voucher`, `owner_swap`.
 6. **Rent and voucher assumptions live with the cost model** in `config/cost_assumptions.yaml` (keys prefixed `rent_`, `voucher_`), so every dollar figure has a named, sourced assumption. (Noted in `docs/integration-notes.md`.)
+7. **(v1.1) Builders are the primary buyer, and the product stays a static app.**
+   - Batch pre-checks, branded reports and packet downloads all run in the browser over the pre-computed lot JSON and the pre-generated site plan PDFs.
+   - No server receives addresses (NFR-4 unchanged).
+   - Payment is still an external link or invoice: no checkout and no accounts in v1.1.
+8. **(v1.1) "Best use" compares options; it does not design them.**
+   - Only `adu_detached` gets drawn geometry and a full cost from the cost model.
+   - The other options get a unit count, a rough footprint check, and a cost and income estimate from named assumptions. Their confidence is capped as described in §8c.
+   - `value_added_estimate` is a planning number for ranking options. It is not an appraisal.
+9. **(v1.1) The permit packet is preliminary.** It contains:
+   - the site plan PDF, per the CONTRACT;
+   - the checklist;
+   - the reviews triggered;
+   - the fee estimate.
+
+   It is the starting kit for a designer and the permit application. It is not stamped drawings, structural design or a survey, and we never submit anything to the city on anyone's behalf.
+10. **(v1.1) Planning board.**
+    - State law (30-A M.R.S. §4364-A(5-A), as amended by P.L. 2025 c.385 and c.733 / LD 2173) bars planning-board review for structures of up to 4 units and for ADUs. The c.733 ADU provision is effective 2027-07-01.
+    - Portland already handles ADUs through a building permit (P&I FAQ, primary_snippet).
+    - So the engine never puts `planning_board` in `reviews_triggered` for any best-use option. The checklist states that review is not required, with the citation (FR-G4).
 
 ---
 
@@ -32,12 +58,35 @@ A homeowner enters a Portland, Maine address and gets a lot report with five ans
 | d | Maine-specific cost range (low / likely / high) | `cost` |
 | e | Rent scenarios: long-term, mid-term, voucher, owner-swap | `earnings` |
 
+| f **(v1.1)** | Best use of the whole lot: which options are allowed, what each adds, and which we recommend | `best_use` |
+| g **(v1.1)** | Permit readiness: status, permit path, reviews triggered, checklist, fees, preliminary site plan PDF | `permit_readiness` |
+
 Every answer has a **confidence level** and **code citations**. Every report says that **Portland Permitting & Inspections makes the final decision.**
 
-### 1.3 Business model (context, not built in v1)
-- Free summary on the web. $79 human-reviewed paid report.
-- Builders, modular dealers and lenders pay **flat per-lead fees**. **No percentage commissions** (Maine real-estate licensing risk).
-- **Go/no-go (4 weeks):** at least 3 homeowners pay $79, and at least 2 builders/dealers commit in writing to pay for leads.
+**(v1.1)** The same report serves two entry points:
+- **Builder pre-check (primary):** an address or a batch of addresses goes in. Out come a pre-check report and, on request, a permit-ready packet.
+- **Homeowner report (secondary):** the call to action is "Get matched with a builder".
+
+### 1.3 Business model (context, not built in v1) **(v1.1 rewritten)**
+v1 (superseded): homeowners paid $79 for a reviewed report, and builders paid flat per-lead fees.
+
+v1.1 **pricing hypotheses**. These are to be tested in discovery (`discovery-kit/`) and are **not final prices**:
+
+| Offer | Buyer | Hypothesis | What it includes |
+|---|---|---|---|
+| Pre-check (per address) | Builder | **$15–$49** per pre-check | Full lot report (answers a–g), confidence and citations, branded PDF for the homeowner |
+| Subscription | Builder | **$99–$299 / month** | A monthly allowance of pre-checks, batch input, branding. The allowance size is to be set from interviews. |
+| Permit-ready packet | Builder (per job) | **$199–$399** per packet | Pre-check + site plan PDF + checklist + reviews triggered + fee estimate, after human review (FR-X6) |
+| Reviewed report | Homeowner | $79 (unchanged) | Kept as a secondary offer; main homeowner CTA is the builder match |
+| Builder trial | Builder | 5 free pre-checks | Discovery offer on `discovery-kit/builder-landing-page.html` |
+
+- All fees are **flat**: per pre-check, per packet or per month. **Never a percentage** of a job or a sale (Maine real-estate licensing risk).
+- Homeowner-to-builder matches are free to the homeowner in v1.1. Whether builders pay for matches is an open question (§16.2 Q15).
+- **Go/no-go (4 weeks, v1.1):** GO needs both:
+  - **≥ 3 builders commit in writing to pay** (per pre-check or subscription), **and**
+  - **≥ 2 builders use a sample permit packet on a real job**.
+
+  Homeowners paying $79 is now a supporting metric (§13.1).
 
 ### 1.4 Differentiators (each must be visible in the product)
 1. Code citation + confidence on every answer.
@@ -46,6 +95,40 @@ Every answer has a **confidence level** and **code citations**. Every report say
 4. Rental-strategy guide with Portland STR and rent-control rules.
 5. Owner-swap scenario ("live in the ADU, rent the house") for older owners.
 6. "ADUs on your street" from permit records.
+7. **(v1.1)** The buildable area drawn on the parcel, not just a yes/no.
+8. **(v1.1)** Best use of the whole lot. Portland allows up to 4 units on mainland lots where 1–4 family is permitted, plus up to 2 ADUs (Ch. 14 Sec. 6.6.2(A)(3); rules report §1).
+9. **(v1.1)** Permit-ready packet: preliminary site plan PDF, checklist, reviews triggered and fees.
+10. **(v1.1)** Published accuracy against issued permits (§13.2), shown on the builder page and in every report footer.
+
+### 1.5 Competitive positioning **(v1.1)**
+**The Maine ADU Guide** (maineaduguide.org):
+- Made by the Greater Portland Council of Governments with state Housing Opportunity Program funding; the tool is built by FutureLot.
+- Offers a free statewide "ADU Wizard": address in, an AI "gut-check" on whether an attached or detached ADU might fit, rough costs, and a draft email to the town.
+- So **"Can I build?" is commoditized** and free. We don't compete on that question alone.
+
+| | Maine ADU Guide wizard (free) | Lot Check Portland |
+|---|---|---|
+| Geography | Statewide | Portland, Maine only (deep, not wide) |
+| Rules | AI gut-check | Code-cited rules (city Ch. 14 + state statutes) with confidence per answer |
+| Where it fits | "Might fit" | Buildable area drawn on the parcel, with setbacks, separation and the front-yard rule |
+| Whole lot | ADU focus | Best use across ADU, 2 ADUs, conversion, second building, max units |
+| Site risk | — | Ledge (SSURGO) and crane / truck access |
+| Costs | Rough | Maine line items with named, dated assumptions |
+| Permit step | Draft email to the town | Permit-ready packet: site plan PDF, checklist, reviews triggered, fees |
+| Rentals | — | Portland rent-control and STR rules per scenario |
+| Accuracy | — | Published comparison against issued permits |
+| Buyer | Homeowners, towns | Builders first (pre-checks, packets); homeowners second |
+
+**Positioning line for builders:** "Know which Portland lots are worth the drive, and start the permit with a packet."
+- The free wizard is the homeowner's first step. We are the builder's next step.
+- We don't disparage the Guide. We can point homeowners to it for towns outside Portland.
+
+**Builders and dealers to recruit and learn from:**
+- Backyard ADUs (Brunswick; about 120 ADUs by the end of 2025);
+- BrightBuilt (Portland; prefab);
+- greater-Portland GCs and design-build firms.
+
+Maine builder guides put ADUs at roughly **$150k–$400k**. A $15–$49 pre-check or a $199–$399 packet is under 0.3% of a typical job.
 
 ---
 

@@ -3,7 +3,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { AddressIndexSchema, confidenceLabelFor, parseLotReport } from "@/lib/lot-report";
 import { buildPlan } from "@/lib/plan";
-import { searchIndex } from "@/lib/search";
+import { matchAddress, searchIndex } from "@/lib/search";
+import { rowsToCsv, summarizeLot } from "@/lib/lot-summary";
 import { ReportRequestInputSchema } from "@/lib/report-requests/schema";
 
 const dataDir = path.join(__dirname, "..", "public", "data");
@@ -17,7 +18,8 @@ describe("lot report contract", () => {
     if (!res.ok) return;
     const plan = buildPlan(res.report);
     if (res.report.answers.where.buildable_area) {
-      expect(plan.aduLocal).not.toBeNull();
+      // Either an ADU is drawn, or the plan says why not (e.g. a sliver too narrow to use).
+      expect(plan.aduLocal !== null || /too narrow|not known/.test(plan.aduMissingReason ?? "")).toBe(true);
     } else {
       expect(plan.aduMissingReason).toMatch(/No buildable area/);
     }
@@ -44,11 +46,19 @@ describe("lot report contract", () => {
 });
 
 describe("address search", () => {
-  const index = AddressIndexSchema.parse(JSON.parse(readFileSync(path.join(dataDir, "address-index.json"), "utf8")));
+  const readIndex = (f: string) => AddressIndexSchema.parse(JSON.parse(readFileSync(path.join(dataDir, f), "utf8")));
+  // Same merge as lib/data.ts: engine index plus the fixture index.
+  const index = [...readIndex("address-index.json"), ...readIndex("fixture-address-index.json")];
   it("matches abbreviations and prefixes", () => {
     expect(searchIndex(index, "1 example street")[0]?.lot_id).toBe("fixture-001");
     expect(searchIndex(index, "placeh")[0]?.lot_id).toBe("fixture-003");
     expect(searchIndex(index, "nowhere road")).toEqual([]);
+  });
+  it("matches pasted lines for bulk checks without guessing", () => {
+    expect(matchAddress(index, "FIXTURE 1 Example Street, Portland, ME 04101")?.lot_id).toBe("fixture-001");
+    expect(matchAddress(index, "fixture 2 sample ave apt 3")?.lot_id).toBe("fixture-002");
+    expect(matchAddress(index, "FIXTURE")).toBeNull(); // ambiguous: three lots
+    expect(matchAddress(index, "999 Nowhere Rd")).toBeNull();
   });
 });
 
@@ -60,5 +70,65 @@ describe("report request validation", () => {
   it("rejects a bad email and a bad timeline", () => {
     expect(ReportRequestInputSchema.safeParse({ ...base, email: "nope" }).success).toBe(false);
     expect(ReportRequestInputSchema.safeParse({ ...base, email: "a@b.co", timeline: "soon" }).success).toBe(false);
+  });
+  it("defaults a missing kind to report_request and accepts builder_match", () => {
+    const r = ReportRequestInputSchema.safeParse({ ...base, email: "a@b.co" });
+    expect(r.success && r.data.kind).toBe("report_request");
+    expect(ReportRequestInputSchema.safeParse({ ...base, kind: "builder_match", email: "a@b.co" }).success).toBe(true);
+    expect(ReportRequestInputSchema.safeParse({ ...base, kind: "spam", email: "a@b.co" }).success).toBe(false);
+  });
+  it("validates builder signups", () => {
+    const ok = { kind: "builder_signup", name: "Pat", company: "Casco Modular", email: "pat@example.com", builder_type: "" };
+    expect(ReportRequestInputSchema.safeParse(ok).success).toBe(true);
+    expect(ReportRequestInputSchema.safeParse({ ...ok, company: " " }).success).toBe(false);
+    expect(ReportRequestInputSchema.safeParse({ ...ok, builder_type: "plumber" }).success).toBe(false);
+  });
+});
+
+describe("v1.1 best use and permit readiness", () => {
+  const fixture = (n: number) => {
+    const res = parseLotReport(load(`fixture-00${n}.json`));
+    if (!res.ok) throw new Error(res.issues.join("\n"));
+    return res.report;
+  };
+
+  it("fixtures cover the three permit statuses", () => {
+    expect(fixture(1).answers.permit_readiness?.status).toBe("ready_to_design");
+    expect(fixture(1).answers.permit_readiness?.site_plan_pdf).toBe("/data/plans/fixture-001.pdf");
+    expect(fixture(2).answers.permit_readiness?.status).toBe("likely_blocked");
+    expect(fixture(3).answers.permit_readiness?.reviews_triggered[0].type).toBe("historic_coa");
+  });
+
+  it("older reports without the new keys still validate", () => {
+    const r = load("fixture-001.json");
+    delete r.answers.best_use;
+    r.answers.permit_readiness = null;
+    const res = parseLotReport(r);
+    expect(res.ok && res.report.answers.best_use).toBeNull();
+    expect(res.ok && res.report.answers.permit_readiness).toBeNull();
+  });
+
+  it("rejects an unknown permit status", () => {
+    const r = load("fixture-001.json");
+    r.answers.permit_readiness.status = "approved";
+    expect(parseLotReport(r).ok).toBe(false);
+  });
+
+  it("summarizes a lot for the builder table and CSV", () => {
+    const s = summarizeLot(fixture(1));
+    expect(s).toMatchObject({ zone: "R-3", adu_allowed: true, permit_status: "ready_to_design", best_use: "Detached ADU in the back yard" });
+    expect(s.confidence_label).toBe("medium"); // weakest of can_i (high), best_use and permit (medium)
+    const csv = rowsToCsv(
+      [
+        { input: "FIXTURE 1 Example St", status: "matched", summary: s },
+        { input: 'Bad, "quoted" line', status: "unmatched" },
+      ],
+      "https://example.test",
+    );
+    const lines = csv.trim().split("\r\n");
+    expect(lines).toHaveLength(3);
+    expect(lines[1]).toContain("Ready to design");
+    expect(lines[1]).toContain("https://example.test/lot/fixture-001");
+    expect(lines[2]).toBe('"Bad, ""quoted"" line",No match,,,,,,');
   });
 });

@@ -521,7 +521,7 @@ def build_plan(report: dict) -> SitePlan:
     if lot is None:
         raise ValueError("lot report has no usable lot geometry")
     parts = parts_of(lot) if lot.geom_type == "MultiPolygon" else [lot]
-    if lot.geom_type == "MultiPolygon":
+    if len(parts) > 1:
         notes.append(f"Lot is recorded as {len(parts)} separate parcels/pieces; each is dimensioned.")
 
     buildings: list[Building] = []
