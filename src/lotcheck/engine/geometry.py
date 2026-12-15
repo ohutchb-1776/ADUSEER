@@ -265,3 +265,74 @@ def clear_path_width(lot: BaseGeometry, obstacles: BaseGeometry, front_line: Bas
         else:
             break
     return best
+
+
+# --------------------------------------------------------------------------- v1.1: proposed ADU placement
+
+
+@dataclass
+class Placement:
+    geom: Polygon
+    footprint_sqft: float
+    width_ft: float
+    depth_ft: float
+    distance_to_house_ft: float | None
+    distance_to_front_ft: float | None
+    behind_house: bool
+
+
+def place_adu(buildable: BaseGeometry, principal: BaseGeometry | None, front_line: BaseGeometry | None,
+              footprint_sqft: float, min_width_ft: float = 12.0, min_sqft: float | None = None,
+              aspect: float = 1.5, step_ft: float = 2.0) -> Placement | None:
+    """Place a rectangular ADU footprint inside `buildable`, as close to the principal building as the
+    buildable area allows (the separation is already subtracted from it), preferring spots behind the
+    house (farther from the front line than the house's centre). Shorter utility runs are cheaper.
+
+    The rectangle is aligned with the front lot line (both orientations tried). If the full footprint
+    does not fit, it is shrunk in steps down to `min_sqft`. Returns None when nothing fits.
+    Pure geometry; deterministic (grid search)."""
+    if buildable is None or buildable.is_empty or footprint_sqft <= 0:
+        return None
+    from shapely.prepared import prep
+
+    angle = 0.0
+    if front_line is not None and not front_line.is_empty:
+        segs = list(front_line.geoms) if hasattr(front_line, "geoms") else [front_line]
+        main = max(segs, key=lambda s: s.length)
+        (x0, y0), (x1, y1) = main.coords[0], main.coords[-1]
+        angle = math.degrees(math.atan2(y1 - y0, x1 - x0))
+    pb = prep(buildable.buffer(0.01))
+    house_front_d = (principal.centroid.distance(front_line)
+                     if principal is not None and front_line is not None and not front_line.is_empty else None)
+    sizes = [footprint_sqft * f for f in (1.0, 0.85, 0.7, 0.55, 0.4)]
+    floor = max(min_sqft or 0.0, min_width_ft * min_width_ft)
+    minx, miny, maxx, maxy = buildable.bounds
+    for size in sizes:
+        if size < floor:
+            break
+        w = max(min_width_ft, math.sqrt(size / aspect))
+        d = size / w
+        best = None
+        for (rw, rd) in ((w, d), (d, w)):
+            rect0 = affinity.rotate(Polygon([(-rw / 2, -rd / 2), (rw / 2, -rd / 2), (rw / 2, rd / 2), (-rw / 2, rd / 2)]),
+                                    angle, origin=(0, 0))
+            x = minx
+            while x <= maxx + 1e-9:
+                y = miny
+                while y <= maxy + 1e-9:
+                    rect = affinity.translate(rect0, x, y)
+                    if pb.contains(rect):
+                        dh = rect.distance(principal) if principal is not None else 0.0
+                        df = rect.centroid.distance(front_line) if front_line is not None and not front_line.is_empty else None
+                        behind = house_front_d is None or df is None or df >= house_front_d
+                        score = (0 if behind else 1, round(dh, 1), -(df or 0.0))
+                        if best is None or score < best[0]:
+                            best = (score, rect, rw, rd, dh, df, behind)
+                    y += step_ft
+                x += step_ft
+        if best is not None:
+            _, rect, rw, rd, dh, df, behind = best
+            return Placement(geom=rect, footprint_sqft=round(rect.area, 1), width_ft=round(rw, 1), depth_ft=round(rd, 1),
+                             distance_to_house_ft=None if principal is None else round(dh, 1),
+                             distance_to_front_ft=None if df is None else round(df, 1), behind_house=behind)
+    return None

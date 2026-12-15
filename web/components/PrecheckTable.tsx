@@ -27,17 +27,17 @@ export default function PrecheckTable({ rows, caption }: { rows: { input?: strin
                 <Link href={`/lot/${s.lot_id}`}>{s.address}</Link>
                 {input && input.trim().toLowerCase() !== s.address.toLowerCase() && <span className="sub">You entered: {input}</span>}
               </th>
-              <td>{s.zone}</td>
-              <td>{yesNo(s.adu_allowed)}</td>
-              <td>{s.best_use ?? <span className="sub">Not assessed yet</span>}</td>
-              <td>
+              <td data-label="Zone">{s.zone}</td>
+              <td data-label="ADU allowed?">{yesNo(s.adu_allowed)}</td>
+              <td data-label="Best use">{s.best_use ?? <span className="sub">Not assessed yet</span>}</td>
+              <td data-label="Permit status">
                 {s.permit_status ? (
                   <span className={`status-chip ${s.permit_status}`}>{PERMIT_STATUS_TEXT[s.permit_status]}</span>
                 ) : (
                   <span className="sub">Not assessed yet</span>
                 )}
               </td>
-              <td>{cap(s.confidence_label)}</td>
+              <td data-label="Confidence">{cap(s.confidence_label)}</td>
             </tr>
           ))}
         </tbody>

@@ -35,16 +35,20 @@ assumptions:
     value: {low: 175, likely: 215, high: 275}
     unit: usd_per_sqft
     source:
-      title: "Derived from Press Herald ADU coverage (contractor: ~$400/sq ft all-in new construction) and GPCOG Maine ADU Guide (median detached ADU ~$350k)"
+      title: "Recalibrated 2026-12-15 to Maine builder/guide totals ($150k-$400k per ADU; Gorham remodeler ~$400/sq ft all-in new, ~$200/sq ft conversion; GPCOG Maine ADU Guide median detached ~$350k) via search summaries"
       url: null
     as_of: 2026-12-15
     verification: estimate
     notes: >-
       Covers the building only (framing, envelope, finishes, plumbing/electrical rough and finish).
-      Foundation, site utilities, fees, design and contingency are separate line items. Secondary
-      sources (search summaries) quote ~$400/sq ft all-in for new construction and a ~$350k median
-      detached ADU; subtracting the separately itemised costs leaves roughly $250-390/sq ft.
-      Not read from a primary cost database.
+      Foundation, ledge, site utilities, fees, design and contingency are separate line items, and the
+      kitchen/bath/mechanical package is in unit_fixed_cost. v1 used $250-390/sq ft on top of those
+      items, which double-counted (600 sq ft 1BR came out ~$391k likely, above the Maine builder range
+      of ~$150k-$400k TOTAL). Recalibration target: a typical 600 sq ft 1BR detached ADU on an easy
+      lot lands ~$230k-$280k likely all-in, matching a ~$400/sq ft all-in quote (= $240k at 600 sq ft)
+      and a vendor's 650 sq ft prefab 1BR at $234k-$270k all-in. The GPCOG ~$350k median includes
+      larger 2BR units. Primary pages (pressherald.com, greatlakestinyhome.com, zookcabins.com) were
+      blocked here; figures come from search-engine summaries. Replace with 2-3 local builder quotes.
 
   - id: cost_psf_modular
     value: {low: 150, likely: 185, high: 235}
@@ -55,9 +59,10 @@ assumptions:
     as_of: 2026-12-15
     verification: estimate
     notes: >-
-      Factory unit price (box + finishes), excluding delivery/set, foundation, utilities and fees.
-      Backed out of a vendor's all-in range ($360-415/sq ft at 650 sq ft) minus ~$70k of site
-      costs. Vendor source has an interest in the outcome; a Maine legislative working group says
+      Factory unit price (box + finishes, excluding the kitchen/bath package in unit_fixed_cost),
+      delivery/set, foundation, utilities and fees. Recalibrated 2026-12-15 so that the model's all-in
+      total for a 650 sq ft 1BR lands inside the vendor's $234k-$270k all-in range (search summary;
+      zookcabins.com host blocked here). Vendor source has an interest in the outcome; a Maine legislative working group says
       modular can be far cheaper, another presenter says costs are similar. Treat as a placeholder.
 
   - id: unit_fixed_cost
@@ -260,12 +265,14 @@ assumptions:
     value: {low: 0, likely: 3300, high: 7500}
     unit: usd
     source:
-      title: "City of Portland P&I ADU handout (an ADU may trigger impact fees); amounts are an estimate"
-      url: "https://content.civicplus.com/api/assets/fcb2e759-20c5-4180-8874-466da55bfebf"
+      title: "Portland Land Use Code Ch. 14 Sec. 15.4, Tables 15-A/15-B (2018 base: parks $1,126 + transportation $2,159 per 1-2 family unit; wastewater $1,886 for a 5/8 in meter), ENR-adjusted yearly; whether an ADU pays them is unconfirmed"
+      url: "https://content.civicplus.com/api/assets/a5dcd1dc-4117-40b3-b3da-74a56919e14b"
     as_of: 2026-12-15
     verification: estimate
     notes: >-
-      The city says impact fees may apply but no amount was found. A $3,000/unit sewer impact fee
+      Likely = 2018 parks + transportation fee for a 1-2 family unit ($3,285, rules city_impact_fees_residential).
+      High adds the 5/8 in wastewater fee and ~20% ENR inflation since 2018. Low = 0 because the ADU fee
+      category is an open question (rules oq_12). Recalibrated 2026-12-15 (v1 was 0/2,500/8,000). A $3,000/unit sewer impact fee
       appeared in an eCode360 result that could not be tied to Portland, ME. Ask Permitting & Inspections.
 
   - id: sprinkler_system
@@ -681,3 +688,175 @@ assumptions:
     as_of: 2026-12-14
     verification: estimate
     notes: Subtracted from cost confidence for each unknown site input (ledge depth, crane access for modular).
+
+  # ------------------------------------------------------------------ v1.1 (2026-12-15): other project types (best_use options)
+  - id: interior_conversion_psf
+    value: {low: 120, likely: 170, high: 240}
+    unit: usd_per_sqft
+    source:
+      title: "Gorham remodeler via Press Herald ADU coverage (~$200/sq ft to convert existing space) and GPCOG Maine ADU Guide (garage conversion ~$60k-$150k), via search summaries"
+      url: null
+    as_of: 2026-12-15
+    verification: estimate
+    notes: >-
+      Converting existing finished or unfinished space (basement, attic, garage, part of the house) into
+      a separate unit, excluding the kitchen/bath package (unit_fixed_cost), utility tie-ins, fees and
+      design. Likely $170 + ~$37/sq ft of fixed package at 600 sq ft = ~$207/sq ft, close to the quoted
+      ~$200/sq ft. pressherald.com was blocked here; numbers come from search summaries. Depends heavily
+      on the existing building (egress, ceiling height, stairs), which we cannot see.
+
+  - id: attached_addition_psf
+    value: {low: 190, likely: 235, high: 300}
+    unit: usd_per_sqft
+    source:
+      title: "Analyst estimate: attached addition, ~10% above new detached per sq ft for tie-in to the existing house"
+      url: null
+    as_of: 2026-12-15
+    verification: estimate
+    notes: >-
+      Building shell + finishes for an ADU built as an addition sharing a wall with the house (foundation
+      and ledge priced separately; no separate sewer/water lateral, see conversion_utility_tieins). Tie-in
+      to an existing roof, wall and envelope usually costs more per sq ft than a free-standing building.
+
+  - id: conversion_utility_tieins
+    value: {low: 2000, likely: 4000, high: 8000}
+    unit: usd
+    source:
+      title: "Analyst estimate: branch the house's existing sewer, water and electric service for an interior/attached unit"
+      url: null
+    as_of: 2026-12-15
+    verification: estimate
+    notes: >-
+      Replaces the sewer lateral, water service and trenching for interior/attached units and duplex
+      conversions. A separate meter, a panel upgrade or a new lateral demanded by the city or PWD would
+      cost more (that sits in the high value and in electric_service_upgrade).
+
+  - id: duplex_fire_separation
+    value: {low: 6000, likely: 12000, high: 25000}
+    unit: usd
+    source:
+      title: "IRC R302.3 two-family dwelling separation (1-hour fire-resistance-rated wall/floor assemblies); cost is an analyst estimate"
+      url: "https://codes.iccsafe.org/content/IRC2021P1/chapter-3-building-planning"
+    as_of: 2026-12-15
+    verification: estimate
+    notes: >-
+      Converting a single-family house into a two-family (duplex) requires rated separation between the
+      units (and often separate egress). Applied to the duplex-conversion option only. The URL is the code
+      section; the dollar range is an estimate.
+
+  - id: multiunit_shared_cost_factor
+    value: {low: 0.85, likely: 0.9, high: 0.95}
+    unit: fraction_of_per_unit_cost
+    source:
+      title: "Analyst estimate: economy of scale when several units share one foundation, roof and site work"
+      url: null
+    as_of: 2026-12-15
+    verification: estimate
+    notes: >-
+      Multiplies the per-unit cost of a new building that contains several principal units (the "max units"
+      option). Sprinklers and site plan review costs are added separately.
+
+  # ------------------------------------------------------------------ v1.1: site premiums requested in docs/integration-notes.md
+  - id: island_barge_logistics
+    value: {low: 10000, likely: 20000, high: 40000}
+    unit: usd
+    source:
+      title: "Analyst estimate: Casco Bay island construction logistics (car ferry/barge for materials, equipment and crews)"
+      url: null
+    as_of: 2026-12-15
+    verification: estimate
+    notes: >-
+      Barge or Casco Bay Lines car-ferry trips for materials, a mini-excavator, a concrete truck and crew
+      travel time. Modular boxes need a barge and a landing; add the crane premium separately. Not sourced:
+      ask an island builder.
+
+  - id: island_septic_system
+    value: {low: 15000, likely: 25000, high: 40000}
+    unit: usd
+    source:
+      title: "Analyst estimate: Maine subsurface wastewater disposal system (site evaluator HHE-200 design + installed system) for an unsewered island lot"
+      url: null
+    as_of: 2026-12-15
+    verification: estimate
+    notes: >-
+      Applied only when the island lot is outside the PWD wastewater service area (public sewer not
+      confirmed). Shallow ledge on the islands can force an engineered system at the high end. Replaces
+      the sewer lateral line item.
+
+  - id: island_well
+    value: {low: 8000, likely: 12000, high: 20000}
+    unit: usd
+    source:
+      title: "Analyst estimate: drilled well, pump and water test for an island lot without public water"
+      url: null
+    as_of: 2026-12-15
+    verification: estimate
+    notes: >-
+      Applied only when public water is not confirmed. A shared existing well may be cheaper if the state
+      water-test requirement (30-A sec. 4364-B(7)) is met. Replaces the water service line item.
+
+  - id: historic_review_premium
+    value: {low: 3000, likely: 8000, high: 20000}
+    unit: usd
+    source:
+      title: "Analyst estimate: Certificate of Appropriateness drawings/meetings plus historically compatible materials (windows, siding, roofing)"
+      url: null
+    as_of: 2026-12-15
+    verification: estimate
+    notes: >-
+      Applied in a historic district or on a landmark. Covers extra design time for the CoA application
+      (administrative review up to 500 sq ft, Historic Preservation Board above) and premium exterior
+      materials. Review time (weeks to months) is not priced.
+
+  - id: flood_construction_premium
+    value: {low: 15000, likely: 30000, high: 60000}
+    unit: usd
+    source:
+      title: "Analyst estimate: elevated foundation (lowest floor >= 2 ft above base flood elevation), flood vents, flood-resistant materials and elevation certificates"
+      url: null
+    as_of: 2026-12-15
+    verification: estimate
+    notes: >-
+      Applied only when the ADU must sit inside a FEMA Special Flood Hazard Area (no buildable area outside
+      it). VE zones (posts/columns, V-zone certificate) will be at or above the high value. Rules
+      flood_residential_elevation and flood_ve_coastal_ae give the requirements.
+
+  - id: utility_trench_per_ft
+    value: {low: 40, likely: 60, high: 100}
+    unit: usd_per_ft
+    source:
+      title: "Analyst estimate: one shared trench for sewer, water and electric feeders to a detached ADU, per foot beyond the included run"
+      url: null
+    as_of: 2026-12-15
+    verification: estimate
+    notes: >-
+      Charged per foot of utility run (house to ADU) beyond utility_run_included_ft. The engine places the
+      ADU as close to the house as the required separation allows and passes that distance. Ledge in the
+      trench is in the ledge line item.
+
+  - id: utility_run_included_ft
+    value: 30
+    unit: ft
+    source:
+      title: "Analyst estimate: utility run length already covered by the sewer lateral / water service / electric line items"
+      url: null
+    as_of: 2026-12-15
+    verification: estimate
+    notes: >-
+      The base utility line items assume a short run (about 30 ft) from the house. Longer runs add
+      utility_trench_per_ft for every extra foot.
+
+  # ------------------------------------------------------------------ v1.1: valuation (best_use value_added_estimate)
+  - id: cap_rate_small_residential
+    value: {low: 0.05, likely: 0.06, high: 0.07}
+    unit: fraction
+    source:
+      title: "Portland, ME small multifamily cap rates ~5-7% (NEREJ Maine multifamily outlook: Portland ~7%; Portland listings at ~3-7.5% on Crexi/LoopNet), via search summaries"
+      url: "https://nerej.com/maine-multifamily-outlook-opportunities-in-portland-bangor-and-lewiston-auburn-kristie-russel-and-blake-wright"
+    as_of: 2026-12-15
+    verification: secondary
+    notes: >-
+      Used for a simple income-capitalization value: added value = stabilized annual NOI (long-term rent,
+      cash) / cap rate - project cost. Small 1-4 unit properties in Portland usually sell on comparable sales,
+      not income, so this is a rough proxy for what a lender or buyer might credit the added unit. The NEREJ
+      article is undated; individual listings vary widely. Ask a local appraiser.

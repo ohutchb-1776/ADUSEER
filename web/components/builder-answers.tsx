@@ -37,7 +37,8 @@ function OptionColumn({ o, recommended }: { o: BestUseOption; recommended: boole
   const off = o.allowed === false;
   return (
     <li className={`option${recommended ? " recommended" : ""}${off ? " off" : ""}`} data-option={o.id}>
-      {recommended && <p className="option-tag">Recommended</p>}
+      {/* Six fixed children so the columns line up row by row (CSS subgrid). */}
+      <p className="option-tag">{recommended ? "Recommended" : ""}</p>
       <h4>{o.label}</h4>
       <p className={`option-allowed ${o.allowed === true ? "yes" : o.allowed === false ? "no" : "unclear"}`}>
         {allowedText(o.allowed)}
@@ -47,12 +48,10 @@ function OptionColumn({ o, recommended }: { o: BestUseOption; recommended: boole
           <dt>Homes added</dt>
           <dd>{o.units_added ?? "Not known"}</dd>
         </div>
-        {o.buildable_footprint_sqft != null && (
-          <div>
-            <dt>Footprint that fits</dt>
-            <dd>{sqft(o.buildable_footprint_sqft)}</dd>
-          </div>
-        )}
+        <div>
+          <dt>Footprint that fits</dt>
+          <dd>{sqft(o.buildable_footprint_sqft)}</dd>
+        </div>
         <div>
           <dt>Build cost</dt>
           <dd>{off ? "n/a" : rangeText(o.est_cost)}</dd>
@@ -70,7 +69,9 @@ function OptionColumn({ o, recommended }: { o: BestUseOption; recommended: boole
           <dd>{off ? "n/a" : rangeText(o.value_added_estimate)}</dd>
         </div>
       </dl>
-      {(o.blockers.length > 0 || o.reviews_triggered.length > 0) && (
+      {o.blockers.length + o.reviews_triggered.length === 0 ? (
+        <p className="option-notes none">No blockers found</p>
+      ) : (
         <ul className="option-notes">
           {o.blockers.map((b, i) => (
             <li key={`b${i}`} className="blocker">

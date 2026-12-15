@@ -30,8 +30,29 @@ SCENARIO_LABELS = {
 }
 
 
+PROJECT_LABELS = {
+    "detached_adu": "detached ADU",
+    "interior_conversion": "interior-conversion ADU",
+    "attached_addition": "attached-addition ADU",
+    "duplex_conversion": "duplex conversion (new principal unit inside the house)",
+    "new_principal": "new principal dwelling",
+}
+NEW_BUILDING = ("detached_adu", "new_principal")
+
+
 class CostInputs(BaseModel):
     adu_sqft: float = Field(gt=0, le=3000)
+    # v1.1 project types (best_use options). detached_adu is the v1 model, unchanged.
+    project_type: Literal["detached_adu", "interior_conversion", "attached_addition", "duplex_conversion",
+                          "new_principal"] = "detached_adu"
+    units: int = Field(default=1, ge=1, le=4)  # units in one new building (new_principal only)
+    utility_run_ft: float | None = Field(default=None, ge=0)  # house -> new building utility run
+    # v1.1 site premiums (integration-notes requests); all default off
+    island: bool = False
+    island_septic: bool = False
+    island_well: bool = False
+    historic: bool = False
+    flood_zone_build: bool = False
     bedrooms: Literal[0, 1, 2] = 1
     build_type: Literal["site_built", "modular"] = "site_built"
     foundation: Literal["frost_wall", "slab"] = "frost_wall"
@@ -114,62 +135,114 @@ def _fixed(name: str, ids: list[str], lo: float, li: float, hi: float) -> dict:
 def _line_items(inp: CostInputs, A: AssumptionSet, build_type: str, crane_mode: str) -> list[dict]:
     """crane_mode: 'none' (no crane issue), 'premium' (over-the-house crane), 'unknown'."""
     p = A.pick
+    pt = inp.project_type
     sqft = inp.adu_sqft
-    footprint = sqft / inp.stories
+    n = inp.units if pt == "new_principal" else 1
+    footprint = sqft * n / inp.stories
+    new_bldg = pt in NEW_BUILDING
+    has_foundation = pt in NEW_BUILDING or pt == "attached_addition"
     items: list[dict] = []
 
-    psf_id = "cost_psf_modular" if build_type == "modular" else "cost_psf_site_built"
-    label = "modular unit" if build_type == "modular" else "site-built"
-    items.append(_item(f"Building ({label}, {sqft:g} sq ft)", [psf_id, "unit_fixed_cost"],
-                       lambda c: p(psf_id, c) * sqft + p("unit_fixed_cost", c)))
-    if build_type == "modular":
-        items.append(_item("Modular delivery and crane set", ["modular_delivery_and_set"],
-                           lambda c: p("modular_delivery_and_set", c)))
-
-    f_id = "foundation_slab_psf" if inp.foundation == "slab" else "foundation_frost_wall_psf"
-    f_label = "frost-protected slab" if inp.foundation == "slab" else "frost wall"
-    items.append(_item(f"Foundation ({f_label})", [f_id], lambda c: p(f_id, c) * footprint))
+    if pt in ("interior_conversion", "duplex_conversion"):
+        items.append(_item(f"Interior conversion ({sqft:g} sq ft)", ["interior_conversion_psf", "unit_fixed_cost"],
+                           lambda c: p("interior_conversion_psf", c) * sqft + p("unit_fixed_cost", c)))
+        if pt == "duplex_conversion":
+            items.append(_item("Fire-rated separation between units (IRC R302.3)", ["duplex_fire_separation"],
+                               lambda c: p("duplex_fire_separation", c)))
+    elif pt == "attached_addition":
+        items.append(_item(f"Addition ({sqft:g} sq ft, attached to the house)", ["attached_addition_psf", "unit_fixed_cost"],
+                           lambda c: p("attached_addition_psf", c) * sqft + p("unit_fixed_cost", c)))
+    else:
+        psf_id = "cost_psf_modular" if build_type == "modular" else "cost_psf_site_built"
+        label = "modular unit" if build_type == "modular" else "site-built"
+        if n > 1:
+            items.append(_item(f"Building ({label}, {n} units x {sqft:g} sq ft, shared structure)",
+                               [psf_id, "unit_fixed_cost", "multiunit_shared_cost_factor"],
+                               lambda c: (p(psf_id, c) * sqft + p("unit_fixed_cost", c)) * n
+                               * p("multiunit_shared_cost_factor", c)))
+        else:
+            items.append(_item(f"Building ({label}, {sqft:g} sq ft)", [psf_id, "unit_fixed_cost"],
+                               lambda c: p(psf_id, c) * sqft + p("unit_fixed_cost", c)))
+        if build_type == "modular":
+            items.append(_item("Modular delivery and crane set", ["modular_delivery_and_set"],
+                               lambda c: p("modular_delivery_and_set", c) * n))
 
     tier = ledge_tier(inp.depth_to_bedrock_in, A)
-    ledge_ids = [f"ledge_cost_{tier}", "ledge_high_max_depth_in", "ledge_moderate_max_depth_in"]
-    factor = 1.0
-    if inp.foundation == "slab" and tier in ("moderate", "high"):
-        ledge_ids.append("ledge_slab_factor")
-        factor = A.scalar("ledge_slab_factor")
-    items.append(_item(f"Ledge / bedrock ({tier} risk)", ledge_ids,
-                       lambda c: p(f"ledge_cost_{tier}", c) * factor))
+    if has_foundation:
+        f_id = "foundation_slab_psf" if inp.foundation == "slab" else "foundation_frost_wall_psf"
+        f_label = "frost-protected slab" if inp.foundation == "slab" else "frost wall"
+        items.append(_item(f"Foundation ({f_label})", [f_id], lambda c: p(f_id, c) * footprint))
+        ledge_ids = [f"ledge_cost_{tier}", "ledge_high_max_depth_in", "ledge_moderate_max_depth_in"]
+        factor = 1.0
+        if inp.foundation == "slab" and tier in ("moderate", "high"):
+            ledge_ids.append("ledge_slab_factor")
+            factor = A.scalar("ledge_slab_factor")
+        items.append(_item(f"Ledge / bedrock ({tier} risk)", ledge_ids,
+                           lambda c: p(f"ledge_cost_{tier}", c) * factor))
+        items.append(_item("Site prep and restoration", ["site_prep"], lambda c: p("site_prep", c)))
 
-    for name, aid in [("Site prep and restoration", "site_prep"),
-                      ("Sewer lateral", "sewer_lateral"),
-                      ("Water service", "water_service"),
-                      ("Electric service upgrade", "electric_service_upgrade"),
-                      ("Heat pump (mini-split)", "heat_pump")]:
-        items.append(_item(name, [aid], lambda c, aid=aid: p(aid, c)))
+    if new_bldg:
+        if inp.island and inp.island_septic:
+            items.append(_item("Septic system (island, public sewer not confirmed)", ["island_septic_system"],
+                               lambda c: p("island_septic_system", c)))
+        else:
+            items.append(_item("Sewer lateral", ["sewer_lateral"], lambda c: p("sewer_lateral", c)))
+        if inp.island and inp.island_well:
+            items.append(_item("Drilled well (island, public water not confirmed)", ["island_well"],
+                               lambda c: p("island_well", c)))
+        else:
+            items.append(_item("Water service", ["water_service"], lambda c: p("water_service", c)))
+        run = inp.utility_run_ft
+        if run is not None:
+            extra = max(0.0, run - A.scalar("utility_run_included_ft"))
+            if extra > 0:
+                items.append(_item(f"Utility trench, extra {extra:.0f} ft (house to ADU {run:.0f} ft)",
+                                   ["utility_trench_per_ft", "utility_run_included_ft"],
+                                   lambda c: p("utility_trench_per_ft", c) * extra))
+    else:
+        items.append(_item("Utility tie-ins to the house services", ["conversion_utility_tieins"],
+                           lambda c: p("conversion_utility_tieins", c)))
+        if inp.island and inp.island_septic:
+            items.append(_item("Septic expansion for added bedrooms (island)", ["island_septic_system"],
+                               lambda c: p("island_septic_system", c) * 0.5))
+    items.append(_item("Electric service upgrade", ["electric_service_upgrade"], lambda c: p("electric_service_upgrade", c)))
+    items.append(_item("Heat pump (mini-split)", ["heat_pump"], lambda c: p("heat_pump", c) * n))
+
+    if inp.island:
+        items.append(_item("Island logistics (barge / car ferry)", ["island_barge_logistics"],
+                           lambda c: p("island_barge_logistics", c) * (0.5 if not has_foundation else 1.0)))
+    if inp.historic:
+        items.append(_item("Historic review (Certificate of Appropriateness) design + materials",
+                           ["historic_review_premium"], lambda c: p("historic_review_premium", c)))
+    if inp.flood_zone_build and has_foundation:
+        items.append(_item("Flood-resistant construction (elevation, vents, certificates)",
+                           ["flood_construction_premium"], lambda c: p("flood_construction_premium", c)))
 
     hard = {c: sum(i[c] for i in items) for c in CASES}
     items.append(_item("Building permit fees", ["permit_fee_per_1000", "permit_fixed_fees"],
-                       lambda c: hard[c] / 1000 * p("permit_fee_per_1000", c) + p("permit_fixed_fees", c)))
+                       lambda c: hard[c] / 1000 * p("permit_fee_per_1000", c) + p("permit_fixed_fees", c) * n))
     items.append(_item("Impact and connection fees", ["impact_and_connection_fees"],
-                       lambda c: p("impact_and_connection_fees", c)))
+                       lambda c: p("impact_and_connection_fees", c) * n))
 
     lo, li, hi = A.get("sprinkler_system").triple()
     if inp.sprinkler_required is True:
-        items.append(_fixed("Fire sprinkler (required)", ["sprinkler_system"], lo, li, hi))
+        items.append(_fixed("Fire sprinkler (required)", ["sprinkler_system"], lo * n, li * n, hi * n))
     elif inp.sprinkler_required is None:
-        items.append(_fixed("Fire sprinkler (possible trigger, unconfirmed)", ["sprinkler_system"], 0, 0, hi))
+        items.append(_fixed("Fire sprinkler (possible trigger, unconfirmed)", ["sprinkler_system"], 0, 0, hi * n))
 
-    if build_type == "modular":
+    if new_bldg and build_type == "modular":
         items.append(_item("Design (modular stock plan + site plan)", ["design_fee", "modular_design_factor"],
                            lambda c: p("design_fee", c) * A.scalar("modular_design_factor")))
     else:
         items.append(_item("Design / architecture", ["design_fee"], lambda c: p("design_fee", c)))
     items.append(_item("Engineering", ["engineering_fee"], lambda c: p("engineering_fee", c)))
-    items.append(_item("Survey", ["survey_fee"], lambda c: p("survey_fee", c)))
+    if has_foundation:
+        items.append(_item("Survey", ["survey_fee"], lambda c: p("survey_fee", c)))
 
     lo, li, hi = A.get("crane_premium").triple()
-    if crane_mode == "premium":
+    if new_bldg and crane_mode == "premium":
         items.append(_fixed("Crane access premium (lift over house)", ["crane_premium", "modular_min_side_clearance_ft"], lo, li, hi))
-    elif crane_mode == "unknown":
+    elif new_bldg and crane_mode == "unknown":
         items.append(_fixed("Crane access premium (access unconfirmed)", ["crane_premium"], 0, 0, hi))
 
     subtotal = {c: sum(i[c] for i in items) for c in CASES}
@@ -196,7 +269,11 @@ def estimate_cost(inp: CostInputs, assumptions: AssumptionSet | None = None) -> 
     if crane_ok is None and inp.side_yard_clearance_ft is not None:
         crane_ok = inp.side_yard_clearance_ft >= A.scalar("modular_min_side_clearance_ft")
     build_type = inp.build_type
-    if build_type == "site_built":
+    if inp.project_type not in NEW_BUILDING:
+        build_type = "site_built"
+        items = _line_items(inp, A, "site_built", "none")
+        note = "Work on or attached to the existing house: no crane needed."
+    elif build_type == "site_built":
         items = _line_items(inp, A, "site_built", "none")
         note = "Site-built: no crane needed; materials are carried in."
     elif crane_ok is True:
@@ -223,7 +300,10 @@ def estimate_cost(inp: CostInputs, assumptions: AssumptionSet | None = None) -> 
 
     # --- ledge
     tier = ledge_tier(inp.depth_to_bedrock_in, A)
-    if tier == "unknown":
+    if inp.project_type in ("interior_conversion", "duplex_conversion"):
+        caveats.append("Interior conversion: no new foundation, so ledge does not apply. Cost depends heavily on "
+                       "the existing space (ceiling height, egress, stairs, existing plumbing), which we cannot see.")
+    elif tier == "unknown":
         unknowns += 1
         caveats.append("Depth to bedrock unknown (no SSURGO value): ledge cost uses a wide range. A test pit resolves it.")
     elif tier != "low":
@@ -246,9 +326,22 @@ def estimate_cost(inp: CostInputs, assumptions: AssumptionSet | None = None) -> 
     conf = max(0.0, round(conf - unknowns * A.scalar("conf_penalty_unknown_site"), 2))
 
     bt_label = "modular" if build_type == "modular" else "site-built"
-    summary = (f"A {inp.adu_sqft:g} sq ft, {_beds(inp.bedrooms)} {bt_label} detached ADU in Portland likely costs "
-               f"about ${_k(total['likely'])} all-in (range ${_k(total['low'])} to ${_k(total['high'])}), "
-               f"with {tier} ledge risk. Most inputs are estimates; treat this as a budgeting range, not a quote.")
+    what = PROJECT_LABELS[inp.project_type]
+    if inp.project_type in NEW_BUILDING:
+        what = f"{bt_label} {what}"
+    if inp.project_type == "new_principal" and inp.units > 1:
+        what = f"{bt_label} {inp.units}-unit building ({inp.adu_sqft:g} sq ft per unit)"
+    if inp.island:
+        caveats.append("Island premiums (barge/ferry logistics" + (", septic" if inp.island_septic else "")
+                       + (", well" if inp.island_well else "") + ") are analyst estimates; ask an island builder.")
+    if inp.historic:
+        caveats.append("Historic review cost is an analyst estimate; review time (weeks to months) is not priced.")
+    if inp.flood_zone_build:
+        caveats.append("Includes flood-resistant construction because the unit would sit in a FEMA flood zone (estimate).")
+    summary = (f"A {inp.adu_sqft:g} sq ft, {_beds(inp.bedrooms)} {what} in Portland likely costs "
+               f"about ${_k(total['likely'])} all-in (range ${_k(total['low'])} to ${_k(total['high'])})"
+               + (f", with {tier} ledge risk. " if inp.project_type not in ("interior_conversion", "duplex_conversion") else ". ")
+               + f"Most inputs are estimates; treat this as a budgeting range, not a quote.")
 
     return {
         "summary": summary,
@@ -258,6 +351,7 @@ def estimate_cost(inp: CostInputs, assumptions: AssumptionSet | None = None) -> 
         "build_type": build_type,
         "requested_build_type": inp.build_type,
         "foundation": inp.foundation,
+        "project_type": inp.project_type,
         "ledge": {"risk": tier, "depth_to_bedrock_in": inp.depth_to_bedrock_in, "source": "SSURGO"},
         "access": {"crane_ok": crane_ok, "note": note},
         "line_items": items,
@@ -307,6 +401,9 @@ def _scenario_case(sid: str, case: str, inp: CostInputs, cost: dict, A: Assumpti
             ids += [mh_id]
     else:
         raise ValueError(sid)
+
+    if inp.project_type == "new_principal" and inp.units > 1 and sid != "owner_swap":
+        gross *= inp.units  # every unit in the new building is rented
 
     vac_id = "mid_term_vacancy" if sid == "mid_term" else "ltr_vacancy"
     mgmt_id = "mid_term_mgmt_pct" if sid == "mid_term" else "ltr_mgmt_pct"

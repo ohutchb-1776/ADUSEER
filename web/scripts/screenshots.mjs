@@ -34,7 +34,11 @@ for (const s of shots) {
   // Give the basemap time to load, or the fallback (8 s) to kick in.
   if (s.waitMap) await page.waitForTimeout(9500);
   if (s.paste) {
-    await page.getByLabel("Addresses, one per line").fill(PASTE);
+    // Refill until React has hydrated and counted the lines.
+    for (let i = 0; i < 10 && !(await page.getByText("4 of 25").isVisible()); i++) {
+      await page.getByLabel("Addresses, one per line").fill(PASTE);
+      await page.waitForTimeout(300);
+    }
     await page.getByRole("button", { name: "Check addresses" }).click();
     await page.getByTestId("precheck-row").first().waitFor();
     await page.locator(".results-head").scrollIntoViewIfNeeded();

@@ -395,3 +395,81 @@ def test_cli_prints_json():
     out = json.loads(proc.stdout)
     assert out["cost"]["ledge"]["risk"] == "high"
     assert {s["id"] for s in out["earnings"]["scenarios"]} == SCENARIO_IDS
+
+
+# --------------------------------------------------------------------------- v1.1 recalibration + project types
+
+
+def test_regression_typical_600sqft_detached_1br_in_maine_builder_range(A):
+    """Recalibration (2026-12-15): Maine builder guides put ADUs at ~$150k-$400k total. A typical
+    600 sq ft detached 1BR on a low-ledge, crane-accessible lot should land ~$180k-$330k likely."""
+    for bt in ("site_built", "modular"):
+        c = estimate_cost(base(build_type=bt, depth_to_bedrock_in=100, crane_ok=True), A)
+        assert 180_000 <= c["likely"] <= 330_000, (bt, c["likely"])
+        assert c["low"] >= 120_000 and c["high"] <= 500_000, (bt, c["low"], c["high"])
+
+
+def test_modular_650_matches_vendor_all_in_range(A):
+    c = estimate_cost(base(adu_sqft=650, build_type="modular", depth_to_bedrock_in=100, crane_ok=True), A)
+    assert 220_000 <= c["likely"] <= 290_000  # vendor-reported $234k-$270k all-in (search summary)
+
+
+@pytest.mark.parametrize("pt", ["interior_conversion", "attached_addition", "duplex_conversion", "new_principal"])
+def test_project_types_produce_ordered_costs(A, pt):
+    c = estimate_cost(base(project_type=pt, depth_to_bedrock_in=100), A)
+    assert c["low"] <= c["likely"] <= c["high"]
+    assert c["project_type"] == pt
+    assert all(i["assumption_ids"] for i in c["line_items"])
+
+
+def test_interior_conversion_cheaper_than_detached_and_no_foundation(A):
+    det = estimate_cost(base(depth_to_bedrock_in=30), A)
+    conv = estimate_cost(base(project_type="interior_conversion", depth_to_bedrock_in=30), A)
+    assert conv["likely"] < det["likely"]
+    names = " ".join(i["name"] for i in conv["line_items"])
+    assert "Foundation" not in names and "Ledge" not in names and "Sewer lateral" not in names
+
+
+def test_duplex_conversion_adds_fire_separation(A):
+    conv = estimate_cost(base(project_type="interior_conversion"), A)
+    dup = estimate_cost(base(project_type="duplex_conversion"), A)
+    assert dup["likely"] > conv["likely"]
+    assert any("duplex_fire_separation" in i["assumption_ids"] for i in dup["line_items"])
+
+
+def test_multi_unit_building_scales_cost_and_income(A):
+    one = run(base(project_type="new_principal", adu_sqft=900, bedrooms=2), A)
+    two = run(base(project_type="new_principal", adu_sqft=900, bedrooms=2, units=2), A)
+    assert one["cost"]["likely"] < two["cost"]["likely"] < 2 * one["cost"]["likely"]
+    lt = lambda r: [s for s in r["earnings"]["scenarios"] if s["id"] == "long_term"][0]
+    assert lt(two)["monthly_income"] == 2 * lt(one)["monthly_income"]
+
+
+def test_site_premiums_are_labelled_line_items(A):
+    plain = estimate_cost(base(depth_to_bedrock_in=100), A)
+    isl = estimate_cost(base(depth_to_bedrock_in=100, island=True, island_septic=True, island_well=True), A)
+    ids = {a for i in isl["line_items"] for a in i["assumption_ids"]}
+    assert {"island_barge_logistics", "island_septic_system", "island_well"} <= ids
+    assert "sewer_lateral" not in ids and "water_service" not in ids
+    assert isl["likely"] > plain["likely"]
+    hist = estimate_cost(base(depth_to_bedrock_in=100, historic=True), A)
+    flood = estimate_cost(base(depth_to_bedrock_in=100, flood_zone_build=True), A)
+    assert hist["likely"] > plain["likely"] and flood["likely"] > hist["likely"]
+    for aid in ("island_barge_logistics", "island_septic_system", "island_well", "historic_review_premium",
+                "flood_construction_premium"):
+        assert A.get(aid).verification == "estimate"
+
+
+def test_utility_run_beyond_included_adds_trench_cost(A):
+    short = estimate_cost(base(utility_run_ft=20), A)
+    none_ = estimate_cost(base(), A)
+    long_ = estimate_cost(base(utility_run_ft=120), A)
+    assert short["likely"] == none_["likely"]
+    trench = [i for i in long_["line_items"] if "utility_trench_per_ft" in i["assumption_ids"]]
+    assert trench and trench[0]["likely"] == pytest.approx(90 * A.scalar("utility_trench_per_ft"), abs=1)
+    assert long_["likely"] > short["likely"]
+
+
+def test_cap_rate_assumption_present(A):
+    lo, li, hi = A.get("cap_rate_small_residential").triple()
+    assert 0.03 < lo <= li <= hi < 0.1

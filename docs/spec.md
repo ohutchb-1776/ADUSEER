@@ -48,7 +48,7 @@ Source of truth for shared paths, schemas and confidence mapping: `CONTRACT.md`.
 Maine law (30-A M.R.S. §§4364-A, 4364-B) and Portland's ReCode (effective 2024-12-04) now let most residential lots add units. Homeowners cannot easily find out (a) whether *their* lot qualifies, (b) where a unit would fit, and (c) what it would really cost and earn in Maine. The closest free tool (GPCOG's Maine ADU Guide) gives counts, not lot geometry, Maine site costs or rent scenarios.
 
 ### 1.2 What we are building
-A homeowner enters a Portland, Maine address and gets a lot report with five answers:
+A homeowner enters a Portland, Maine address and gets a lot report with five answers. **(v1.1)** A builder (primary user) or a homeowner enters an address and gets seven answers, a–g:
 
 | # | Answer | Report section (`answers.*`) |
 |---|---|---|
@@ -57,7 +57,6 @@ A homeowner enters a Portland, Maine address and gets a lot report with five ans
 | c | Ledge (shallow bedrock) risk flag | `cost.ledge` |
 | d | Maine-specific cost range (low / likely / high) | `cost` |
 | e | Rent scenarios: long-term, mid-term, voucher, owner-swap | `earnings` |
-
 | f **(v1.1)** | Best use of the whole lot: which options are allowed, what each adds, and which we recommend | `best_use` |
 | g **(v1.1)** | Permit readiness: status, permit path, reviews triggered, checklist, fees, preliminary site plan PDF | `permit_readiness` |
 
@@ -239,6 +238,18 @@ cd web && npm ci && npm run build && npm run dev
 ### 3.3 Project structure
 See CONTRACT.md "Repository layout". This spec adds no new paths except `tests/acceptance/` (acceptance tests in §10, owned by the pipeline + engine workstream).
 
+**(v1.1)**
+- The engine adds `answers.best_use` and `answers.permit_readiness`. Both may be null until implemented.
+- `src/lotcheck/siteplan/` (CONTRACT) renders `web/public/data/plans/<lot_id>.pdf` from each lot JSON after export.
+- The web app adds a builder batch page, packet download and branding (FR-H1–H4). These are client-side only.
+- New named assumptions in `config/cost_assumptions.yaml` (requested in `docs/integration-notes.md`):
+  - `value_cap_rate`;
+  - `permit_duration_*`;
+  - `fee_historic_coa`, `fee_shoreland`, `fee_flood_permit`;
+  - impact-fee per-unit values (Ch. 14 Tables 15-A/15-B, with yearly adjustment);
+  - conversion / attached-ADU cost per sq ft;
+  - `planning_ref_principal_footprint_sqft`.
+
 ---
 
 ## 4. Shared behavior: confidence and citations
@@ -362,7 +373,162 @@ Height (`max_height_ft`) and lot coverage come straight from zone rules and are 
 | FR-X3 | Free summary = the five answer summaries + confidence + map. Paid report = full detail (line items, scenarios, all citations, edge-case notes) + reviewer notes, as a printable page/PDF. |
 | FR-X4 | Order and waitlist: the report page links to the external payment link and the waitlist form (email, optional address, intent, timeline), the same fields as `discovery-kit/landing-page.html`. |
 | FR-X5 | Lead consent: an owner's details are passed to a builder **only** after the owner ticks an explicit, unticked-by-default consent box naming that the details go to builders/lenders. v1 hand-off is manual by the founder. |
-| FR-X6 | Human review checklist (paid report), done by the founder before sending: (1) parcel and zone match the city's map viewer; (2) every limiting rule's citation is opened and read; (3) caveats/warnings each addressed or kept; (4) buildable area looks sane on aerial imagery; (5) cost assumptions are current-year; (6) edge-case flags (§9) handled; (7) refund decision if the lot cannot be answered. Result logged with date and reviewer. |
+| FR-X6 | Human review checklist (paid report), done by the founder before sending: (1) parcel and zone match the city's map viewer; (2) every limiting rule's citation is opened and read; (3) caveats/warnings each addressed or kept; (4) buildable area looks sane on aerial imagery; (5) cost assumptions are current-year; (6) edge-case flags (§9) handled; (7) refund decision if the lot cannot be answered. Result logged with date and reviewer. **(v1.1)** Also applies to every paid permit packet, plus: (8) the site plan PDF matches the lot JSON; (9) each `reviews_triggered` entry has its citation opened. |
+
+## 8c. Functional requirements: (f) Best use of the whole lot **(v1.1)**
+
+Output: `answers.best_use` per CONTRACT v1.1. Option ids, in fixed display order:
+
+| Option id | Meaning | Units added |
+|---|---|---|
+| `adu_detached` | One detached ADU in the buildable area (§6.2) | 1 |
+| `adu_attached_or_internal` | One ADU as an addition or inside the existing structure | 1 |
+| `two_adus` | Two ADUs (any mix of detached / attached / internal), city max 2 per lot | 2 |
+| `convert_to_duplex` | Convert the existing single-family principal building to 2 principal units | 1 |
+| `second_principal_building` | A new detached principal dwelling (1–2 units) on the lot | 1–2 |
+| `max_units` | The most units the rules allow: principal units up to the zone cap (4 mainland, 3 island) plus up to 2 ADUs, minus existing units | `max_total_units − existing_units` |
+
+| ID | Requirement |
+|---|---|
+| FR-F1 | The engine evaluates **all six options** for every lot and emits each one, including disallowed ones, with `allowed` (true/false/null), `blockers[]` naming the rule or data gap, and `citations` (limiting rules first). |
+| FR-F2 | **Zone gate.** If the lot's zone does not permit new 1–4 family dwellings (from rules YAML; today RN-5, RN-6, and B/TOD zones for single-family per the rules report §1.6), then `convert_to_duplex`, `second_principal_building` and `max_units` get `allowed=false`, a blocker citing the zone rule, and **must never be recommended**. ADU options are still evaluated (ADUs are allowed on any lot with a legal residential use, Sec. 6.6.2(A)(1)). Island zones IR-1/IR-2 allow only 1–2 family buildings, so `second_principal_building` is limited to what the island unit cap (3, excl. ADUs) and lot area allow. |
+| FR-F3 | **Per-option checks** (all values from the rules YAML; null → `allowed=null` + caveat; never guessed): see the per-option list below this table. |
+| FR-F4 | **Money per option** (from `config/cost_assumptions.yaml`; missing assumptions → null + caveat): `est_cost` low/likely/high, `est_monthly_income` (long-term rent scenario for the added units), `annual_net_cash_flow`, `payback_years` (same definitions as FR-E7). **`value_added_estimate`** = (added annual NOI ÷ `value_cap_rate`) − `est_cost`, computed at low/likely/high. Pessimistic means low income with high cost. `value_cap_rate` is a new named assumption. It is a planning figure, labelled "not an appraisal". |
+| FR-F5 | **Option confidence** follows §4.3, with these caps: `adu_detached` uncapped. `adu_attached_or_internal`, `two_adus` and `convert_to_duplex` are capped at **0.74 (medium)**, because their layout isn't drawn. `second_principal_building` and `max_units` are capped at **0.49 (low)** unless a footprint check fits all principal setbacks. Any `conflicting` limiting rule caps the option at low. |
+| FR-F6 | **Recommendation logic.** Among options with `allowed=true` **and** `confidence ≥ 0.5` (medium or high), `recommended_option_id` is the one with the highest `value_added_estimate.likely`. Ties go to fewer reviews triggered, then to fewer units (simpler). If no option qualifies, `recommended_option_id = null` and the summary says **"Needs info"** and names the missing rule or data that would unlock an option. Options blocked by FR-F2 are never recommended, whatever their value. |
+| FR-F7 | `best_use.summary` is one plain sentence naming the recommended option and its likely value added, or "Needs info", plus the count of allowed options. Example: "Best use: a detached ADU (likely adds about $X after cost); 3 of 6 options are allowed." `best_use.confidence` = the recommended option's confidence, or ≤ 0.25 if none. |
+| FR-F8 | The UI shows a comparison table of all six options (allowed, units, footprint, likely cost, value added, confidence, blockers) with the recommended option marked in words, not only by color. Disallowed options show their blocker text. |
+
+**FR-F3 per-option checks.** All values come from the rules YAML; a null value gives `allowed=null` plus a caveat and is never guessed.
+- `adu_detached`:
+  - `can_i.adu_allowed`;
+  - a buildable component of at least the state minimum ADU size (190 sq ft);
+  - the 2/3 GFA cap;
+  - not a cottage-court lot (Sec. 7.4.2(D)(3)).
+
+  `buildable_footprint_sqft` = `where.max_adu_footprint_sqft`.
+- `adu_attached_or_internal`:
+  - `can_i.adu_allowed`;
+  - principal GFA known (2/3 cap);
+  - attached ADUs use the principal-dwelling setbacks (§4364-B(4)(B)).
+
+  Not drawn. `buildable_footprint_sqft` is the remaining principal-setback area, or null.
+- `two_adus`:
+  - city max ADUs ≥ 2;
+  - total detached ADU GFA ≤ principal GFA;
+  - either two detached footprints fit with the separation rule, or one detached plus one attached/internal.
+- `convert_to_duplex`:
+  - zone permits 2-family;
+  - existing principal is single-family (assessor units = 1);
+  - min lot area / lot area per unit for 2 units;
+  - flagged as a building-code change of occupancy.
+- `second_principal_building`:
+  - zone permits the building type;
+  - lot area and frontage for the added principal units;
+  - principal setbacks and building separation fit a reference footprint (`planning_ref_principal_footprint_sqft`, planning assumption);
+  - shoreland per-unit area if in shoreland.
+- `max_units`:
+  - unit cap from `max_total_units`;
+  - existing units;
+  - island cap;
+  - shoreland per-unit area.
+
+  Count only; no layout.
+
+## 8d. Functional requirements: (g) Permit readiness **(v1.1)**
+
+Output: `answers.permit_readiness` per CONTRACT v1.1. It is computed for the **recommended best-use option**. If there is no recommendation, it is computed for `adu_detached`, and the summary says so.
+
+| ID | Requirement |
+|---|---|
+| FR-G1 | **Status logic**, evaluated in order: see the list below this table. The summary names the deciding item(s). |
+| FR-G2 | **Checklist items** are derived from data and rules, each with `id`, `item`, `status` (have / needed / unknown / blocker), `source` (data / rule / owner / builder), `note` and `citation`. Minimum set: see the item table below this table. Items `needed` from owner or builder are normal and don't stop `ready_to_design`. |
+| FR-G3 | **Reviews triggered**: one entry per type that applies, with `why` and `citation`. See the review table below this table. |
+| FR-G4 | `planning_board` is **never** emitted for any best-use option (ADUs and structures of ≤ 4 units are exempt under 30-A §4364-A(5-A), LD 2173 / P.L. 2025 c.733; c.385 for ≤ 4 units from 2026-07-01; ADU provision effective 2027-07-01). Instead, checklist item `planning_board_not_required` has `status: have`, `source: rule`, with that citation and the effective-date note. If the rules YAML ever marks this rule `conflicting`, permit_readiness confidence is capped at low. |
+| FR-G5 | **Permit path** (`permit_path[]`): ordered steps with `who` and `typical_duration`. Durations are named assumptions (`permit_duration_*`, founder estimates until validated); null → "unknown". Steps: (1) survey and design (builder/designer); (2) historic CoA, if triggered (staff or HPB); (3) shoreland / flood permits, if triggered; (4) building permit application to Permitting & Inspections, with site plan, plans and sewer/water info; (5) review and fees paid; (6) inspections; (7) certificate of occupancy, with water/wastewater proof (§4364-B(7)). |
+| FR-G6 | **Fees estimate** (`fees_estimate` low/likely/high + `assumption_ids`): sum of building permit fee (`permit_fee_per_1000` × hard cost + `permit_fixed_fees`), impact fees per added unit (Ch. 14 Tables 15-A/15-B, 2018 base adjusted yearly: parks + transportation, by unit type; wastewater by meter size), connection fees (`impact_and_connection_fees`), and review fees for triggered reviews (`fee_historic_coa`, `fee_shoreland`, `fee_flood_permit`; new assumptions, null until sourced). The summary states the fee year and that the city's current schedule governs. |
+| FR-G7 | **Site plan PDF** (`site_plan_pdf`), generated by `src/lotcheck/siteplan/` into `web/public/data/plans/<lot_id>.pdf`. Requirements: see the list below this table. `site_plan_pdf: null` if the lot has no buildable area and no allowed option; the checklist then shows `site_plan_preliminary: blocker`. |
+| FR-G8 | `permit_readiness.confidence` = min(confidence of the option evaluated, min rule_conf of rules behind triggered reviews) × data-quality factor (§4.3). Label per CONTRACT. |
+
+**FR-G1 status logic.** Evaluated in this order:
+1. **`likely_blocked`** if any of these holds:
+   - no best-use option has `allowed=true`;
+   - the evaluated option has a checklist item with `status: blocker`. Examples:
+     - condo without association approval (EC-5);
+     - shoreland per-unit area fails (EC-3);
+     - lot not on an accepted street of at least 20 ft where Sec. 6.4.1 requires one.
+2. **`needs_info`** if any of these holds:
+   - `recommended_option_id` is null;
+   - the evaluated option's confidence is < 0.5;
+   - any checklist item marked *required to decide* has `status: unknown`. Examples: sewer availability on islands, principal GFA for the 2/3 cap, street acceptance.
+3. **`ready_to_design`** otherwise.
+
+**FR-G2 minimum checklist items.**
+
+| Item id | What it covers |
+|---|---|
+| `zone_confirmed` | data |
+| `overlays_checked` | data |
+| `buildable_area` | data + rule |
+| `principal_gfa` | data gap 6: usually `unknown` → owner/builder supplies |
+| `existing_units` | assessor |
+| `street_access` | Sec. 6.4.1, accepted street ≥ 20 ft; data gap 4 → often `unknown` |
+| `sewer_available` | city sewer-access parcels layer; islands EC-1 |
+| `water_service` | |
+| `ledge` | SSURGO; `unknown` → "test pit advised" |
+| `crane_access` | FR-D4 |
+| `boundary_survey` | `needed`, builder |
+| `site_plan_preliminary` | `have` once the PDF exists |
+| `floor_plans_elevations` | `needed`, builder/designer |
+| `owner_authorization` | `needed`, owner |
+| `historic_coa_application` | if triggered |
+| `shoreland_permit` | if triggered |
+| `flood_permit_and_elevation_certificate` | if triggered |
+| `condo_association_approval` | if condo; `blocker` until given |
+| `planning_board_not_required` | FR-G4 |
+
+**FR-G3 reviews triggered.**
+
+| Type | Triggered when | Detail and citation |
+|---|---|---|
+| `historic_coa` | Lot in a local historic district and the option involves new construction or exterior work visible from a public way | Staff review for ≤ 500 sq ft and Historic Preservation Board above that (Ch. 14 Sec. 16.5.1, Table 16-A). Internal ADUs with no visible exterior change are exempt; note it. |
+| `shoreland` | Lot intersects the shoreland overlay | 75 ft structure setback, 20% non-vegetated cap (Sec. 11.4.1); per-unit area (conflicting rule → caveat). |
+| `flood` | The option's footprint or buildable area intersects the SFHA | Flood Hazard Development Permit; lowest floor 2 ft above BFE; VE rules (Sec. 12.4). |
+| `site_plan` | Only if the rules YAML defines a site-plan-review threshold the option meets | Null threshold → not emitted, with a caveat "site plan review threshold not verified". |
+| `sewer_connection` | Every option that adds a dwelling unit on a sewered lot | New or upsized lateral and wastewater impact fee (P&I ADU handout; Table 15-B). On unsewered island lots: septic site evaluation instead (EC-1). |
+| `sprinkler` | Only when the option creates a structure containing **more than 2 dwelling units** (25 M.R.S. §2463-B as amended 2025-09-24) | Examples: attached/internal ADU in an existing 2-family; `convert_to_duplex` plus an internal ADU; `max_units`. A detached 1-unit ADU does **not** trigger it. The 2025 city FAQ ("may require") is superseded per rules conflict 7. |
+
+**FR-G7 site plan PDF requirements.**
+- Vector PDF, letter or tabloid, at a stated scale (1" = 10/20/30 ft chosen to fit) with a scale bar and a north arrow.
+- Shows:
+  - lot lines with bearings-free dimensions in feet (EPSG:26856);
+  - abutting street names;
+  - existing building footprints;
+  - setback lines with values and rule ids;
+  - buildable area;
+  - the proposed footprint of the evaluated option, with distances to lot lines and buildings;
+  - overlays hatched (shoreland, SFHA, historic boundary);
+  - the crane / truck path, if computed.
+- A title block with:
+  - address and parcel id (verbatim, including the double space);
+  - zone;
+  - lot area;
+  - `data_versions` and `generated_at`;
+  - "Prepared by Lot Check Portland";
+  - an optional builder name (FR-H4).
+- Every sheet carries **"PRELIMINARY — NOT FOR CONSTRUCTION — verify with a survey and Portland Permitting & Inspections"**.
+- No surveyor or engineer stamp, and no "approved" language (NFR-6).
+
+## 8e. Functional requirements: builder flow and homeowner match **(v1.1)**
+
+| ID | Requirement |
+|---|---|
+| FR-H1 | **Batch input:** paste up to 50 addresses (one per line) or upload a CSV with an `address` column; matching runs in the browser against `address-index.json` (NFR-4: no address leaves the browser). Each row shows matched / not found / several parcels (EC-6, EC-11). |
+| FR-H2 | **Results table:** one row per matched address with the columns in §2.1 step 2; sortable; filter by `permit_readiness.status`; export as CSV (generated client-side). |
+| FR-H3 | **Packet download:** one action produces the permit-ready packet for a lot: report PDF (answers a–g, citations appendix), `site_plan_pdf`, checklist as PDF and CSV, reviews and fees page. If `site_plan_pdf` is null, the packet is still produced and says why the site plan is missing. Paid packets are released after FR-X6 review (founder emails them in v1.1). |
+| FR-H4 | **Branded report:** the builder enters company name, contact and an optional logo (stored only in the browser's local storage). The printable report and packet show them on the cover and footer as "Prepared for you by <builder>, using Lot Check Portland". Disclaimer, confidence and citations cannot be removed. Branding never changes numbers. |
+| FR-H5 | **Homeowner "Get matched with a builder":** the primary CTA on the homeowner report. Form fields: email, address (prefilled), goal, timeline, budget range, owner-occupant (yes/no), and an unticked consent box (FR-X5). Submissions go to the same form store as the waitlist. The founder makes matches by hand. No automated routing. |
+| FR-H6 | **Usage counting (for pricing tests):** count pre-checks and packet downloads per builder by a builder code entered on the page (no accounts), using cookie-less events that contain no address or lot_id (NFR-4). |
 
 ---
 
@@ -436,24 +602,47 @@ Tests live in `tests/acceptance/` (engine) and web e2e tests in `web/`. Each AC 
 | AC-30 | **Given** each row of `data/test_addresses.csv`, **when** the engine runs, **then** the category expectations in §12 hold. | §12 |
 | AC-31 | **Given** the permit-record validation set, **then** the targets in §13.2 are met or the gap is reported in `validation/` with reasons. | §13.2 |
 
+### 11.1 v1.1 acceptance criteria: best use, permit readiness, builder flow **(v1.1)**
+
+| AC | Given / When / Then | Maps to |
+|---|---|---|
+| AC-32 | **Given** any exported lot, **when** `best_use` is not null, **then** it lists exactly the six option ids in the fixed order, each with `allowed`, `units_added`, `confidence`, `confidence_label`, ≥ 1 citation, and `blockers` non-empty whenever `allowed` is false or null. | FR-F1 |
+| AC-33 | **Given** a lot in a zone where the rules YAML says new 1–4 family dwellings are not permitted (e.g., RN-5 or RN-6), **when** the engine runs, **then** `convert_to_duplex`, `second_principal_building` and `max_units` have `allowed=false` with a blocker citing the zone rule, and `recommended_option_id` is not any of them. | FR-F2, FR-F6 |
+| AC-34 | **Given** a lot with two allowed options of confidence ≥ 0.5 whose `value_added_estimate.likely` values are A > B, **when** the engine runs, **then** `recommended_option_id` is option A. **Given** the higher-value option has confidence 0.49, **then** the lower-value option with confidence ≥ 0.5 is recommended instead. | FR-F6 |
+| AC-35 | **Given** a lot where no option has `allowed=true` with confidence ≥ 0.5, **when** the engine runs, **then** `recommended_option_id=null`, `best_use.summary` contains "Needs info", names at least one missing rule or input, and `permit_readiness.status` is `needs_info` or `likely_blocked`. | FR-F6, FR-G1 |
+| AC-36 | **Given** any option, **then** `value_added_estimate.low ≤ likely ≤ high`, `est_cost.low ≤ likely ≤ high`, and `value_added_estimate.likely` equals (12 × likely added NOI per month ÷ `value_cap_rate`) − `est_cost.likely` within $1, or null with a caveat if any input is null. | FR-F4 |
+| AC-37 | **Given** options other than `adu_detached`, **then** `adu_attached_or_internal`, `two_adus` and `convert_to_duplex` have confidence ≤ 0.74, and `second_principal_building` and `max_units` ≤ 0.49 unless a footprint check passed (recorded in caveats). | FR-F5 |
+| AC-38 | **Given** a lot with a recommended option, confidence ≥ 0.5, no checklist `blocker` and no required `unknown` item, **then** `permit_readiness.status = "ready_to_design"`. **Given** the same lot with principal GFA unknown, **then** status is `needs_info` and the `principal_gfa` item is `unknown`. **Given** a condo without association approval, **then** status is `likely_blocked`. | FR-G1, FR-G2, EC-5 |
+| AC-39 | **Given** a lot in a historic district and an option with visible exterior work, **then** `reviews_triggered` contains `historic_coa` with a Sec. 16.5.1 / Table 16-A citation and the `why` says staff (≤ 500 sq ft) or Board (> 500 sq ft) by the option's size; **given** `adu_attached_or_internal` with no exterior change, **then** the note says the work may be exempt. | FR-G3, EC-2 |
+| AC-40 | **Given** a shoreland lot, **then** `reviews_triggered` contains `shoreland`; **given** a lot whose evaluated footprint touches the SFHA, **then** it contains `flood` with the Sec. 12.4 citation. | FR-G3, EC-3, EC-10 |
+| AC-41 | **Given** a detached 1-unit ADU on a single-family lot, **then** `sprinkler` is **not** in `reviews_triggered`; **given** an option that makes a structure with 3+ dwelling units (e.g., internal ADU in an existing two-family), **then** `sprinkler` is present with the 25 M.R.S. §2463-B citation. | FR-G3 |
+| AC-42 | **Given** any lot and any option, **then** `reviews_triggered` never contains `planning_board`, and the checklist contains `planning_board_not_required` with the §4364-A(5-A) citation. | FR-G4 |
+| AC-43 | **Given** any option that adds a unit on a sewered lot, **then** `sewer_connection` is triggered; **given** an island lot with unknown sewer status, **then** checklist `sewer_available` is `unknown` and status is `needs_info`. | FR-G3, EC-1 |
+| AC-44 | **Given** any lot with `fees_estimate`, **then** `low ≤ likely ≤ high`, every `assumption_id` exists in `config/cost_assumptions.yaml`, and the summary states the fee year. | FR-G6 |
+| AC-45 | **Given** a lot with `site_plan_pdf` not null, **when** the PDF is opened, **then** the file exists at `web/public/data/plans/<lot_id>.pdf`, every page contains "PRELIMINARY — NOT FOR CONSTRUCTION — verify with a survey and Portland Permitting & Inspections", the title block shows the parcel id verbatim and `generated_at`, and a scale bar and north arrow are present. | FR-G7 |
+| AC-46 | **Given** a batch of 10 pasted addresses including 1 unknown and 1 that maps to two parcels, **when** the builder runs the batch, **then** the table shows 8 matched rows with status, the unknown row shows the EC-6 options, the multi-parcel row offers a chooser, and no network request contains any address text. | FR-H1, FR-H2, NFR-4 |
+| AC-47 | **Given** a builder has entered branding, **when** a branded report is printed, **then** the builder name appears on the cover and every page footer, and the disclaimer, confidence labels and citations are identical to the unbranded report. | FR-H4, FR-X2 |
+| AC-48 | **Given** the homeowner report, **then** "Get matched with a builder" is the first call to action, the consent box is unticked by default, and a submission without consent is stored as "no builder contact". | FR-H5, FR-X5 |
+| AC-49 | **Given** any lot report or packet text, **then** it contains no "approved" or "guaranteed"; every use of "permit-ready" is in the title "Permit-ready packet (preliminary)"; and "stamped" appears only in the negative disclaimer ("not stamped drawings"). | NFR-6, §14 |
+
 ---
 
-## 12. Test addresses
+## 12. Test addresses **(v1.1: rows filled from `data/test_addresses.csv`)**
 
-The concrete addresses are selected by the Data sources workstream and live in **`data/test_addresses.csv`** (10 real Portland addresses with the reason each was chosen). This spec does not invent addresses. At the time of writing (2026-12-14) that file did not exist yet; when it lands, the engine acceptance test (AC-30) reads it directly, and the table below should be filled with its rows.
+The addresses below come from **`data/test_addresses.csv`**, selected by the Data sources workstream on 2026-12-14. The facts in the table were measured from data: lot area from geometry in EPSG:26856, plus the assessor fields and overlay joins. This spec does not invent addresses. If the CSV changes, the CSV wins, and the engine acceptance test (AC-30) reads it directly.
 
-| # | Category | Address (from `data/test_addresses.csv`) | Engine must output / flag |
-|---|---|---|---|
-| T1 | Typical residential zone #1 (e.g., lower-density RN zone) | *pending CSV* | `adu_allowed=true`; `max_adus` and `max_total_units` from YAML for that zone; non-empty buildable area; no overlays; ledge risk value or `unknown`; all four scenarios; zone citation present. |
-| T2 | Typical residential zone #2 (different RN zone, e.g., denser) | *pending CSV* | Same as T1, with zone-specific setbacks/height/coverage differing from T1 where YAML values differ; citations reference the zone's `city_zone_*` rules. |
-| T3 | Corner lot | *pending CSV* | `is_corner=true`; two or more front lot lines; front setback applied on each street side per corner rule (or conservatively, with "corner-lot rule not verified" caveat); front-yard exclusion considered on each front if the rule applies. |
-| T4 | Historic district | *pending CSV* | `overlays` includes `historic` with Certificate of Appropriateness effect and citation; `adu_allowed` not false due to the overlay; `can_i` label ≤ medium; design-review cost line item. |
-| T5 | Shoreland | *pending CSV* | `overlays` includes `shoreland` (and `resource_protection` if applicable); per-unit lot area/frontage check using shoreland-zone area only; shoreland structure setback subtracted; if values null → `adu_allowed=null` with "can't tell yet". |
-| T6 | Small peninsula lot (< 3,000 sq ft) | *pending CSV* | `area_sqft < 3000`; nonconforming check run (EC-4); buildable area likely small or null with the limiting constraint named; ledge likely `unknown` (urban land) → widened cost; access check likely `crane_ok=false` or null with note. |
-| T7 | Large lot (> 15,000 sq ft) | *pending CSV* | `area_sqft > 15000`; large buildable area; `max_adu_footprint_sqft` limited by ADU size cap or coverage, not by geometry (the limiting term is shown); `crane_ok=true` unless geometry blocks it. |
-| T8 | Existing 2–3 unit building | *pending CSV* | Existing units counted; additional-unit count = `max_total_units − existing`; state ADU rule for 2–3 unit structures cited; rent-control notes mention the owner-occupied 2–4 unit exemption with verification label. |
-| T9 | Flood zone | *pending CSV* | `overlays` includes `flood` with FIRM zone; SFHA hatched, not subtracted (unless floodway/VE prohibited by rule); flood construction cost line item; caveat. |
-| T10 | Peaks Island | *pending CSV* | `overlays` includes `island`; island unit cap from `island_*`; IR zone lot rules applied; sewer/water status reported (EC-1 if no sewer); barge/ferry cost item; STR note mentions the Peaks Island NOO cap; `can_i` label ≤ medium. |
+| # | Category | Address · parcel id · zone | Lot facts (from CSV) | v1 expectations (engine must output / flag) | v1.1 expectations (best_use / permit_readiness) |
+|---|---|---|---|---|---|
+| T01 | Typical residential zone #1 | 46 Birchvale Dr · `272  O006001` · RN-1 | 10,397 sq ft; single family, 1 unit, built 1975; no historic/shoreland/flood | `adu_allowed=true`; `max_adus` and `max_total_units` from YAML for RN-1; non-empty buildable area; no overlays; ledge value or `unknown`; all four scenarios; zone citation. | All six options evaluated. `adu_detached` allowed. RN-1 permits 1–4 family, so conversion and second-building options are evaluated, not blocked by FR-F2. Reviews: `sewer_connection` only. No historic, shoreland, flood or sprinkler. Status `ready_to_design`, or `needs_info` if principal GFA is unknown (data gap 6). |
+| T02 | Typical residential zone #2 | 83 Columbia Rd · `181  F004001` · RN-3 | 5,404 sq ft; single family, built 1926; no overlays | As T1, with RN-3 setbacks/height/coverage where YAML differs; citations reference `city_zone_*` for RN-3. | `adu_detached` uses RN-3 small-accessory setbacks (5 rear / 3 side). `second_principal_building` is likely not allowed or low confidence (small lot, principal setbacks). Reviews: `sewer_connection`. |
+| T03 | Corner lot | 37 Berkshire Rd · `425  G009001` · RN-3 | 7,638 sq ft; corner of Berkshire Rd and St Jude St | `is_corner=true`; ≥ 2 front lot lines; front setback per corner rule, or conservative with the "corner-lot rule not verified" caveat; front-yard exclusion considered on each front. | The site plan PDF labels both streets and shows the corner-side setback. If the corner rule is conflicting or unverified, `adu_detached` confidence is ≤ medium and the reason appears in caveats. |
+| T04 | Historic district | 29 Bowdoin St · `069  C012001` · RN-2 | 8,872 sq ft; West End historic district; built 1906 | `overlays` includes `historic` with Certificate of Appropriateness effect and citation; `adu_allowed` not false due to the overlay; `can_i` ≤ medium; design-review cost item. | `reviews_triggered` has `historic_coa` for `adu_detached`: staff for ≤ 500 sq ft, Board above (AC-39). `adu_attached_or_internal` notes a possible exemption for non-visible interior work. The checklist has `historic_coa_application: needed`. |
+| T05 | Shoreland | 3 Helene St · `433  D001001` · RN-3 | 6,450 sq ft; shoreland overlay covers 100% | `overlays` includes `shoreland`; per-unit lot area / frontage check on the shoreland portion; shoreland setback subtracted; null values → `adu_allowed=null`, "can't tell yet". | `shoreland` review triggered. The per-unit shoreland rule is `conflicting` (rules conflict 3), so options that add units are capped at low. Expected: `recommended_option_id=null`, summary "Needs info", status `needs_info` (AC-35). |
+| T06 | Small peninsula lot (< 3,000 sq ft) | 16 Ponce St · `017  G040001` · RN-4 | 966 sq ft (below the RN-4 2,000 sq ft minimum) | `area_sqft < 3000`; nonconforming warning (EC-4); buildable area small or null with the limiting constraint named; ledge likely `unknown`; access likely `crane_ok=false` or null. | `adu_detached` likely not allowed (no 190 sq ft component). `convert_to_duplex`, `second_principal_building` and `max_units` blocked by lot area. `adu_attached_or_internal` may be allowed if GFA is known. Status `needs_info` or `likely_blocked`; never `ready_to_design` with an option whose footprint is null. |
+| T07 | Large lot (> 15,000 sq ft) | 1563 Westbrook St · `256  B005001` · RN-1 | 19,099 sq ft; single family, built 1950; no overlays | `area_sqft > 15000`; large buildable area; `max_adu_footprint_sqft` limited by size cap or coverage, not geometry; `crane_ok=true` unless geometry blocks. | `two_adus` and `second_principal_building` evaluated with footprint checks. The recommendation follows FR-F6 value ranking. Detached-only options don't trigger `sprinkler`. Status `ready_to_design` if GFA is known. |
+| T08 | Existing 2–3 unit building | 46 Carriage Ln · `342  A031001` · RN-3 | 17,634 sq ft; two family (2 units), built 2005 | Existing units counted; additional = `max_total_units − existing`; state ADU rule for 2–3 unit structures cited; rent-control notes mention the owner-occupied 2–4 unit exemption. | `convert_to_duplex` is `allowed=false` (already 2 units), with a blocker. `adu_attached_or_internal` in the existing two-family would make a 3-unit structure, so `sprinkler` is triggered (AC-41). `max_units` = 4 + 2 ADUs − 2 existing, count only. |
+| T09 | Flood zone (partial) + shoreland | 16 Levia St · `263  D001001` · RN-1 | 21,385 sq ft; 13% SFHA (AE); 25% shoreland; built 1900 | `overlays` includes `flood` with FIRM zone; SFHA hatched, not subtracted; flood cost item; caveat. | `flood` review triggered only if the evaluated footprint touches the SFHA (otherwise a caveat). `shoreland` is triggered. The site plan PDF hatches both. Option placement should prefer the non-SFHA part of the lot. |
+| T10 | Peaks Island | 13 Elizabeth St · `087  Z024001` · IR-2 | 5,600 sq ft; Peaks Island; outside shoreland and SFHA; built 1901 | `overlays` includes `island`; island unit cap from `island_*`; IR-2 lot rules (small island lot); sewer/water status (EC-1); barge/ferry cost; STR note mentions the Peaks NOO cap; `can_i` ≤ medium. | IR-2 allows only 1–2 family, so `second_principal_building` and `max_units` are limited by the island cap and IR-2 lot area. Checklist `sewer_available` is `unknown` unless the sewer-access layer covers it, giving status `needs_info` (AC-43). |
 
 Every test address must also satisfy AC-01, AC-13, AC-15 and AC-28.
 
@@ -461,15 +650,35 @@ Every test address must also satisfy AC-01, AC-13, AC-15 and AC-28.
 
 ## 13. Success metrics
 
-### 13.1 Business (go/no-go, 4 weeks from first interview)
+### 13.1 Business (go/no-go, 4 weeks from first interview) **(v1.1 rewritten)**
+**GO targets (both required; tracked in `discovery-kit/go-no-go-tracker.xlsx`, Go-No-Go tab):**
+
 | Metric | Target | Source |
 |---|---|---|
-| Paid $79 reports | **≥ 3 homeowners** | Payment link records + go/no-go tracker |
-| Builders/dealers committing in writing to pay per lead | **≥ 2** | Email "yes" replies logged in tracker |
-| Report delivery time (paid) | ≤ 5 business days, 100% | Review log |
+| Builders / modular dealers / design-build firms committing **in writing** to pay per pre-check or by subscription | **≥ 3** | Email "yes" logged on the Builders tab (Willing to pay us? = Yes, Commitment type = Pre-checks / Subscription / both) |
+| Builders who **used a sample permit packet on a real job** (live bid, estimate or permit application) | **≥ 2** | Builders tab: Used packet on a real job? = Yes + job reference |
+
+**Supporting metrics (no GO effect):**
+
+| Metric | Target / use | Source |
+|---|---|---|
+| Builder interviews | ≥ 10 (incl. ≥ 2 modular/prefab, ≥ 2 design-build) | Tracker |
+| Sample permit packets sent | ≥ 4 | Tracker |
+| Committed price per pre-check / subscription | Compare with hypotheses ($15–$49; $99–$299/mo); packet $199–$399 | Tracker averages |
+| Dead site visits per month × hours per visit (builder estimates) | Sizes the pain; used for pricing anchor | Tracker |
+| Free trial pre-checks delivered | Tracked (5 per builder) | Tracker / FR-H6 |
+| Builder page → trial signup rate | Tracked; benchmark for week 5 | Funnel tab |
+| Homeowners paying $79 (not refunded) | ≥ 3 (supporting only, was a v1 GO target) | Payment records |
+| Homeowners requesting a builder match (with consent) | Tracked | Match form |
+| Homeowners who already used the Maine ADU Guide | Tracked (how commoditized "can I build?" is) | Homeowners tab |
+| Packet delivery time (paid) | ≤ 5 business days, 100% | Review log |
 | Refunds because "we couldn't answer your lot" | ≤ 1 of first 5 | Review log |
-| Free report → order click rate | Tracked (no target in v1; benchmark for week 5) | Cookie-less event count |
-| Leads meeting the qualified-lead definition (owner-occupant, lot checked, budget stated, start ≤ 12 months, consent given) | Tracked; ≥ 3 to send to committed builders | Waitlist/order form |
+
+**Product usage metrics (once builders use it):**
+- median time from address to pre-check result < 1 minute;
+- share of pre-checks with status `needs_info` (target: falling week over week as rules and data gaps close);
+- builder agreement with the recommended best-use option (asked after each packet; target ≥ 70% "reasonable");
+- permit surprises reported by builders after using a packet (target: 0 reviews missed that the packet said were not triggered).
 
 ### 13.2 Product accuracy (validation against permit records, `validation/`)
 | Metric | Target for v1 |
@@ -478,21 +687,31 @@ Every test address must also satisfy AC-01, AC-13, AC-15 and AC-28.
 | Of those, the built ADU footprint (from building footprints/permit site plan) lies ≥ 80% inside the engine's buildable area | ≥ 75% of lots |
 | Test addresses passing all §12 expectations | 10 / 10 |
 | Limiting rules with `verification` ≥ `primary_snippet` before paid reports go out | ≥ 80% of rules used in limiting positions (otherwise the report labels say so) |
+| **(v1.1)** For issued ADU permits, the reviews the permit record shows (historic CoA, shoreland, flood) vs. `reviews_triggered` | 0 missed reviews; false positives reported |
+| **(v1.1)** For issued permits with fee records, actual fees within `fees_estimate` low–high | ≥ 70% of lots |
+| **(v1.1)** Accuracy published on the builder page and report footer | Updated with each validation run |
 
 ---
 
-## 14. Out of scope for v1
+## 14. Out of scope for v1 (and v1.1)
 
-- Permit drawings, site plans for submission, or stamped documents.
-- A builder marketplace, bidding, builder profiles or automated lead routing (v1 = manual hand-off with consent).
+**(v1.1) Explicitly out of scope for the builder product:**
+- **Stamped drawings** or any architect/engineer seal; construction drawings, floor plans or elevations.
+- **Structural design**, energy code compliance (beyond cost assumptions), or septic design.
+- **Submitting permits on behalf of anyone** (owner or builder), or communicating with the city for them; filling in city forms on their behalf.
+- **Payments in the app**, accounts, logins and builder billing (external payment links or invoices only); automated builder subscriptions.
+- A **boundary survey** or any statement that lot lines are exact (the site plan is preliminary).
+- Laying out or costing `second_principal_building` and `max_units` beyond a count and a reference-footprint check; LD 2003 / §4364 affordable density bonus projects.
+- Automated homeowner-to-builder routing, bidding or builder ratings (matches are made by hand).
+- Realtor "ADU potential" listing reports (discovery only, Script C).
+
+**Unchanged from v1:**
 - Towns other than Portland, Maine (including South Portland, Westbrook, Falmouth).
-- Payment processing in the app (external payment link only), accounts/logins.
-- Attached or internal ADU layouts and garage conversions (mentioned as options, not drawn or costed).
-- Multi-unit development beyond ADU feasibility: the report gives the allowed unit count but does not lay out or cost 2–4 principal units or LD 2003 / §4364 affordable density bonus projects.
+- Attached or internal ADU **layouts** and garage conversions: evaluated as `best_use` options (count, cap checks, rough cost) but not drawn.
 - Short-term rental income modeling (rules notes only).
-- Financing/loan modeling, tax advice, appraisal impact.
+- Financing/loan modeling, tax advice, appraisal (the `value_added_estimate` is a planning figure, not an appraisal).
 - Overhead wire, tree, slope/grading, and street-width analysis (access check is geometric only).
-- Septic design or soils testing; utility capacity checks with Portland Water District.
+- Utility capacity checks with Portland Water District; soils testing.
 - Legal advice or determinations; any statement that a project "will be approved".
 - Real-time data (all data is pre-computed with stated data versions).
 
@@ -502,7 +721,7 @@ Every test address must also satisfy AC-01, AC-13, AC-15 and AC-28.
 
 - **Always:** read rule values from the YAML and cost/rent values from `config/cost_assumptions.yaml`; carry citations and assumption ids through to the JSON; return null + caveat for unknowns; keep CRS rules from CONTRACT; write tests for each AC you implement; show the disclaimer.
 - **Ask first:** changing the CONTRACT JSON schema or confidence mapping; adding a modeled STR scenario; adding any server-side handling of addresses or emails; adding a new data source host; changing the planning defaults in §6.2.
-- **Never:** hard-code a zoning value in code; present `secondary`/`unverified` rules as certain; send addresses to third-party analytics; share owner contact details with builders without consent; charge or describe builder fees as a percentage of a job.
+- **Never:** hard-code a zoning value in code; present `secondary`/`unverified` rules as certain; send addresses to third-party analytics; share owner contact details with builders without consent; charge or describe builder fees as a percentage of a job. **(v1.1)** Never recommend a best-use option that is blocked by the zone gate (FR-F2); never emit `planning_board` as a triggered review; never omit the PRELIMINARY stamp from a site plan; never let builder branding alter disclaimer, confidence or citations.
 
 ---
 
@@ -518,6 +737,10 @@ Every test address must also satisfy AC-01, AC-13, AC-15 and AC-28.
 | Liability / unauthorized practice concerns | Legal exposure | Disclaimer everywhere; no "approved" language; human review; refund policy. |
 | Real-estate licensing if lead fees look like commissions | Regulatory | Flat per-lead fees only, documented in builder agreements. |
 | Small sample (3 payers) is noisy | Wrong go/no-go call | Track objections and order-click rate alongside the hard targets. |
+| **(v1.1)** Free Maine ADU Guide wizard is "good enough" for builders | No willingness to pay | Sell what it doesn't give (drawn area, best use, permit packet, accuracy); test in Script A; watch "Used Maine ADU Guide?" answers. |
+| **(v1.1)** A permit packet that misses a review or fee damages builder trust | Lost customers, liability | Conservative triggers (unknown → listed as "check"), PRELIMINARY stamp, human review (FR-X6 8–9), validation against permit records (§13.2). |
+| **(v1.1)** Best-use values look like appraisals | Liability; owners over-borrow | Label "planning estimate, not an appraisal"; show ranges; cap confidence for undrawn options (FR-F5). |
+| **(v1.1)** Principal GFA unknown on most lots (data gap 6) | Many `needs_info` statuses | Ask the builder/owner for GFA in the flow; request assessor building-area fields. |
 
 ### 16.2 Open questions (founder / city)
 1. **Corner lots:** does Portland apply the front setback to both street sides for accessory structures/detached ADUs? (Engine default: yes, conservatively.)
@@ -532,3 +755,9 @@ Every test address must also satisfy AC-01, AC-13, AC-15 and AC-28.
 10. **Rent control:** are new-construction units and furnished 30+ day stays covered? Are exempt ADUs still subject to the 90-day notice rules?
 11. **Paid report format:** printable web page vs. PDF? (Spec assumes printable page + PDF export.)
 12. **Founder decision:** is a reference 1-bedroom ADU the right default for costing, or should the user pick size/bedrooms in v1?
+13. **(v1.1) Site plan review threshold:** does any ADU or ≤ 4-unit project in Portland trigger site plan review (and at what size)? Until known, `site_plan` is not emitted and a caveat is shown.
+14. **(v1.1) Current fees:** current Portland building-permit fee schedule, impact-fee adjustment factor since 2018, historic CoA / shoreland / flood permit fees.
+15. **(v1.1) Founder decision:** do builders pay for homeowner matches (flat fee per match), or are matches a free perk of the subscription? (Must stay flat, never a percentage.)
+16. **(v1.1) Founder decision:** subscription allowance (pre-checks per month) and whether packets are included or extra; set from discovery numbers.
+17. **(v1.1) Value-added cap rate:** which `value_cap_rate` and source (local sales of 2–4 unit properties) to use for ranking options.
+18. **(v1.1) Second principal building:** does Portland allow two principal buildings on one RN lot (and with what separation), or must added principal units be in one structure?

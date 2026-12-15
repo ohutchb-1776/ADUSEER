@@ -32,8 +32,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 from shapely import wkb
-from shapely.geometry import Point
-from shapely.ops import transform
+from shapely.ops import unary_union
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
@@ -215,7 +214,10 @@ def match_parcel(conn, pm: Permit) -> tuple[str | None, str, str]:
         lot_id, pid = rows[0]
         note = ""
         if cbl and " ".join((pid or "").split()) != cbl:
-            note = f"point parcel {pid} != permit CBL {cbl}"
+            known = conn.execute("SELECT 1 FROM lc.lot_facts WHERE regexp_replace(parcel_id,'\\s+',' ','g') = %s",
+                                 (cbl,)).fetchone()
+            note = (f"point parcel {' '.join(pid.split())} != permit CBL {cbl}"
+                    + ("" if known else " (permit CBL not in parcel layer)"))
         return lot_id, "point_in_parcel", note
     if cbl:
         r = conn.execute("SELECT lot_id FROM lc.lot_facts WHERE regexp_replace(parcel_id,'\\s+',' ','g') = %s",
@@ -386,6 +388,9 @@ def evaluate_permit(conn, ctx, pm: Permit, taken: dict[str, set]) -> dict:
         where_confidence=wh.get("confidence"), where_label=wh.get("confidence_label"),
         where_limited_by="|".join(wh.get("limiting_constraints") or []) if isinstance(wh.get("limiting_constraints"), list) else wh.get("limiting_constraints"),
     )
+    shore = [o.geom for o in lot.overlays if o.type in ("shoreland", "resource_protection") and o.geom is not None]
+    shore_u = unary_union(shore) if shore else None
+    row["shoreland_pct_of_lot"] = round(100 * shore_u.area / lot.area_sqft, 1) if shore_u is not None else 0.0
     soft = soft_issues(ci, pm)
     row["soft_issues"] = "|".join(soft)
     if ci["adu_allowed"] is True:
@@ -399,13 +404,16 @@ def evaluate_permit(conn, ctx, pm: Permit, taken: dict[str, set]) -> dict:
     row["n_buildings_mapped"] = len(fps)
     eff_type = pm.adu_type
     if eff_type == "garage_unclear":
-        eff_type = "detached_conversion" if len([f for f in fps if f["sqft"] >= 100]) >= 2 else "attached_or_internal"
+        # a second mapped building of garage size (>= 200 sq ft; sheds are smaller) -> treat the garage as detached
+        eff_type = "detached_conversion" if len([f for f in fps if f["sqft"] >= 200]) >= 2 else "attached_or_internal"
     row["adu_type_effective"] = eff_type
     if eff_type.startswith("detached"):
         fp, fp_note = pick_adu_footprint(fps, pm, taken.setdefault(lot_id, set()))
         if fp is not None:
             taken[lot_id].add(fp["fid"])
             row.update(fp_sqft=round(fp["sqft"]), fp_status=fp["status"], fp_note=fp_note)
+            if shore_u is not None:
+                row["fp_in_shoreland_pct"] = round(100 * fp["geom"].intersection(shore_u).area / fp["geom"].area, 1)
             try:
                 row.update(where_check(conn, ctx, lot, pm, fp))
             except Exception as e:
@@ -472,10 +480,10 @@ def write_accuracy(rows: list[dict], path: Path) -> None:
         L.append(f"| {cat} | {len(rs)} | {rs[0].get('fix_owner') or ''} | "
                  f"{', '.join(r['permit_no'] + ' ' + r['address'] for r in rs[:4])}{' …' if len(rs) > 4 else ''} |")
     L += ["", "## Disagreements and can't-tell cases", "",
-          "| permit | address | engine zone | overlays | land use (assessor 2023) | category | cause |", "|---|---|---|---|---|---|---|"]
+          "| permit | address | engine zone | overlays (shoreland % of lot) | land use (assessor 2023) | category | cause |", "|---|---|---|---|---|---|---|"]
     for r in rows:
         if r["outcome"] != "agree":
-            L.append(f"| {r['permit_no']} | {r['address']} | {r.get('engine_zone', '')} | {r.get('overlays', '')} | "
+            L.append(f"| {r['permit_no']} | {r['address']} | {r.get('engine_zone', '')} | {r.get('overlays', '')} ({r.get('shoreland_pct_of_lot', '')}%) | "
                      f"{r.get('land_use', '')} | {r['category']} | {r.get('cause', '')} |")
     soft = [r for r in ev if r.get("soft_issues")]
     L += ["", "## Agreed, with caveats worth checking", "",
@@ -521,11 +529,11 @@ def _group(rows, key):
 FIELDS = ["permit_no", "address", "cbl", "issue_date", "issue_date_source", "rules_era", "selection", "adu_count",
           "adu_type", "type_certainty", "adu_type_effective", "existing_units", "work_class", "status", "sqft",
           "zone_in_permit", "historic_in_permit", "lot_id", "match_method", "match_note", "engine_zone", "zone_share",
-          "zone_matches_permit", "overlays", "land_use", "assessor_units", "lot_area_sqft", "is_corner", "adu_allowed",
+          "zone_matches_permit", "overlays", "shoreland_pct_of_lot", "land_use", "assessor_units", "lot_area_sqft", "is_corner", "adu_allowed",
           "max_adus", "max_total_units", "principal_structure", "can_i_confidence", "can_i_label", "outcome", "category",
           "cause", "fix_owner", "soft_issues", "can_i_summary", "where_buildable_sqft", "where_max_footprint_sqft",
           "where_confidence", "where_label", "where_limited_by", "n_buildings_mapped", "fp_sqft", "fp_status", "fp_note",
-          "fp_buildable_sqft", "fp_overlap_pct", "fp_violations", "description"]
+          "fp_in_shoreland_pct", "fp_buildable_sqft", "fp_overlap_pct", "fp_violations", "description"]
 
 
 def run(limit: int | None = None, out_dir: Path | None = None, permits: list[Permit] | None = None) -> list[dict]:
