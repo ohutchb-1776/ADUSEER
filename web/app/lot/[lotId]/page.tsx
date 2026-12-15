@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CanIAnswerRow, Citations, CostAnswerRow, EarningsAnswerRow, WhereAnswerRow } from "@/components/answers";
@@ -5,7 +6,6 @@ import { BestUseRow, PermitReadinessRow } from "@/components/builder-answers";
 import LotPlan from "@/components/LotPlan";
 import ShareButton from "@/components/ShareButton";
 import ReportRequestForm from "@/components/ReportRequestForm";
-import AddressSearch from "@/components/AddressSearch";
 import { loadLotReport, publicDataFileExists } from "@/lib/data";
 import { sqft } from "@/lib/format";
 import { buildPlan } from "@/lib/plan";
@@ -31,15 +31,8 @@ export default async function LotPage({ params }: PageProps<"/lot/[lotId]">) {
   const { lotId } = await params;
   const res = await loadLotReport(lotId);
 
-  if (res.status === "not_found") {
-    return (
-      <div className="wrap error-state">
-        <h1>We don’t have a report for that lot</h1>
-        <p>The link may be out of date, or this lot isn’t in our list yet. Search for the address again:</p>
-        <AddressSearch />
-      </div>
-    );
-  }
+  // Renders ./not-found.tsx with a real 404 status.
+  if (res.status === "not_found") notFound();
 
   if (res.status === "invalid") {
     return (
@@ -84,7 +77,7 @@ export default async function LotPage({ params }: PageProps<"/lot/[lotId]">) {
               <dt>Zone</dt>
               <dd>
                 {r.zone.code}
-                {r.zone.name ? `, ${r.zone.name}` : ""}
+                {r.zone.name && r.zone.name !== r.zone.code ? `, ${r.zone.name}` : ""}
               </dd>
             </div>
             <div>
