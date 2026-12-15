@@ -367,6 +367,7 @@ def answer_best_use(report: dict, lc, ctx, res, access: dict, principal) -> dict
         cits = [cit("city_zone_max_units_per_lot"), cit("city_zone_permitted_dwelling_types"),
                 cit("city_zone_side_setback_principal_ft"), cit("state_no_planning_board_adu")]
         units_added = n_units
+        extra_cost = []
         if adus:
             extra_cost = [v for k, v in priced.items() if k in ("adu_detached", "adu_attached_or_internal")][:adus]
             if extra_cost:
@@ -380,8 +381,12 @@ def answer_best_use(report: dict, lc, ctx, res, access: dict, principal) -> dict
                     conf=conf, citations=cits, notes=notes,
                     extra={"proposed_building": ({"geometry": to_geojson(place.geom), "footprint_sqft": _r(place.footprint_sqft),
                                                   "distance_to_house_ft": place.distance_to_house_ft} if place else None)})
-        if adus:
-            o["est_monthly_income"] = None  # mixed units: see the per-option notes
+        if adus and extra_cost:
+            parts = [_lt(earn)] + [_lt(e) for _, e in extra_cost]
+            noi = sum(x["annual_noi"] for x in parts)
+            o["est_monthly_income"] = sum(x["monthly_income"] for x in parts)
+            o["annual_net_cash_flow"] = sum(x["annual_net_cash_flow"] for x in parts)
+            o["payback_years"] = round(cost["likely"] / noi, 1) if noi > 0 else None
         return o
 
     single_ok = _p(permitted, "single")
