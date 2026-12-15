@@ -18,7 +18,7 @@ export function SlopeNote({ s }: { s: Slope }) {
   const warn = s.risk === "moderate" || s.risk === "steep";
   return (
     <div className={warn ? "caution slope-note" : "slope-note"} role="note" data-testid="slope-note" data-risk={s.risk}>
-      <strong>{SLOPE_TITLE[s.risk]}.</strong> {s.note} <span className="sub">{detail} From {s.source ?? "USGS lidar"}.</span>
+      <strong>{SLOPE_TITLE[s.risk]}.</strong> {s.note.replace(/^[^:]{1,20}:\s*/, "").replace(/^./, (c) => c.toUpperCase())} <span className="sub">{detail} From {s.source ?? "USGS lidar"}.</span>
     </div>
   );
 }
