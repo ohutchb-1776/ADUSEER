@@ -4,10 +4,36 @@ Owner: pipeline + engine workstream. Code: `src/lotcheck/pipeline/`. Tests: `tes
 
 ## How to run
 
+### Step 0: download the raw data (`data/raw/` is gitignored)
+```bash
+uv sync
+uv run python -m lotcheck.fetch                                       # a few minutes, ~210 MB of vector data
+uv run --with rasterio python -m lotcheck.fetch --only usgs_3dep_dem  # optional 27 MB DEM clip (needs rasterio)
+```
+`lotcheck.fetch` (`src/lotcheck/fetch/`, tests in `tests/test_fetch.py`) re-downloads every source in
+`data/sources.yaml` into the same `data/raw/<source_id>/<file>` paths the pipeline reads, the same way the original
+download was made (see each `*.meta.json`):
+- **City/PWD ArcGIS layers:** `where=1=1&outFields=*&outSR=4326&f=geojson`, paged with `resultOffset` in object-id
+  order. The feature count must match the server's `returnCountOnly` count, or the layer fails. A verification run
+  on 2026-12-15 produced files byte-identical to the 2026-12-14 ones.
+- **SSURGO:** USDA Soil Data Access SQL. ME005 map-unit polygons intersecting the city bbox, then the
+  `muaggatt` / `component` / `corestrictions` / `chorizon` (R/Cr) / `mapunit` rows for those map units.
+- **3DEP DEM:** finds tile x39y484 through the TNM API, then makes a windowed read of the peninsula over HTTP range requests
+  (`/vsicurl/`; the 436 MB tile is not downloaded whole). Writes the same 2947×3240 deflate GeoTIFF, with identical pixels.
+  This step needs rasterio, which is not a project dependency, so run it with `uv run --with rasterio`.
+
+Options: `--only id1,id2`, `--force` (existing files are skipped by default), `--dest DIR` (write elsewhere, e.g. to
+compare with a known-good copy), `--delay` (min seconds between requests per host, default 0.5), `--retries`
+(default 4, exponential backoff; honours `Retry-After`), `--list`. Each run writes or updates `data/raw/manifest.json`
+(per file: source id, url, fetched_at, feature count, bytes, sha256, `downloaded`/`present`). Sources with no
+local file (`fema_nfhl`, `osm_geofabrik_maine`, `overture_buildings_addresses`, `maine_parcels_state`, and the two
+`not_found` ones) are listed with their notes and are not fetched. A host refused by a proxy, or one that keeps
+resetting, is reported as "blocked or unreachable". The rest of the run continues, and the exit code is 1.
+Files are written as `*.part` and then renamed, so an interrupted run never leaves a truncated file that a later run would skip.
+
 ### Path A: Docker (recommended, what the founder should use)
 ```bash
 docker compose up -d                       # PostGIS 16 + 3.4 on localhost:5433 (user/pass/db: lotcheck)
-uv sync
 uv run python -m lotcheck.pipeline load    # ~3 min: raw -> layers -> lot facts -> QA
 uv run pytest
 ```

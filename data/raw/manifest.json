@@ -1,0 +1,275 @@
+{
+ "files": {
+  "portland_address_points/address_points.geojson": {
+   "source_id": "portland_address_points",
+   "path": "portland_address_points/address_points.geojson",
+   "url": "https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/Address_Points/FeatureServer/0",
+   "fetched_at": "2026-12-14T15:24:01+00:00",
+   "feature_count": 22140,
+   "bytes": 13418487,
+   "sha256": "4ce8c512e05cc4dc178820b44c93135e153b916f57ef82d7f52f7a51cef55200",
+   "status": "present"
+  },
+  "portland_assessor_2023/parcel_list_assessor_10182023.geojson": {
+   "source_id": "portland_assessor_2023",
+   "path": "portland_assessor_2023/parcel_list_assessor_10182023.geojson",
+   "url": "https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/parcel_list_assessor_10182023/FeatureServer/0",
+   "fetched_at": "2026-12-14T15:24:47+00:00",
+   "feature_count": 24727,
+   "bytes": 12131454,
+   "sha256": "10b5cc2a2c9b6212b543682851cf0212025f64ffeae07c266be9882c44479c1b",
+   "status": "present"
+  },
+  "portland_boundary/city_boundary.geojson": {
+   "source_id": "portland_boundary",
+   "path": "portland_boundary/city_boundary.geojson",
+   "url": "https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/Energov_Update_TestServer/FeatureServer/51",
+   "fetched_at": "2026-12-14T15:24:39+00:00",
+   "feature_count": 29,
+   "bytes": 3453335,
+   "sha256": "908e39bc8337044293661346da9882a67c1071b7ce088824900183669deb439f",
+   "status": "present"
+  },
+  "portland_buildings/buildings.geojson": {
+   "source_id": "portland_buildings",
+   "path": "portland_buildings/buildings.geojson",
+   "url": "https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/Energov_Update_TestServer/FeatureServer/3",
+   "fetched_at": "2026-12-14T15:24:04+00:00",
+   "feature_count": 30691,
+   "bytes": 29155859,
+   "sha256": "e345f83cd6497bf71cdee866860b344a3e22c0e97a1269da21ef860f0cb214ec",
+   "status": "present"
+  },
+  "portland_coastal_bluffs/coastal_bluffs.geojson": {
+   "source_id": "portland_coastal_bluffs",
+   "path": "portland_coastal_bluffs/coastal_bluffs.geojson",
+   "url": "https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/Coastal_Bluffs/FeatureServer/3",
+   "fetched_at": "2026-12-14T15:24:37+00:00",
+   "feature_count": 86,
+   "bytes": 119832,
+   "sha256": "533b35ae8004eb7b238c714b840c7f1cf6393e0f5799a15993219bee23a9a021",
+   "status": "present"
+  },
+  "portland_fema_lomr/fema_lomr_2024.geojson": {
+   "source_id": "portland_fema_sfha",
+   "path": "portland_fema_lomr/fema_lomr_2024.geojson",
+   "url": "https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/FEMA_Approved_LOMR__June_21__2024_/FeatureServer/0",
+   "fetched_at": "2026-12-14T15:23:56+00:00",
+   "feature_count": 354,
+   "bytes": 3214480,
+   "sha256": "fb809b16dbddf6f745f78ccdadcc5bed8c1750fc1a31e6a4698f0f44618bc98f",
+   "status": "present"
+  },
+  "portland_fema_sfha/portland_sfha_revised.geojson": {
+   "source_id": "portland_fema_sfha",
+   "path": "portland_fema_sfha/portland_sfha_revised.geojson",
+   "url": "https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/Portland_SFHA_revised/FeatureServer/0",
+   "fetched_at": "2026-12-14T15:25:54+00:00",
+   "feature_count": 552,
+   "bytes": 6532073,
+   "sha256": "4dde30288ad47ed055463b841fd4c6de64f3c2c1ba7beac64e167fb83580f24c",
+   "status": "present"
+  },
+  "portland_historic/historic_districts.geojson": {
+   "source_id": "portland_historic",
+   "path": "portland_historic/historic_districts.geojson",
+   "url": "https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/Historic_Districts_Direct/FeatureServer/0",
+   "fetched_at": "2026-12-14T15:23:55+00:00",
+   "feature_count": 13,
+   "bytes": 160718,
+   "sha256": "1009f7c4ccb0c4c73c54406047db8cddaa4185436944a0f69788f353fc0552a5",
+   "status": "present"
+  },
+  "portland_historic/historic_landmarks.geojson": {
+   "source_id": "portland_historic",
+   "path": "portland_historic/historic_landmarks.geojson",
+   "url": "https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/Energov_Update_TestServer/FeatureServer/15",
+   "fetched_at": "2026-12-14T15:23:55+00:00",
+   "feature_count": 90,
+   "bytes": 91876,
+   "sha256": "e9aea9bedc914e21c826ed22de5900c4b0f943f7f5e2c38b7bf960f42d6ce47a",
+   "status": "present"
+  },
+  "portland_impervious/impervious_surface.geojson": {
+   "source_id": "portland_impervious",
+   "path": "portland_impervious/impervious_surface.geojson",
+   "url": "https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/Energov_Update_TestServer/FeatureServer/42",
+   "fetched_at": "2026-12-14T15:25:03+00:00",
+   "feature_count": 32816,
+   "bytes": 63806259,
+   "sha256": "0bd68ccabe35b9e63403a5a47c17107ec0d4c5e3e9cd7e6d5c2ba7baf14ae083",
+   "status": "present"
+  },
+  "portland_parcels/parcels.geojson": {
+   "source_id": "portland_parcels",
+   "path": "portland_parcels/parcels.geojson",
+   "url": "https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/Energov_Update_TestServer/FeatureServer/1",
+   "fetched_at": "2026-12-14T15:24:06+00:00",
+   "feature_count": 25500,
+   "bytes": 37048066,
+   "sha256": "c8f7e8b634a1f35fae4882011456d9f969422a84f45590b996cd3aaff933ab90",
+   "status": "present"
+  },
+  "portland_permits/demolitions_2015_2025.geojson": {
+   "source_id": "portland_permits",
+   "path": "portland_permits/demolitions_2015_2025.geojson",
+   "url": "https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/Demolitions_of_Primary_Structures/FeatureServer/0",
+   "fetched_at": "2026-12-14T15:24:37+00:00",
+   "feature_count": 255,
+   "bytes": 326180,
+   "sha256": "40f13d646e8ef1dc39c0f5924b2afe557de6f67e5bbbfd73ab79ce6984af3a90",
+   "status": "present"
+  },
+  "portland_permits/units_constructed_2015_2025.geojson": {
+   "source_id": "portland_permits",
+   "path": "portland_permits/units_constructed_2015_2025.geojson",
+   "url": "https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/Units_Constructed/FeatureServer/125",
+   "fetched_at": "2026-12-14T15:24:37+00:00",
+   "feature_count": 692,
+   "bytes": 1963367,
+   "sha256": "ce08d94305d6781feb9d41c922e41feb143a5fd41b7ea04b38b0eb5bb9ed52fa",
+   "status": "present"
+  },
+  "portland_streets/road_centerlines.geojson": {
+   "source_id": "portland_streets",
+   "path": "portland_streets/road_centerlines.geojson",
+   "url": "https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/Energov_Update_TestServer/FeatureServer/14",
+   "fetched_at": "2026-12-14T15:24:39+00:00",
+   "feature_count": 4015,
+   "bytes": 4432921,
+   "sha256": "e76addd25adbf1660bf5ee5d0e1c7d303b2ecd4c5b45a3e9d1c496446c32ca89",
+   "status": "present"
+  },
+  "portland_zoning_overlays/coastal_flood_resilience_overlay.geojson": {
+   "source_id": "portland_zoning_overlays",
+   "path": "portland_zoning_overlays/coastal_flood_resilience_overlay.geojson",
+   "url": "https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/City_of_Portland_Zoning_Map__Updated_January_21__2025__WFL1/FeatureServer/11",
+   "fetched_at": "2026-12-14T15:24:37+00:00",
+   "feature_count": 1,
+   "bytes": 414530,
+   "sha256": "f5715b6e311eae040d6878bdf328182c8464c26bd4e372e078c756089a10a9c5",
+   "status": "present"
+  },
+  "portland_zoning_overlays/institutional_overlays.geojson": {
+   "source_id": "portland_zoning_overlays",
+   "path": "portland_zoning_overlays/institutional_overlays.geojson",
+   "url": "https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/City_of_Portland_Zoning_Map__Updated_January_21__2025__WFL1/FeatureServer/3",
+   "fetched_at": "2026-12-14T15:24:37+00:00",
+   "feature_count": 6,
+   "bytes": 17469,
+   "sha256": "1cd55447f2d438be022da252e965c4b14c2f271ac0cc9be36255b8c58e62f6ba",
+   "status": "present"
+  },
+  "portland_zoning_overlays/shoreland_overlay.geojson": {
+   "source_id": "portland_zoning_overlays",
+   "path": "portland_zoning_overlays/shoreland_overlay.geojson",
+   "url": "https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/City_of_Portland_Zoning_Map__Updated_January_21__2025__WFL1/FeatureServer/14",
+   "fetched_at": "2026-12-14T15:24:39+00:00",
+   "feature_count": 3,
+   "bytes": 1900581,
+   "sha256": "4305f3306a36b9bbfb6a9cb8f533f550c83e379877b96ba86c0313ea9bb81097",
+   "status": "present"
+  },
+  "portland_zoning_parcel/base_zoning_2026_08_18.geojson": {
+   "source_id": "portland_zoning_parcel",
+   "path": "portland_zoning_parcel/base_zoning_2026_08_18.geojson",
+   "url": "https://services1.arcgis.com/Z84SVYy1QoXoOXkk/arcgis/rest/services/Base_Zoning_2026_08_18/FeatureServer/0",
+   "fetched_at": "2026-12-14T15:24:16+00:00",
+   "feature_count": 25792,
+   "bytes": 32009155,
+   "sha256": "5bac07ac1460d76bc08bf58923a2c45070829a3e3365c6e1b29f8a7688b1f7cf",
+   "status": "present"
+  },
+  "pwd_service_areas/pwd_wastewater_service_area.geojson": {
+   "source_id": "pwd_service_areas",
+   "path": "pwd_service_areas/pwd_wastewater_service_area.geojson",
+   "url": "https://services1.arcgis.com/O7L67TWzb121qzGk/arcgis/rest/services/PWD_Wastewater_Service_Area/FeatureServer/0",
+   "fetched_at": "2026-12-14T15:24:37+00:00",
+   "feature_count": 10,
+   "bytes": 525829,
+   "sha256": "3182d7200dfd1c89ccf6ad80933f212921d2d9b0f66428a2de3571544fd084e6",
+   "status": "present"
+  },
+  "pwd_service_areas/pwd_water_service_area.geojson": {
+   "source_id": "pwd_service_areas",
+   "path": "pwd_service_areas/pwd_water_service_area.geojson",
+   "url": "https://services1.arcgis.com/O7L67TWzb121qzGk/arcgis/rest/services/PWD_Water_Service_Area/FeatureServer/0",
+   "fetched_at": "2026-12-14T15:24:37+00:00",
+   "feature_count": 14,
+   "bytes": 2184256,
+   "sha256": "63db7124a3facc472c0c1ded38462f93146ef0918d190dbbd10869d7f4f9a8f8",
+   "status": "present"
+  },
+  "usda_ssurgo/ssurgo_chorizon_bedrock.json": {
+   "source_id": "usda_ssurgo",
+   "path": "usda_ssurgo/ssurgo_chorizon_bedrock.json",
+   "url": "https://sdmdataaccess.sc.egov.usda.gov/Tabular/post.rest",
+   "fetched_at": "2026-12-14T15:24:24+00:00",
+   "feature_count": 65,
+   "bytes": 7515,
+   "sha256": "eab6f9c1e79b2300151a5bdbdf40ac9f2946d62a9ce6e3a11c6d65a615adcb63",
+   "status": "present"
+  },
+  "usda_ssurgo/ssurgo_component.json": {
+   "source_id": "usda_ssurgo",
+   "path": "usda_ssurgo/ssurgo_component.json",
+   "url": "https://sdmdataaccess.sc.egov.usda.gov/Tabular/post.rest",
+   "fetched_at": "2026-12-14T15:24:24+00:00",
+   "feature_count": 363,
+   "bytes": 97535,
+   "sha256": "9003006c9e2eac7a2bde4c3aaf3490c89b7fc26eb4ac3e601883ebfdf15feef8",
+   "status": "present"
+  },
+  "usda_ssurgo/ssurgo_corestrictions.json": {
+   "source_id": "usda_ssurgo",
+   "path": "usda_ssurgo/ssurgo_corestrictions.json",
+   "url": "https://sdmdataaccess.sc.egov.usda.gov/Tabular/post.rest",
+   "fetched_at": "2026-12-14T15:24:24+00:00",
+   "feature_count": 139,
+   "bytes": 28561,
+   "sha256": "fadf39127879b4c55b79c71a2756c25a576521110313966891e34769a6243b32",
+   "status": "present"
+  },
+  "usda_ssurgo/ssurgo_mapunit.json": {
+   "source_id": "usda_ssurgo",
+   "path": "usda_ssurgo/ssurgo_mapunit.json",
+   "url": "https://sdmdataaccess.sc.egov.usda.gov/Tabular/post.rest",
+   "fetched_at": "2026-12-14T15:24:24+00:00",
+   "feature_count": 70,
+   "bytes": 11382,
+   "sha256": "0cc6e2af38d18d7fcc12ac0b78dd98313c8ea80f44c5951b6cf3a1d1d9691ffe",
+   "status": "present"
+  },
+  "usda_ssurgo/ssurgo_muaggatt.json": {
+   "source_id": "usda_ssurgo",
+   "path": "usda_ssurgo/ssurgo_muaggatt.json",
+   "url": "https://sdmdataaccess.sc.egov.usda.gov/Tabular/post.rest",
+   "fetched_at": "2026-12-14T15:24:24+00:00",
+   "feature_count": 70,
+   "bytes": 16732,
+   "sha256": "0677e9db5b1c70afdd0d2543b4fb60c573bf1e7adeedef3255926f806fab7862",
+   "status": "present"
+  },
+  "usda_ssurgo/ssurgo_mupolygon_portland_bbox.geojson": {
+   "source_id": "usda_ssurgo",
+   "path": "usda_ssurgo/ssurgo_mupolygon_portland_bbox.geojson",
+   "url": "https://sdmdataaccess.sc.egov.usda.gov/Tabular/post.rest",
+   "fetched_at": "2026-12-14T15:24:24+00:00",
+   "feature_count": 3518,
+   "bytes": 7419339,
+   "sha256": "b5ab6c721d52432743d28dac5b12fe8e0596e34556dfa9cfd7357a6a11919098",
+   "status": "present"
+  },
+  "usgs_3dep_dem/USGS_1M_19_x39y484_ME_SouthCoastal_2020_A20_peninsula_clip.tif": {
+   "source_id": "usgs_3dep_dem",
+   "path": "usgs_3dep_dem/USGS_1M_19_x39y484_ME_SouthCoastal_2020_A20_peninsula_clip.tif",
+   "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/ME_SouthCoastal_2020_A20/TIFF/USGS_1M_19_x39y484_ME_SouthCoastal_2020_A20.tif",
+   "fetched_at": "2026-12-14",
+   "feature_count": null,
+   "bytes": 27958061,
+   "sha256": "b1c656b7c571c644d4c8859d0bf0ec3697922f767ac815034b4752414aa51806",
+   "status": "present"
+  }
+ },
+ "generated_at": "2026-12-15T09:06:09+00:00"
+}

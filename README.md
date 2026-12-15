@@ -24,7 +24,7 @@ mostly read from primary code text; several key ones still need the city (see [d
 | Engine vs. 38 issued ADU permits (2022–2025) | **37/38 = 97%** say "ADU allowed" (95% CI 87–100%); 0 "no"; 1 "can't tell" (shoreland conflict) |
 | New detached ADU footprints ≥95% inside the drawn buildable area | 6/10 (median 100%); 9/10 ≥80% |
 | Acceptance criteria AC-01…AC-49 | 42 pass · 5 partial · 1 fail · 1 deferred ([docs/audit.md](docs/audit.md)) |
-| Python tests (`uv run pytest`) | 325 passed (42 need PostGIS) |
+| Python tests (`uv run pytest`) | 343 tests: 301 pass without PostGIS, 42 need it |
 | Web tests | vitest 29 passed · Playwright 8 passed · `next build` and lint clean |
 | Rules | 94 rules; 83 `primary_text`; 10 conflicts tracked; 18 open questions for the city |
 | Detached ADU likely cost (10 lots) | ~$200k–$286k (inside the ~$150k–$400k Maine range; assumptions are still estimates) |
@@ -64,7 +64,7 @@ Validation measures only the "yes" side: the permit layer has approvals but no d
 | `docs/research/` | Rules report, open questions for the city, primary source copies |
 | `data/` | `sources.yaml`, `test_addresses.csv` (10 lots), raw layers (gitignored) |
 | `config/cost_assumptions.yaml` | Named, sourced, ranged cost and rent assumptions |
-| `src/lotcheck/` | `pipeline`, `engine`, `costmodel`, `export`, `siteplan` (Python, uv) |
+| `src/lotcheck/` | `fetch` (raw data download), `pipeline`, `engine`, `costmodel`, `export`, `siteplan` (Python, uv) |
 | `tests/` | pytest (synthetic geometry, rules, best use, permit readiness, site plan, acceptance on 10 lots) |
 | `validation/` | Permit-record accuracy check |
 | `web/` | Next.js app ([web/README.md](web/README.md), including Vercel deploy notes) |
@@ -76,9 +76,13 @@ Validation measures only the "yes" side: the permit layer has approvals but no d
 Prerequisites: Docker, [uv](https://docs.astral.sh/uv/), Node 20+.
 
 ```bash
-# 1. Database + pipeline (needs data/raw/, which is gitignored: see "Known limitations")
-docker compose up -d                       # PostGIS on localhost:5433 (start dockerd first if needed)
+# 0. Download the raw data into data/raw/ (gitignored); writes data/raw/manifest.json
 uv sync
+uv run python -m lotcheck.fetch            # a few minutes; skips files already present (--force to refresh)
+uv run --with rasterio python -m lotcheck.fetch --only usgs_3dep_dem   # optional DEM clip
+
+# 1. Database + pipeline
+docker compose up -d                       # PostGIS on localhost:5433 (start dockerd first if needed)
 uv run python -m lotcheck.pipeline load    # ~3 min: raw -> layers -> lot facts -> QA
 
 # 2. Engine export: the 10 test lots + site plan PDFs -> web/public/data/
@@ -112,8 +116,9 @@ cd web && npm run build && npx playwright test  # e2e on port 3100 (production m
 - **Costs are estimates** from search summaries and guides, not builder quotes. Value added on long-term rent alone
   is near zero or negative for detached ADUs at these costs.
 - **Validation has approvals only** (no denials), so it can't measure false "yes" answers.
-- **Raw data is not in git**, and there is no download script yet. Endpoints are in `data/sources.yaml` and the
-  `*.meta.json` files.
+- **Raw data is not in git.** `uv run python -m lotcheck.fetch` re-downloads it from the live endpoints in
+  `data/sources.yaml`, so layers the city has edited since 2026-12-14 will differ (compare the sha256 values in
+  `data/raw/manifest.json`).
 - **Only the 10 test lots ship.** All 15,760 residential lots export in about 90 s but total 812 MB; slim or shard them
   first.
 - **Not built:** packet download, builder branding (AC-47), usage counting, "ADUs on your street", print stylesheet,

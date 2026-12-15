@@ -1,6 +1,6 @@
 # Data sources: Lot Check Portland (Portland, Maine)
 
-The machine-readable catalog is `data/sources.yaml`. Each downloaded layer also has a `*.meta.json` next to it in `data/raw/<source_id>/`, with the endpoint, query, timestamp, server count and field list. Data was retrieved on 2026-12-14.
+The machine-readable catalog is `data/sources.yaml`. To re-download everything into `data/raw/`, run `uv run python -m lotcheck.fetch` (see docs/pipeline.md, step 0). Each downloaded layer also has a `*.meta.json` next to it in `data/raw/<source_id>/`, with the endpoint, query, timestamp, server count and field list. Data was retrieved on 2026-12-14.
 
 **CRS conventions**
 - All downloaded vector layers are GeoJSON in **EPSG:4326**, requested from ArcGIS with `outSR=4326`. Pipeline code should reproject them for analysis.
