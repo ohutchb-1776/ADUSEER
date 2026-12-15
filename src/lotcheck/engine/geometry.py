@@ -307,6 +307,7 @@ def place_adu(buildable: BaseGeometry, principal: BaseGeometry | None, front_lin
     sizes = [footprint_sqft * f for f in (1.0, 0.85, 0.7, 0.55, 0.4)]
     floor = max(min_sqft or 0.0, min_width_ft * min_width_ft)
     minx, miny, maxx, maxy = buildable.bounds
+    step_ft = max(step_ft, max(maxx - minx, maxy - miny) / 80.0)  # bound the grid on big lots
     for size in sizes:
         if size < floor:
             break
