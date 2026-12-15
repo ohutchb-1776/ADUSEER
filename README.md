@@ -91,6 +91,7 @@ uv run python -m lotcheck.pipeline load    # ~3 min: raw -> layers -> lot facts 
 uv run python -m lotcheck.export --all --workers 8 --plans no --out /tmp/lots
 uv run python -m lotcheck.export --addresses data/test_addresses.csv --out /tmp/lots
 cp /tmp/lots/plans/*.pdf web/public/data/plans/
+uv run --with rasterio python -m lotcheck.export.slope --src /tmp/lots   # optional, ~1 min: slope from USGS lidar
 uv run python -m lotcheck.export.pack --src /tmp/lots   # -> web/lot-data/ + web/public/data/address-index.json
 
 # 3. Web app

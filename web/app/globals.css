@@ -1442,3 +1442,60 @@ table.data .sub {
 .finder-results > .btn {
   margin-top: 1rem;
 }
+
+/* Slope note and permit timelines */
+.slope-note {
+  max-width: 44rem;
+  margin: 1.25rem 0 0;
+}
+.slope-note .sub {
+  display: block;
+  color: var(--slate);
+  font-size: 0.85rem;
+  margin-top: 0.25rem;
+}
+.lede-sm {
+  color: var(--slate);
+  margin: 0.25rem 0 0;
+}
+.timeline {
+  display: grid;
+  gap: 1.5rem;
+  margin: 1rem 0 1.5rem;
+}
+@media (min-width: 860px) {
+  .timeline {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.bars {
+  list-style: none;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 6rem;
+  padding: 0;
+  margin: 0.5rem 0 1.5rem;
+}
+.bars li {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+.bars .bar {
+  display: block;
+  width: 100%;
+  background: var(--spruce);
+  min-height: 2px;
+}
+.bars .bar-label {
+  position: absolute;
+  bottom: -1.2rem;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--slate);
+}

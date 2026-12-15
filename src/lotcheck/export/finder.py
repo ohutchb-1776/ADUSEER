@@ -18,7 +18,7 @@ COLUMNS = (
     "lot_id", "address", "lon", "lat", "zone", "land_use", "land_area", "lot_sqft", "buildable_sqft",
     "max_adu_footprint_sqft", "adu_allowed", "max_adus", "additional_units", "recommended", "detached_ok",
     "detached_cost", "detached_payback_yrs", "detached_rent", "permit_status", "flags", "corner", "ledge",
-    "crane_ok", "nearby_adus", "street_buildable_pct", "confidence",
+    "crane_ok", "nearby_adus", "street_buildable_pct", "confidence", "slope",
 )
 
 
@@ -50,6 +50,7 @@ def row(r: dict, lon: float | None, lat: float | None) -> list:
         ((hood.get("nearby_adus") or {}).get("count")),
         ((hood.get("street") or {}).get("buildable_area_percentile")),
         bu.get("confidence_label"),
+        (((r.get("site") or {}).get("slope")) or {}).get("risk"),
     ]
 
 

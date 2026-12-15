@@ -95,6 +95,16 @@ test("a lot outside the test set opens with neighborhood context", async ({ page
   await expect(page.getByRole("heading", { level: 1, name: other.address })).toBeVisible();
   await expect(page.getByRole("heading", { name: "How this lot compares" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "ADUs permitted nearby" })).toBeVisible();
+  await expect(page.getByTestId("slope-note")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "How long ADU permits take in Portland" })).toBeVisible();
+  // Lots without a pre-rendered PDF get one drawn in the browser.
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download site plan PDF" }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe(`site-plan-${other.lot_id}.pdf`);
+  const fs = await import("node:fs/promises");
+  const bytes = await fs.readFile((await file.path())!);
+  expect(bytes.subarray(0, 5).toString()).toBe("%PDF-");
 });
 
 test("homeowner can ask to be matched with a builder", async ({ page }) => {

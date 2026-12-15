@@ -53,6 +53,7 @@ export function NeighborhoodSection({ n }: { n: Neighborhood }) {
                     {[
                       p.year ? `${p.year_kind === "approved" ? "approved" : "completed"} ${p.year}` : null,
                       p.sqft ? sqft(p.sqft) : null,
+                      p.permit_days != null ? `permit in ${p.permit_days} days` : null,
                       distance(p.distance_ft),
                     ]
                       .filter(Boolean)

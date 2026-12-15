@@ -33,6 +33,7 @@ export type FinderLot = {
   nearby_adus: number | null;
   street_buildable_pct: number | null;
   confidence: string | null;
+  slope: "flat" | "gentle" | "moderate" | "steep" | null;
 };
 
 const TableSchema = z.object({
@@ -63,7 +64,7 @@ const COLUMN_NAMES: (keyof FinderLot)[] = [
   "lot_id", "address", "lon", "lat", "zone", "land_use", "land_area", "lot_sqft", "buildable_sqft",
   "max_adu_footprint_sqft", "adu_allowed", "max_adus", "additional_units", "recommended", "detached_ok",
   "detached_cost", "detached_payback_yrs", "detached_rent", "permit_status", "flags", "corner", "ledge",
-  "crane_ok", "nearby_adus", "street_buildable_pct", "confidence",
+  "crane_ok", "nearby_adus", "street_buildable_pct", "confidence", "slope",
 ];
 
 export const AVOID_FLAGS = [
@@ -98,6 +99,7 @@ export type FinderFilters = {
   statuses: PermitStatusId[]; // empty = any
   avoid: string[];
   avoidHighLedge: boolean;
+  avoidSteep: boolean;
   craneOnly: boolean;
   sort: SortId;
 };
@@ -115,6 +117,7 @@ export const DEFAULT_FILTERS: FinderFilters = {
   statuses: [],
   avoid: [],
   avoidHighLedge: false,
+  avoidSteep: false,
   craneOnly: false,
   sort: "buildable_desc",
 };
@@ -147,6 +150,7 @@ export function filterLots(lots: readonly FinderLot[], f: FinderFilters): Finder
     if (statuses.size && !(l.permit_status && statuses.has(l.permit_status))) return false;
     if (f.avoid.some((x) => l.flags.includes(x))) return false;
     if (f.avoidHighLedge && l.ledge === "high") return false;
+    if (f.avoidSteep && (l.slope === "steep" || l.slope === "moderate")) return false;
     if (f.craneOnly && l.crane_ok !== true) return false;
     return true;
   });
@@ -200,6 +204,7 @@ export function filtersToQuery(f: FinderFilters): string {
   if (f.statuses.length) p.set("status", f.statuses.join(","));
   if (f.avoid.length) p.set("avoid", f.avoid.join(","));
   if (f.avoidHighLedge) p.set("ledge", "avoid_high");
+  if (f.avoidSteep) p.set("slope", "avoid_steep");
   if (f.craneOnly) p.set("crane", "1");
   if (f.sort !== DEFAULT_FILTERS.sort) p.set("sort", f.sort);
   return p.toString();
@@ -228,6 +233,7 @@ export function filtersFromQuery(q: string): FinderFilters {
     statuses: list("status").filter((s): s is PermitStatusId => ["ready_to_design", "needs_info", "likely_blocked"].includes(s)),
     avoid: list("avoid").filter((s) => AVOID_FLAGS.some((a) => a.id === s)),
     avoidHighLedge: p.get("ledge") === "avoid_high",
+    avoidSteep: p.get("slope") === "avoid_steep",
     craneOnly: p.get("crane") === "1",
     sort: sort && sort in SORTS ? (sort as SortId) : DEFAULT_FILTERS.sort,
   };
@@ -244,10 +250,10 @@ const cell = (v: unknown) => {
 export function finderCsv(lots: readonly FinderLot[], origin: string): string {
   const header = ["Address", "Zone", "Area", "Land use", "Lot sq ft", "Buildable sq ft", "Max ADU footprint sq ft",
     "ADUs allowed", "More homes allowed", "Detached ADU fits", "Detached ADU cost (likely)", "Payback years",
-    "Permit status", "Flags", "Ledge risk", "Crane access", "ADUs within 1/2 mile", "Lot page"];
+    "Permit status", "Flags", "Slope", "Ledge risk", "Crane access", "ADUs within 1/2 mile", "Lot page"];
   const rows = lots.map((l) => [l.address, l.zone, l.land_area, l.land_use, l.lot_sqft, l.buildable_sqft,
     l.max_adu_footprint_sqft, l.max_adus, l.additional_units, l.detached_ok == null ? "" : l.detached_ok ? "yes" : "no",
-    l.detached_cost, l.detached_payback_yrs, l.permit_status?.replace(/_/g, " "), l.flags.join(" "), l.ledge,
+    l.detached_cost, l.detached_payback_yrs, l.permit_status?.replace(/_/g, " "), l.flags.join(" "), l.slope, l.ledge,
     l.crane_ok == null ? "" : l.crane_ok ? "yes" : "no", l.nearby_adus, `${origin}/lot/${l.lot_id}`]);
   return [header, ...rows].map((r) => r.map(cell).join(",")).join("\n") + "\n";
 }

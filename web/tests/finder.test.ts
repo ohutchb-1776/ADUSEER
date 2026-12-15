@@ -46,6 +46,14 @@ describe("lot finder table", () => {
     expect(m.every((l) => /forest av/i.test(l.address))).toBe(true);
   });
 
+  it("slope filter drops moderate and steep lots", () => {
+    const all = filterLots(lots, with_({ detachedOnly: false }));
+    const flatish = filterLots(lots, with_({ detachedOnly: false, avoidSteep: true }));
+    expect(all.filter((l) => l.slope === "steep").length).toBeGreaterThan(500);
+    expect(flatish.some((l) => l.slope === "steep" || l.slope === "moderate")).toBe(false);
+    expect(flatish.length).toBeLessThan(all.length);
+  });
+
   it("islands filter excludes the mainland", () => {
     const m = filterLots(lots, with_({ area: "islands", detachedOnly: false }));
     expect(m.length).toBeGreaterThan(100);
@@ -54,7 +62,7 @@ describe("lot finder table", () => {
 
   it("round-trips filters through the URL and ignores junk", () => {
     const f = with_({ street: "Main", zones: ["RN-1", "RN-3"], minFootprint: 600, statuses: ["needs_info"],
-      avoid: ["flood"], avoidHighLedge: true, detachedOnly: false, sort: "payback_asc", area: "islands", landUse: "vacant" });
+      avoid: ["flood"], avoidHighLedge: true, avoidSteep: true, detachedOnly: false, sort: "payback_asc", area: "islands", landUse: "vacant" });
     expect(filtersFromQuery(filtersToQuery(f))).toEqual(f);
     expect(filtersToQuery(DEFAULT_FILTERS)).toBe("");
     const junk = filtersFromQuery("sort=evil&status=nope&avoid=x&minBuildable=-5&area=moon");

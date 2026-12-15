@@ -36,6 +36,8 @@ describe("packed lot data", () => {
     if (!res.ok) return;
     expect(res.report.lot_id).toBe(id);
     expect(res.report.neighborhood?.nearby_adus.radius_ft).toBeGreaterThan(0);
+    expect(["flat", "gentle", "moderate", "steep"]).toContain(res.report.site?.slope?.risk);
+    expect(res.report.permit_benchmarks?.apply_to_issue_days?.median).toBeGreaterThan(14);
     expect(buildPlan(res.report)).toBeTruthy();
     // Audit 2026-12-15: never recommend an option whose layout we can't see; test lots carry a site plan PDF.
     const bu = res.report.answers.best_use;

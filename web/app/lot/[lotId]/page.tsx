@@ -2,11 +2,13 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CanIAnswerRow, Citations, CostAnswerRow, EarningsAnswerRow, WhereAnswerRow } from "@/components/answers";
-import { BestUseRow, PermitReadinessRow } from "@/components/builder-answers";
+import { BestUseRow, PermitReadinessRow, REVIEW_NAMES } from "@/components/builder-answers";
 import LotPlan from "@/components/LotPlan";
 import ShareButton from "@/components/ShareButton";
 import ReportRequestForm from "@/components/ReportRequestForm";
 import { NeighborhoodSection } from "@/components/NeighborhoodSection";
+import { PermitTimeline, SlopeNote } from "@/components/SiteContext";
+import { PERMIT_STATUS_TEXT } from "@/lib/lot-summary";
 import { loadLotReport, publicDataFileExists } from "@/lib/data";
 import { sqft } from "@/lib/format";
 import { buildPlan } from "@/lib/plan";
@@ -60,6 +62,22 @@ export default async function LotPage({ params }: PageProps<"/lot/[lotId]">) {
   // The site plan PDF is made by another workstream; link it only once the file exists.
   const pdf = permit_readiness?.site_plan_pdf ?? null;
   const sitePlanUrl = pdf && (await publicDataFileExists(pdf)) ? pdf : null;
+  const sitePlanInput = {
+    plan,
+    address: r.address,
+    lotId: r.lot_id,
+    zone: r.zone.name && r.zone.name !== r.zone.code ? `${r.zone.code}, ${r.zone.name}` : r.zone.code,
+    lotSqft: r.lot.area_sqft,
+    frontageFt: r.lot.frontage_ft,
+    setbacks: where.setbacks_ft,
+    buildableSqft: where.buildable_area_sqft,
+    maxFootprintSqft: where.max_adu_footprint_sqft,
+    maxHeightFt: where.max_height_ft,
+    slope: r.site?.slope ?? null,
+    permitStatus: permit_readiness ? PERMIT_STATUS_TEXT[permit_readiness.status] : null,
+    reviews: (permit_readiness?.reviews_triggered ?? []).map((x) => REVIEW_NAMES[x.type] ?? x.type),
+    generatedAt: r.generated_at,
+  };
 
   return (
     <>
@@ -106,6 +124,7 @@ export default async function LotPage({ params }: PageProps<"/lot/[lotId]">) {
         </div>
 
         <LotPlan plan={plan} buildableSqft={where.buildable_area_sqft} maxHeightFt={where.max_height_ft} />
+        {r.site?.slope && <SlopeNote s={r.site.slope} />}
 
         {r.warnings.length > 0 && (
           <div className="caution" style={{ marginTop: "2rem" }} role="note">
@@ -131,8 +150,10 @@ export default async function LotPage({ params }: PageProps<"/lot/[lotId]">) {
           <h2 id="builder-title">Best use and permit readiness</h2>
           <p>What a builder needs before a site visit: the options for the whole lot, and what stands between it and a permit.</p>
           <BestUseRow a={best_use} />
-          <PermitReadinessRow a={permit_readiness} lotId={r.lot_id} sitePlanUrl={sitePlanUrl} />
+          <PermitReadinessRow a={permit_readiness} lotId={r.lot_id} sitePlanUrl={sitePlanUrl} sitePlanInput={sitePlanInput} />
         </section>
+
+        {r.permit_benchmarks && <PermitTimeline b={r.permit_benchmarks} />}
 
         {r.neighborhood && <NeighborhoodSection n={r.neighborhood} />}
 

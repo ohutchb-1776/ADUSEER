@@ -2,7 +2,7 @@
  "format": 1,
  "lots": 15760,
  "shards": 1677,
- "dictionary_entries": 32704,
- "bytes_gzipped": 20773937,
+ "dictionary_entries": 32718,
+ "bytes_gzipped": 21357412,
  "bytes_unpacked_json": 1030912362
 }

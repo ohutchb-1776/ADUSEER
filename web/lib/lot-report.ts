@@ -302,6 +302,7 @@ export const NeighborhoodSchema = z.looseObject({
           status: z.string().nullish(),
           neighborhood: z.string().nullish(),
           distance_ft: num,
+          permit_days: nullableNum.optional(),
         }),
       )
       .default([]),
@@ -310,6 +311,36 @@ export const NeighborhoodSchema = z.looseObject({
   }),
 });
 export type Neighborhood = z.infer<typeof NeighborhoodSchema>;
+
+// v1.3: slope of the buildable area (USGS lidar) and citywide ADU permit benchmarks. Context only.
+export const SlopeSchema = z.looseObject({
+  grade_pct: nullableNum.optional(),
+  median_pct: num,
+  p90_pct: nullableNum,
+  share_over_15_pct: nullableNum,
+  relief_ft: num,
+  risk: z.enum(["flat", "gentle", "moderate", "steep"]),
+  basis: z.string(),
+  note: z.string(),
+  source: z.string().nullish(),
+});
+export type Slope = z.infer<typeof SlopeSchema>;
+
+const quartiles = z.looseObject({ median: num, p25: num, p75: num, n: num }).nullable();
+export const PermitBenchmarksSchema = z.looseObject({
+  permits: num,
+  apply_to_issue_days: quartiles,
+  apply_to_issue_days_since_2022: quartiles,
+  issue_to_complete_days: quartiles,
+  apply_to_complete_days: quartiles,
+  by_type: z
+    .array(z.looseObject({ type: z.string(), label: z.string(), count: num, apply_to_issue_days: quartiles, valuation: quartiles }))
+    .default([]),
+  issued_by_year: z.array(z.looseObject({ year: num, count: num })).default([]),
+  source: z.string(),
+  note: z.string().default(""),
+});
+export type PermitBenchmarks = z.infer<typeof PermitBenchmarksSchema>;
 
 export const LotReportSchema = z.looseObject({
   /** Not in CONTRACT.md: set to true on hand-made sample files so they are never shown as real. */
@@ -355,6 +386,8 @@ export const LotReportSchema = z.looseObject({
   generated_at: z.string(),
   data_versions: z.record(z.string(), z.string().nullable()).default({}),
   neighborhood: NeighborhoodSchema.nullish().transform((v) => v ?? null),
+  site: z.looseObject({ slope: SlopeSchema.nullish().transform((v) => v ?? null) }).nullish().transform((v) => v ?? null),
+  permit_benchmarks: PermitBenchmarksSchema.nullish().transform((v) => v ?? null),
 });
 
 export type LotReport = z.infer<typeof LotReportSchema>;

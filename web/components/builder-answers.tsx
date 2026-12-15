@@ -3,6 +3,8 @@
  * Same ruled-row layout (question on the left, confidence under it) as the four answers.
  */
 import { AnswerRow, Citations } from "@/components/answers";
+import SitePlanButton from "@/components/SitePlanButton";
+import type { SitePlanInput } from "@/lib/site-plan-pdf";
 import { money, sqft, years } from "@/lib/format";
 import type { BestUseAnswer, BestUseOption, ChecklistStatus, Citation, PermitReadiness } from "@/lib/lot-report";
 import { PERMIT_STATUS_TEXT } from "@/lib/lot-summary";
@@ -88,7 +90,7 @@ function OptionColumn({ o, recommended, siteVisit = false }: { o: BestUseOption;
   );
 }
 
-const REVIEW_NAMES: Record<string, string> = {
+export const REVIEW_NAMES: Record<string, string> = {
   historic_coa: "Historic preservation: certificate of appropriateness",
   shoreland: "Shoreland zoning permit",
   flood: "Flood zone development permit",
@@ -105,7 +107,13 @@ const CHECK_TEXT: Record<ChecklistStatus, string> = {
   blocker: "Blocker",
 };
 
-export function PermitReadinessRow({ a, lotId, sitePlanUrl }: { a: PermitReadiness | null; lotId: string; sitePlanUrl: string | null }) {
+export function PermitReadinessRow({ a, lotId, sitePlanUrl, sitePlanInput }: {
+  a: PermitReadiness | null;
+  lotId: string;
+  sitePlanUrl: string | null;
+  /** Lets the browser draw a PDF for lots without a pre-rendered one. */
+  sitePlanInput?: Omit<SitePlanInput, "url">;
+}) {
   if (!a) {
     return <NotAssessed id="permit" question="Permit readiness" text="Permit readiness for this lot hasn’t been worked out yet." />;
   }
@@ -193,10 +201,11 @@ export function PermitReadinessRow({ a, lotId, sitePlanUrl }: { a: PermitReadine
           <a className="btn" href={sitePlanUrl} download={`site-plan-${lotId}.pdf`}>
             Download site plan PDF
           </a>
+        ) : sitePlanInput ? (
+          <SitePlanButton input={sitePlanInput} />
         ) : (
           <p className="plan-note" data-testid="site-plan-missing">
-            No printable PDF for this lot yet. The plan drawn above shows the same buildable area;{" "}
-            <a href="#get-report">request the full packet</a> for a PDF.
+            No printable PDF for this lot yet. <a href="#get-report">Request the full packet</a> for one.
           </p>
         )}
         <p className="plan-note">Preliminary, not for construction. Verify with a survey and Portland Permitting &amp; Inspections.</p>

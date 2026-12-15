@@ -32,6 +32,9 @@ from lotcheck.pipeline.config import REPO_ROOT
 
 from .finder import write_finder
 from .neighborhood import add_neighborhood
+from .permits import benchmarks
+from .slope import NOTES as SLOPE_NOTES
+from .slope import OUT as SLOPE_FILE
 
 log = logging.getLogger("lotcheck.export.pack")
 DEFAULT_OUT = REPO_ROOT / "web" / "lot-data"
@@ -178,6 +181,18 @@ def pack(reports: dict[str, dict]) -> tuple[list, dict[str, dict]]:
     return values, {lid: _replace(r, ids) for lid, r in reports.items()}
 
 
+def add_site_context(reports: dict[str, dict], slope_path: Path = SLOPE_FILE) -> None:
+    """Add `site.slope` (from lotcheck.export.slope, if it has been run) and citywide `permit_benchmarks`."""
+    slope = json.loads(slope_path.read_text()) if slope_path.exists() else {"lots": {}, "source": None}
+    if not slope_path.exists():
+        log.warning("%s not found: run `uv run --with rasterio python -m lotcheck.export.slope` for slope", slope_path)
+    bench = benchmarks()
+    for lid, r in reports.items():
+        s = slope["lots"].get(lid)
+        r["site"] = {"slope": {**s, "note": SLOPE_NOTES[s["risk"]], "source": slope["source"]} if s else None}
+        r["permit_benchmarks"] = bench
+
+
 def write_gz(path: Path, obj) -> int:
     path.parent.mkdir(parents=True, exist_ok=True)
     data = gzip.compress(_dumps(obj).encode(), compresslevel=9, mtime=0)  # mtime=0: byte-stable output
@@ -209,6 +224,7 @@ def main(argv: list[str] | None = None) -> int:
     index = [e for e in index if e.get("lot_id") in reports]
     if not args.no_neighborhood:
         add_neighborhood(reports, {e["lot_id"]: (e["lon"], e["lat"]) for e in index})
+    add_site_context(reports)
     coords = {e["lot_id"]: (e["lon"], e["lat"]) for e in index}
     gen_at = max((r.get("generated_at") or "" for r in reports.values()), default="")
     n_rows = write_finder(args.index_out.parent / "finder.json", reports, coords, gen_at)

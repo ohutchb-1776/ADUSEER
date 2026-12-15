@@ -168,6 +168,10 @@ export default function LotFinder() {
             <span>High ledge risk</span>
           </label>
           <label className="field consent">
+            <input type="checkbox" checked={f.avoidSteep} onChange={(e) => set("avoidSteep", e.target.checked)} />
+            <span>Moderate or steep slope</span>
+          </label>
+          <label className="field consent">
             <input type="checkbox" checked={f.craneOnly} onChange={(e) => set("craneOnly", e.target.checked)} />
             <span>No truck or crane access</span>
           </label>
@@ -256,6 +260,7 @@ export default function LotFinder() {
                     </td>
                     <td data-label="Notes">
                       {[...l.flags.map((x) => FLAG_TEXT[x] ?? x), l.ledge === "high" ? "High ledge" : null,
+                        l.slope === "steep" ? "Steep" : l.slope === "moderate" ? "Sloped" : null,
                         l.nearby_adus ? `${l.nearby_adus} ADUs nearby` : null].filter(Boolean).join(" · ") || "–"}
                     </td>
                   </tr>

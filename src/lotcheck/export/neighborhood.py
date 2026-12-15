@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import math
 import re
+from datetime import date
 from pathlib import Path
 
 from lotcheck.pipeline.config import REPO_ROOT
@@ -33,6 +34,11 @@ def _num(v) -> float | None:
     return x or None
 
 
+def _date(v):
+    m = re.search(r"(\d{1,2})/(\d{1,2})/(\d{4})", str(v or ""))
+    return date(int(m.group(3)), int(m.group(1)), int(m.group(2))) if m else None
+
+
 def load_adu_permits(path: Path = PERMITS) -> list[dict]:
     """ADU records (ADU flag or ADU wording), one per permit number."""
     if not path.exists():
@@ -49,6 +55,7 @@ def load_adu_permits(path: Path = PERMITS) -> list[dict]:
         seen.add(num)
         lon, lat = f["geometry"]["coordinates"][:2]
         year = str(p.get("Completion_Year") or "").strip()
+        applied, issued = _date(p.get("Permit_Apply_Date")), _date(p.get("Permit_Issue_Date"))
         out.append({
             "address": " ".join(str(p.get("Main_Address") or "").split()).title(),
             "year": int(year) if year.isdigit() else (int(p["Approval_Year"]) if p.get("Approval_Year") else None),
@@ -56,6 +63,7 @@ def load_adu_permits(path: Path = PERMITS) -> list[dict]:
             "sqft": _num(p.get("Square_Feet")),
             "status": (p.get("Permit_Status") or "").strip() or None,
             "neighborhood": (p.get("Neighborhood") or "").strip().title() or None,
+            "permit_days": (issued - applied).days if applied and issued and issued >= applied else None,
             "lon": lon, "lat": lat,
         })
     return out
