@@ -32,12 +32,12 @@ assumptions:
 
   # ------------------------------------------------------------------ construction: building
   - id: cost_psf_site_built
-    value: {low: 250, likely: 310, high: 390}
+    value: {low: 175, likely: 215, high: 275}
     unit: usd_per_sqft
     source:
       title: "Derived from Press Herald ADU coverage (contractor: ~$400/sq ft all-in new construction) and GPCOG Maine ADU Guide (median detached ADU ~$350k)"
       url: null
-    as_of: 2026-12-14
+    as_of: 2026-12-15
     verification: estimate
     notes: >-
       Covers the building only (framing, envelope, finishes, plumbing/electrical rough and finish).
@@ -47,12 +47,12 @@ assumptions:
       Not read from a primary cost database.
 
   - id: cost_psf_modular
-    value: {low: 200, likely: 255, high: 320}
+    value: {low: 150, likely: 185, high: 235}
     unit: usd_per_sqft
     source:
       title: "Derived from vendor-reported Maine prefab ADU totals (650 sq ft 1BR $234k-$270k incl. site work, foundation, utilities)"
       url: "https://www.zookcabins.com/regulations/adu-regulations-in-maine"
-    as_of: 2026-12-14
+    as_of: 2026-12-15
     verification: estimate
     notes: >-
       Factory unit price (box + finishes), excluding delivery/set, foundation, utilities and fees.
@@ -61,12 +61,12 @@ assumptions:
       modular can be far cheaper, another presenter says costs are similar. Treat as a placeholder.
 
   - id: unit_fixed_cost
-    value: {low: 20000, likely: 30000, high: 40000}
+    value: {low: 15000, likely: 22000, high: 32000}
     unit: usd
     source:
       title: "Analyst estimate: size-independent cost of a kitchen, bathroom and mechanical package"
       url: null
-    as_of: 2026-12-14
+    as_of: 2026-12-15
     verification: estimate
     notes: >-
       Every dwelling needs a kitchen, a bath, a water heater and a panel regardless of size, which is
@@ -97,12 +97,12 @@ assumptions:
       model uses it to explain the ledge tier thresholds.
 
   - id: foundation_frost_wall_psf
-    value: {low: 35, likely: 45, high: 60}
+    value: {low: 30, likely: 38, high: 50}
     unit: usd_per_sqft_footprint
     source:
       title: "Analyst estimate: full frost wall (4-5 ft) with footings, excavation and backfill, per sq ft of footprint"
       url: null
-    as_of: 2026-12-14
+    as_of: 2026-12-15
     verification: estimate
     notes: Assumes normal soils (ledge handled separately). Includes a basic slab or crawl floor inside the frost wall.
 
@@ -153,28 +153,28 @@ assumptions:
     notes: Bedrock deeper than 6 ft. Small allowance for isolated boulders.
 
   - id: ledge_cost_moderate
-    value: {low: 3000, likely: 8000, high: 20000}
+    value: {low: 2000, likely: 6000, high: 15000}
     unit: usd
     source: {title: "Analyst estimate", url: null}
-    as_of: 2026-12-14
+    as_of: 2026-12-15
     verification: estimate
     notes: Hydraulic hammering of some ledge for footings and trenches, or a design change (pinned footings).
 
   - id: ledge_cost_high
-    value: {low: 10000, likely: 25000, high: 60000}
+    value: {low: 8000, likely: 18000, high: 45000}
     unit: usd
     source: {title: "Analyst estimate", url: null}
-    as_of: 2026-12-14
+    as_of: 2026-12-15
     verification: estimate
     notes: >-
       Blasting (licensed blaster, pre-blast survey of neighbouring foundations, permits) or extended
       hammering, plus trenching utilities through rock. The high end covers redesign and rock trenches.
 
   - id: ledge_cost_unknown
-    value: {low: 0, likely: 8000, high: 40000}
+    value: {low: 0, likely: 6000, high: 30000}
     unit: usd
     source: {title: "Analyst estimate", url: null}
-    as_of: 2026-12-14
+    as_of: 2026-12-15
     verification: estimate
     notes: No SSURGO depth available. A wide range spanning all tiers; a test pit ($500-1,500) resolves it.
 
@@ -190,46 +190,46 @@ assumptions:
 
   # ------------------------------------------------------------------ site + utilities
   - id: site_prep
-    value: {low: 8000, likely: 15000, high: 25000}
+    value: {low: 5000, likely: 10000, high: 20000}
     unit: usd
     source: {title: "Analyst estimate", url: null}
-    as_of: 2026-12-14
+    as_of: 2026-12-15
     verification: estimate
     notes: Clearing, excavation of normal soils, grading, drainage, walkway and lawn restoration.
 
   - id: sewer_lateral
-    value: {low: 6000, likely: 10000, high: 18000}
+    value: {low: 5000, likely: 8000, high: 15000}
     unit: usd
     source:
       title: "City of Portland P&I ADU handout (an ADU may require a new sewer line); dollar range is an estimate"
       url: "https://content.civicplus.com/api/assets/fcb2e759-20c5-4180-8874-466da55bfebf"
-    as_of: 2026-12-14
+    as_of: 2026-12-15
     verification: estimate
     notes: >-
       The handout (seen only via search summary in rules research) says an ADU may trigger a new
       sewer line. Cost depends on run length to the main or house lateral, depth and street opening.
 
   - id: water_service
-    value: {low: 4000, likely: 7000, high: 12000}
+    value: {low: 3000, likely: 5000, high: 10000}
     unit: usd
     source: {title: "Analyst estimate (Portland Water District connection fees not confirmed)", url: null}
-    as_of: 2026-12-14
+    as_of: 2026-12-15
     verification: estimate
     notes: Branch off the house service or a new tap. Check Portland Water District fees.
 
   - id: electric_service_upgrade
-    value: {low: 3000, likely: 6000, high: 12000}
+    value: {low: 2000, likely: 4000, high: 10000}
     unit: usd
     source: {title: "Analyst estimate", url: null}
-    as_of: 2026-12-14
+    as_of: 2026-12-15
     verification: estimate
     notes: Panel/service upgrade to 200 A and a buried feeder or separate CMP meter. Utility-side work not confirmed.
 
   - id: heat_pump
-    value: {low: 6000, likely: 9000, high: 14000}
+    value: {low: 5000, likely: 7500, high: 12000}
     unit: usd
     source: {title: "Analyst estimate (before any Efficiency Maine rebate)", url: null}
-    as_of: 2026-12-14
+    as_of: 2026-12-15
     verification: estimate
     notes: One or two ductless mini-split heads sized for a small, tight new building. Rebates not subtracted.
 
@@ -257,12 +257,12 @@ assumptions:
     notes: Low is the 2014 sum; likely/high allow for fee increases and plan review.
 
   - id: impact_and_connection_fees
-    value: {low: 0, likely: 2500, high: 8000}
+    value: {low: 0, likely: 3300, high: 7500}
     unit: usd
     source:
       title: "City of Portland P&I ADU handout (an ADU may trigger impact fees); amounts are an estimate"
       url: "https://content.civicplus.com/api/assets/fcb2e759-20c5-4180-8874-466da55bfebf"
-    as_of: 2026-12-14
+    as_of: 2026-12-15
     verification: estimate
     notes: >-
       The city says impact fees may apply but no amount was found. A $3,000/unit sewer impact fee
@@ -282,10 +282,10 @@ assumptions:
 
   # ------------------------------------------------------------------ soft costs
   - id: design_fee
-    value: {low: 6000, likely: 12000, high: 20000}
+    value: {low: 5000, likely: 9000, high: 16000}
     unit: usd
     source: {title: "Analyst estimate", url: null}
-    as_of: 2026-12-14
+    as_of: 2026-12-15
     verification: estimate
     notes: Architect/designer drawings for permit. Multiplied by modular_design_factor for modular.
 
@@ -298,10 +298,10 @@ assumptions:
     notes: Modular vendors supply stock plans; only site plan and adaptations are needed.
 
   - id: engineering_fee
-    value: {low: 1500, likely: 3000, high: 6000}
+    value: {low: 1500, likely: 2500, high: 5000}
     unit: usd
     source: {title: "Analyst estimate", url: null}
-    as_of: 2026-12-14
+    as_of: 2026-12-15
     verification: estimate
     notes: Structural/foundation engineering; more on ledge sites.
 
@@ -337,10 +337,10 @@ assumptions:
 
   # ------------------------------------------------------------------ contingency
   - id: contingency_pct
-    value: {low: 0.10, likely: 0.15, high: 0.20}
+    value: {low: 0.08, likely: 0.12, high: 0.18}
     unit: fraction_of_subtotal
     source: {title: "Analyst estimate (common practice for small residential projects)", url: null}
-    as_of: 2026-12-14
+    as_of: 2026-12-15
     verification: estimate
     notes: Applied to the sum of all other line items.
 

@@ -132,14 +132,57 @@ Maine builder guides put ADUs at roughly **$150k–$400k**. A $15–$49 pre-chec
 
 ---
 
-## 2. Users and jobs-to-be-done
+## 2. Users and jobs-to-be-done **(v1.1: builder is primary)**
+
+### 2.0 Primary persona (v1.1): builder estimator / owner
+**Who:** the owner, estimator or sales lead at an ADU builder, modular/prefab dealer or design-build firm working in greater Portland. They decide which inquiries get a site visit, write the estimate, and own the permit application, or hand it to a designer.
+
+| Job to be done | Today | What Lot Check must give them |
+|---|---|---|
+| **Qualify leads before site visits** | Drive out, measure, look up zoning by hand. Many visits die on zoning, lot size, overlays, ledge or access. | Batch pre-check of inquiries. Each address gets a status (ready to design / needs info / likely blocked), units allowed, buildable area and limiting constraint, ledge and crane flags. All within 1 minute per address. |
+| **Faster estimates** | Site visit + desk research before a number goes out | Footprint that fits, ledge risk tier, access, cost line items with assumptions, fees. Enough for a range at first contact. |
+| **Fewer permit surprises** | Reviews, fees, sprinkler and sewer questions found late | `permit_readiness`: reviews triggered with citations, checklist of what's in hand and what's missing, fee estimate, preliminary site plan. |
+| **Win jobs** | Homeowner compares builders on trust and price | A branded report the builder shares with the homeowner, with best use of the whole lot and rent scenarios, so the builder looks like the expert. |
+
+### 2.1 Builder flow (v1.1)
+1. **Enter addresses.** Either one address (autocomplete, FR-X1) or a batch: paste up to 50 addresses, or upload a CSV with an `address` column.
+2. **Pre-check results table** (batch), one row per address:
+   - match status;
+   - zone;
+   - `permit_readiness.status`;
+   - units allowed (additional);
+   - recommended best-use option;
+   - buildable area (sq ft);
+   - ledge risk;
+   - crane OK;
+   - confidence label.
+
+   Rows can be sorted and filtered (for example "hide likely blocked"). Unmatched addresses are listed with EC-6 recovery options.
+3. **Open a pre-check report:** the full lot report with answers a–g, map, citations and caveats.
+4. **Download the permit-ready packet** (FR-H3), in one download:
+   - report PDF;
+   - site plan PDF;
+   - checklist (PDF + CSV);
+   - reviews and fees page.
+5. **Share a branded report with the homeowner** (FR-H4):
+   - The builder's name, logo and contact go on the cover and in the footer.
+   - The disclaimer, citations and confidence are never removed or altered.
+   - It is shared as a PDF or print, generated in the browser.
+
+### 2.2 Homeowner flow (v1.1: secondary)
+1. Enter an address and see the free summary (answers a–g summaries, confidence, map).
+2. The primary call to action is **"Get matched with a builder"** (FR-H5). The secondary one is "Order the reviewed report, $79" (unchanged).
+3. The match form asks for email, address, goal and timeline, plus an **explicit, unticked consent box** naming that details go to a builder (FR-X5). The founder makes the match by hand in v1.1.
+
+### 2.3 Other users (v1 table, kept)
 
 | User | Job to be done | What they need from v1 |
 |---|---|---|
 | **Downsizer** (60+, owner-occupant) | "Help me stay in Portland in a smaller home on my own lot, and let family or a tenant take the main house." | Owner-swap scenario, single-floor ADU size, plain language, large text, printable report to share with family/bank. |
 | **Income seeker** | "Tell me if a second unit would pay for itself and how long that takes." | Cost range, long-term/mid-term/voucher rent, payback years, rent-control and STR rules. |
 | **Family housing** | "Give an adult child, parent or caregiver a place steps from my door." | Allowed? Where? Cost? (rent scenarios secondary). |
-| **Builder / modular dealer** (lead buyer) | "Only send me owners whose lot qualifies, who know the likely cost, ledge risk and access, and who have a budget." | Lead fields: lot checked, buildable area, ledge, crane access, budget, timeline, owner-occupant. v1 = manual lead hand-off. |
+| **Builder / modular dealer** (v1 lead buyer; **v1.1: primary user, see §2.0**) | "Only send me owners whose lot qualifies, who know the likely cost, ledge risk and access, and who have a budget." | Lead fields: lot checked, buildable area, ledge, crane access, budget, timeline, owner-occupant. v1 = manual lead hand-off. v1.1 = homeowner builder-match requests (FR-H5). |
+| **Realtor** (v1.1, exploratory) | "Back up 'ADU potential' in a listing." | Same report, framed as "likely allows", with the disclaimer. Not built in v1.1. Discovery Script C only. |
 | **Founder / reviewer** | "Review a paid report in under 30 minutes and trust what goes out." | Caveats, warnings, low-confidence flags, data versions, source links in one place. |
 
 ---
